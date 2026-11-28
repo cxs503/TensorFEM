@@ -1,0 +1,41 @@
+{
+  "source_commit": "69bb8cfabc4abc704e685de07efce291efc75865",
+  "baseline_commit": "6d2ae577671e33c5f87712cbf8b30cf99eeeebef",
+  "command": "PYTHONPATH=src OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 python -m pytest -q tests/test_grillage_ice_ultimate.py tests/test_grillage_section_junction.py tests/test_grillage_ultimate_independent_audit.py -o junit_family=legacy --junitxml=/tmp/fem-secant-final.xml",
+  "passed": 41,
+  "reference": "80-decimal-digit direct evaluation of 2(sec(u)-1)/u\u00b2 and 1/(1-P/Pe) on the actual binary64 inputs. Each approximation is checked against its own formula. Verification also exercises the separate hand stiffener calculation.",
+  "baseline_worst_relative_error": {
+    "exact": 2.242277876554809,
+    "approx": 0.23361882352941166
+  },
+  "measurements": {
+    "test_beam_column_load_limits_against_high_precision[1.0]": {
+      "exact_0x1.0000000000000p-54_relative_error": 2.220446049250313e-16,
+      "approx_0x1.0000000000000p-54_relative_error": 0.0,
+      "exact_0x1.b7cdfd9d7bdbbp-34_relative_error": 0.0,
+      "approx_0x1.b7cdfd9d7bdbbp-34_relative_error": 0.0,
+      "exact_0x1.0000000000000p-1_relative_error": 0.0,
+      "approx_0x1.0000000000000p-1_relative_error": 0.0,
+      "exact_0x1.ffffffff24190p-1_relative_error": 2.220446049250313e-16,
+      "approx_0x1.ffffffff24190p-1_relative_error": 0.0,
+      "exact_0x1.fffffffffffffp-1_relative_error": 2.220446049250313e-16,
+      "approx_0x1.fffffffffffffp-1_relative_error": 0.0
+    },
+    "test_beam_column_load_limits_against_high_precision[1700000.0]": {
+      "exact_0x1.9f0a000000000p-34_relative_error": 2.220446049250313e-16,
+      "approx_0x1.9f0a000000000p-34_relative_error": 0.0,
+      "exact_0x1.64840e1719f80p-13_relative_error": 0.0,
+      "approx_0x1.64840e1719f80p-13_relative_error": 0.0,
+      "exact_0x1.9f0a000000000p+19_relative_error": 0.0,
+      "approx_0x1.9f0a000000000p+19_relative_error": 0.0,
+      "exact_0x1.9f09ffff4dbdfp+20_relative_error": 4.440892098500626e-16,
+      "approx_0x1.9f09ffff4dbdfp+20_relative_error": 0.0,
+      "exact_0x1.9f09fffffffffp+20_relative_error": 2.220446049250313e-16,
+      "approx_0x1.9f09fffffffffp+20_relative_error": 0.0
+    },
+    "test_hand_stiffener_amplification_at_load_limits": {
+      "hand_0x1.0000000000000p-54_relative_error": 0.0,
+      "hand_0x1.fffffff800000p-1_relative_error": 0.0
+    }
+  }
+}
