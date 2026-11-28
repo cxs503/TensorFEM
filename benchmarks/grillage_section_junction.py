@@ -137,11 +137,16 @@ def slice_properties(sec: MemberSection) -> dict[str, float]:
 # --------------------------------------------------------------------------- #
 # section catalogue
 # --------------------------------------------------------------------------- #
+def _round7_member_geometry() -> GrillageGeometry:
+    """The published junction study used 25 mm plating before the round-8 revision."""
+    return replace(member_governed_geometry(), plate_thickness=0.025).validate()
+
+
 def section_catalogue() -> list[dict[str, object]]:
     rows = []
     for label, geom in (
             ("case-study", case_study_geometry()),
-            ("member-governed", member_governed_geometry()),
+            ("member-governed", _round7_member_geometry()),
             ("slender", case_study_geometry_slender())):
         rows.append({"geometry": label, "member": "longitudinal_stiffener",
                      "section": geom.stiffener_section})
@@ -234,7 +239,7 @@ def case_table() -> list[dict[str, object]]:
     rows = []
     for label, geom, scenarios in (
             ("case-study", case_study_geometry(), CASE_STUDY_SCENARIOS),
-            ("member-governed", member_governed_geometry(), MEMBER_GOVERNED_SCENARIOS)):
+            ("member-governed", _round7_member_geometry(), MEMBER_GOVERNED_SCENARIOS)):
         leg_geom = _legacy(geom)
         for name, eta, p_ice, lx, ly, p_h in scenarios:
             case = CombinedLoadCase(

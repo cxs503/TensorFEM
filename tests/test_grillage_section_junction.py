@@ -146,13 +146,14 @@ def test_no_plate_section_is_convention_independent():
     assert a.plastic_modulus == pytest.approx(b.plastic_modulus, rel=1e-15)
 
 
-def test_junction_correction_raises_member_capacity():
+def test_junction_correction_raises_member_capacity(record_property):
     """The deliverable moves the documented way: plate-governed cases unchanged,
     member-governed cases up (deeper section, no double count)."""
     from tensorfem.grillage_ice_ultimate import CombinedLoadCase, ultimate_ice_pressure
-    from tensorfem.grillage_ice_verification import MEMBER_GOVERNED_SCENARIOS
+    from tensorfem.grillage_ice_verification import MEMBER_GOVERNED_SCENARIOS, hand_stiffener_limit
 
-    geom = member_governed_geometry()
+    # The round-7 report used 25 mm plating. Round 8 adopted 26 mm.
+    geom = replace(member_governed_geometry(), plate_thickness=0.025).validate()
     legacy = replace(geom,
                      stiffener=replace(geom.stiffener, web_origin="plate_mid"),
                      frame=replace(geom.frame, web_origin="plate_mid")).validate()
@@ -163,5 +164,16 @@ def test_junction_correction_raises_member_capacity():
                            design_provenance="scenario design pressure")
     new = ultimate_ice_pressure(geom, case)["ice_pressure_ultimate"]
     old = ultimate_ice_pressure(legacy, case)["ice_pressure_ultimate"]
+    record_property("plate_bottom_pressure_pa", new)
+    record_property("plate_mid_pressure_pa", old)
+    record_property("pressure_ratio", new / old)
+    # Published pressures in MPa were rounded to four decimal places.
+    assert new / 1e6 == pytest.approx(1.9254, abs=5e-5)
+    assert old / 1e6 == pytest.approx(1.6253, abs=5e-5)
+    for section, pressure, origin in ((geom, new, "plate_bottom"), (legacy, old, "plate_mid")):
+        ref = hand_stiffener_limit(section, case)["p_ult"]
+        error = abs(pressure/ref - 1)
+        record_property(f"{origin}_relative_error_vs_closed_form", error)
+        assert error < 1e-6
     assert new > old
     assert new / old == pytest.approx(1.1847, rel=5e-3)

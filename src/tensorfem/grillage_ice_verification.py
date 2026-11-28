@@ -174,20 +174,16 @@ def _effective_section(geom: GrillageGeometry, plate_width: float
                        ) -> tuple[float, float, float, float]:
     """``(A_e, I_e, c, Z)`` of the stiffener plus a ``plate_width`` strip.
 
-    Independent of ``MemberSection``: the laminae are laid out explicitly
-    (attached plate centred at ``z = 0``, web welded to the plate *underside*
-    at ``z = -t/2``, flange below the web) so that a defect in the
-    composite-property algebra cannot hide in both places.  The junction
-    convention (web from the plate underside, no double-counted overlap) is the
-    only thing shared with the module, and it is stated here on purpose -- see
-    ``docs/CASE-GAP-PP-5-ICE-STRUCT-GRILLAGE-ULTIMATE-round7.md``.
+    Place the plate at z=0, the web at the specified root, and the flange
+    below the web. The historical plate_mid convention counts the overlapping
+    web and plate laminae separately. Compute all moments from raw dimensions.
     """
     t = geom.plate_thickness
     h = geom.stiffener.web_height
     tw = geom.stiffener.web_thickness
     bf = geom.stiffener.flange_width
     tf = geom.stiffener.flange_thickness
-    z0 = -0.5 * t  # web root: plate underside, not the plate mid-plane
+    z0 = 0.0 if geom.stiffener.web_origin == "plate_mid" else -0.5 * t
     parts = [
         (plate_width * t, 0.0, plate_width * t ** 3 / 12.0),
         (h * tw, z0 - 0.5 * h, tw * h ** 3 / 12.0),
@@ -210,7 +206,7 @@ def hand_stiffener_limit(geom: GrillageGeometry, case: CombinedLoadCase, *,
     against something that shares none of them:
 
     ``A_e = be t + h tw + bf tf``,  ``Z = I_e / c``  (own laminae above, web
-    root at the plate underside),
+    root set by the stiffener junction convention),
     ``sigma_e = pi^2 E I_e / (A_e L^2)``, ``eta_P = e0 c A_e / I_e``,
     ``sigma_PR`` from the Perry-Robertson quadratic, ``sigma_JO`` by
     Johnson-Ostenfeld, ``sigma_L = min`` thereof,
