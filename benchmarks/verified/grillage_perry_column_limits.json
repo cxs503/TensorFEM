@@ -1,0 +1,35 @@
+{
+  "source_commit": "dcc8f3f5855c253baa6c5e4e6ea2b4a46cdfe384",
+  "baseline_commit": "aaebd65f417764e77c6f3b6c0918622f2aaca8a4",
+  "command": "PYTHONPATH=src OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 python -m pytest -q tests/test_grillage_ice_ultimate.py tests/test_grillage_section_junction.py tests/test_grillage_ice_fe_crosscheck.py tests/test_grillage_ultimate_independent_audit.py -o junit_family=legacy --junitxml=/tmp/fem-perry-final.xml",
+  "passed": 50,
+  "reference": "Smaller root of the Perry-Robertson quadratic computed with 90 decimal digits from the Euler stress and geometry of each path. Extreme stiffness and span are synthetic numerical limits. The coincident case tunes the plated Euler stress to yield with a small imperfection.",
+  "baseline": {
+    "test_perry_column_limits[stocky]": {
+      "plated_relative_error": 1.0
+    },
+    "test_perry_column_limits[slender]": {
+      "plated_relative_error": 0.6459839407409689
+    },
+    "test_perry_column_limits[coincident]": {
+      "plated_relative_error": 1.12266346219414e-08
+    }
+  },
+  "measurements": {
+    "test_perry_column_limits[stocky]": {
+      "plated_relative_error": 0.0,
+      "hand_relative_error": 0.0,
+      "bare_relative_error": 0.0
+    },
+    "test_perry_column_limits[slender]": {
+      "plated_relative_error": 0.0,
+      "hand_relative_error": 0.0,
+      "bare_relative_error": 2.220446049250313e-16
+    },
+    "test_perry_column_limits[coincident]": {
+      "plated_relative_error": 2.220446049250313e-16,
+      "hand_relative_error": 2.220446049250313e-16,
+      "bare_relative_error": 0.0
+    }
+  }
+}
