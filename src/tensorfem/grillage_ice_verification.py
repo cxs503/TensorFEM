@@ -196,6 +196,17 @@ def _effective_section(geom: GrillageGeometry, plate_width: float
     return area, inertia, c_ext, inertia / c_ext
 
 
+def _perry_reference(yield_stress: float, euler_stress: float, eta: float) -> float:
+    """Smaller root from the normalized product of the two limiting stresses."""
+    scale = max(yield_stress, euler_stress)
+    limit = min(yield_stress, euler_stress)
+    ratio = limit/scale
+    offset = eta*(euler_stress/scale)
+    # (1 + ratio + offset)^2 - 4*ratio = (1 - ratio - offset)^2 + 4*offset
+    root = math.hypot(1-ratio-offset, 2*math.sqrt(offset))
+    return limit / (.5*(1 + ratio + offset + root))
+
+
 def hand_stiffener_limit(geom: GrillageGeometry, case: CombinedLoadCase, *,
                          terms: int = 61) -> dict[str, float]:
     """Ultimate ice pressure from the stiffener branch, by explicit algebra.
@@ -236,8 +247,7 @@ def hand_stiffener_limit(geom: GrillageGeometry, case: CombinedLoadCase, *,
     sigma_e = math.pi ** 2 * geom.young * inertia_e / (area_e * span ** 2)
     e0 = geom.imperfection_ratio * span
     eta_p = e0 * c_ext * area_e / inertia_e
-    s = sigma_y + sigma_e * (1.0 + eta_p)
-    sigma_pr = (s - math.sqrt(max(s * s - 4.0 * sigma_y * sigma_e, 0.0))) / 2.0
+    sigma_pr = _perry_reference(sigma_y, sigma_e, eta_p)
     sigma_jo = (sigma_y * (1.0 - sigma_y / (4.0 * sigma_e))
                 if sigma_e >= 0.5 * sigma_y else sigma_e)
     sigma_l = min(sigma_pr, sigma_jo)

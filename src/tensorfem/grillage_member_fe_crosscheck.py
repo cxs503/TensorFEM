@@ -89,6 +89,7 @@ from .grillage_ice_ultimate import (
 )
 from .grillage_ice_verification import (
     MEMBER_GOVERNED_SCENARIOS,
+    _perry_reference,
     member_governed_geometry,
 )
 from .solid_plasticity import (
@@ -289,8 +290,7 @@ def stiffener_column_capacity(geom: GrillageGeometry) -> dict[str, float]:
     sigma_e = math.pi ** 2 * geom.young * I / (A * L ** 2)
     e0 = geom.imperfection_ratio * L
     eta = e0 * c * A / I
-    s = sigma_y + sigma_e * (1.0 + eta)
-    sigma_pr = (s - math.sqrt(max(s * s - 4.0 * sigma_y * sigma_e, 0.0))) / 2.0
+    sigma_pr = _perry_reference(sigma_y, sigma_e, eta)
     sigma_jo = johnson_ostenfeld(sigma_y, sigma_e)
     sigma_l = min(sigma_pr, sigma_jo)
     return {

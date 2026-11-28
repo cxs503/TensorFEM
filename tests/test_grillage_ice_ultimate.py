@@ -275,3 +275,39 @@ def test_hand_stiffener_amplification_at_load_limits(geom, record_property):
         error = abs(result["moment_amplification"]/reference-1)
         record_property(f"hand_{ratio.hex()}_relative_error", error)
         assert error < 1e-15
+
+
+@pytest.mark.parametrize("regime", ["stocky", "slender", "coincident"])
+def test_perry_column_limits(regime, geom, record_property):
+    from dataclasses import replace
+    import mpmath as mp
+    from tensorfem.grillage_ice_verification import hand_stiffener_limit
+    from tensorfem.grillage_member_fe_crosscheck import stiffener_column_capacity
+
+    if regime == "stocky":
+        geom = replace(geom, young=geom.young*1e18)
+    elif regime == "slender":
+        geom = replace(geom, frame_spacing=1e9)
+    else:
+        # Tune the plated Euler stress to yield while retaining a tiny imperfection.
+        euler = stiffener_axial_capacity(geom)["euler_stress"]
+        geom = replace(geom, frame_spacing=geom.frame_spacing*math.sqrt(euler/geom.yield_stress),
+                       imperfection_ratio=1e-23)
+    section = geom.with_plate(geom.stiffener, geom.effective_plate_width)
+    plated = stiffener_axial_capacity(geom)
+    hand = hand_stiffener_limit(geom, CombinedLoadCase(patch_length=.35, patch_width=.35))
+    bare = stiffener_column_capacity(geom)
+    for name, result, area, inertia, fibre in (
+        ("plated", plated, section.area, section.inertia, section.extreme_fibre),
+        ("hand", hand, hand["area_effective"], hand["inertia_effective"],
+         hand["inertia_effective"]/hand["section_modulus"]),
+        ("bare", bare, bare["area"], bare["inertia"], bare["c_ext"]),
+    ):
+        with mp.workdps(90):
+            y, e = mp.mpf(geom.yield_stress), mp.mpf(result["euler_stress"])
+            eta = mp.mpf(geom.imperfection_ratio)*geom.frame_spacing*fibre*area/inertia
+            total = y + e*(1+eta)
+            expected = float((total-mp.sqrt(total**2-4*y*e))/2)
+        error = abs(result["perry_robertson_stress"]/expected-1)
+        record_property(f"{name}_relative_error", error)
+        assert error < 1e-15
