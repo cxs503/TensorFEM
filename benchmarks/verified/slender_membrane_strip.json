@@ -1,0 +1,26 @@
+{
+  "source_commit": "d3aba613e1fd14e41d41c3f088db0dd69026fb4f",
+  "command": "PYTHONPATH=src OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 python -m pytest -q tests/test_grillage_plate_membrane.py tests/test_grillage_beam_grid.py tests/test_grillage_section_junction.py tests/test_grillage_ice_fe_crosscheck.py -o junit_family=legacy --junitxml=/tmp/fem-slender-membrane.xml",
+  "passed": 52,
+  "failed": 1,
+  "baseline_failure": "test_junction_correction_raises_member_capacity also fails at unmodified 5ca71b2 with identical ratio 1.1931936144127708 versus expected 1.1847 (0.5% tolerance).",
+  "reference": "Uniform transverse loading, immovable simply supported strip. Independent 10001 odd sine modes and axial compatibility, kL=48 and 800. End deflection and curvature checked for exact zero.",
+  "measurements": {
+    "test_slender_strip_tension_against_sine_modes[48.0]": {
+      "axial_force_relative_error_n1001": 1.2665533032363285e-06,
+      "max_deflection_relative_error_n1001": 1.2621418195024603e-06,
+      "max_moment_relative_error_n1001": 1.2665363335884194e-06,
+      "axial_force_relative_error_n4001": 7.915999644669824e-08,
+      "max_deflection_relative_error_n4001": 7.888418473989134e-08,
+      "max_moment_relative_error_n4001": 7.914143007603514e-08
+    },
+    "test_slender_strip_tension_against_sine_modes[800.0]": {
+      "axial_force_relative_error_n1001": 1.3282646207368742e-06,
+      "max_deflection_relative_error_n1001": 1.328249782162061e-06,
+      "max_moment_relative_error_n1001": 1.3231085156384381e-06,
+      "axial_force_relative_error_n4001": 8.302442278118605e-08,
+      "max_deflection_relative_error_n4001": 8.30233926052415e-08,
+      "max_moment_relative_error_n4001": 7.78665669720624e-08
+    }
+  }
+}
