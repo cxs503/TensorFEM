@@ -359,3 +359,44 @@ def test_ultimate_moment_is_positive_and_exported():
     assert math.isfinite(hog["curvature_ultimate"])
     with pytest.raises(ValueError):
         hull_girder_ultimate_moment(section, direction="roll")
+
+# ---------------------------------------------------------------------------
+# W53 - S11 总纵波浪弯矩：|M_ws| > M_wh（Cb < 0.9625）与两船锚对齐
+# ---------------------------------------------------------------------------
+
+def test_s11_sagging_dominates_for_cb_below_09625():
+    """S11 两式为独立回归：|M_ws|>M_wh 当且仅当 Cb<0.9625。
+
+    0.11(Cb+0.7) > 0.19 Cb  ⇔  0.077 > 0.08 Cb  ⇔  Cb < 0.9625。
+    任何『中拱恒大于中垂』的实现都是错的（锚 A7 判据）。
+    """
+    boundary = 0.7 * 0.11 / (0.19 - 0.11)
+    assert boundary == pytest.approx(0.9625, rel=1e-12)
+    # 两船（KCS / KVLCC2）均落 Cb<0.9625 侧
+    for L, B, Cb in ((230.0, 32.2, 0.6506), (320.0, 58.0, 0.8095)):
+        rule = rule_wave_bending_moment(L=L, B=B, Cb=Cb)
+        assert Cb < boundary
+        assert rule["M_ws"] > rule["M_wh"], (
+            f"Cb={Cb} < 0.9625 必须 |M_ws|>M_wh，但得到 "
+            f"M_wh={rule['M_wh']/1e3:.1f} kN.m, M_ws={rule['M_ws']/1e3:.1f} kN.m"
+        )
+
+
+def test_s11_two_ships_match_anchor_a7_within_2pct():
+    """两船平台 M_wh/M_ws vs 锚 A7 闭式值 <= 2%（任务 W53 判据 C1/C2）。"""
+    # 锚 A7 值（kN.m）：KCS / KVLCC2（KVLCC2 锚用 Cb=0.8098，平台用 0.8095）
+    anchor = {
+        "KCS": {"M_wh": 2140219.4, "M_ws": 2572231.6},
+        "KVLCC2": {"M_wh": 9823534.8, "M_ws": 10603482.4},
+    }
+    ships = {
+        "KCS": dict(L=230.0, B=32.2, Cb=0.6506),
+        "KVLCC2": dict(L=320.0, B=58.0, Cb=0.8095),
+    }
+    for name, params in ships.items():
+        rule = rule_wave_bending_moment(**params)
+        a = anchor[name]
+        err_wh = abs(rule["M_wh"] / 1e3 - a["M_wh"]) / a["M_wh"]
+        err_ws = abs(rule["M_ws"] / 1e3 - a["M_ws"]) / a["M_ws"]
+        assert err_wh <= 0.02, f"{name} M_wh 误差 {err_wh*100:.3f}% > 2%"
+        assert err_ws <= 0.02, f"{name} M_ws 误差 {err_ws*100:.3f}% > 2%"

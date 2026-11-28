@@ -1,0 +1,278 @@
+{
+  "mission": {
+    "id": 28261,
+    "week": "W53",
+    "date": "2026-11-28",
+    "repo": "TensorFEM",
+    "topic": "ship-hull-girder-structure",
+    "discipline": "structure",
+    "criterion": "两船 |M_wh 平台 vs S11 闭式| <=2%、|M_ws| <=2%；且实现体现 |M_ws|>M_wh（Cb<0.9625）",
+    "task": "paper-exp-ship-hull-girder-structure-3",
+    "predecessor": "m28175 (-rework1) llm_error（模型未 finish，基础设施故障，非内容问题）"
+  },
+  "provenance": {
+    "git_commit": "baa89a45de2cbfeb846bc77c8fe82d715d7be747",
+    "python": "3.11.6",
+    "script": "scripts/w32_s11_wave_bm.py",
+    "anchor_path": "/root/tp-agent/work/m28261/papers/data/w32-2026-11-16/anchors.json",
+    "anchor_sha256": "b6e616f8d83ecc236ca820d3ca22b8082a11ee14b370f4517d406619a46345da"
+  },
+  "anchors": {
+    "A7": {
+      "values": {
+        "KCS": {
+          "C": 10.164337981426147,
+          "M_wh_kNm": 2140219.4,
+          "M_ws_kNm": -2572231.6
+        },
+        "KVLCC2": {
+          "C": 10.75,
+          "M_wh_kNm": 9823534.8,
+          "M_ws_kNm": -10603482.4
+        }
+      },
+      "citation": "IACS Unified Requirement S11（船体总纵强度）2.2：M_wh = +0.19 C L² B Cb，M_ws = −0.11 C L² B (Cb+0.7) [kN·m]，C = 10.75 − ((300−L)/100)^1.5（90<L≤300），C=10.75（300<L≤350）",
+      "formula": "M_wh = +0.19 C L^2 B Cb; M_ws = -0.11 C L^2 B (Cb+0.7) [kN.m]（见 citation 与 checks.note）",
+      "verification": "REAL（规则闭式本机复算；平台船体梁算例的复核对齐由 research task 判定）"
+    },
+    "provenance": {
+      "path": "/root/tp-agent/work/m28261/papers/data/w32-2026-11-16/anchors.json",
+      "sha256": "b6e616f8d83ecc236ca820d3ca22b8082a11ee14b370f4517d406619a46345da",
+      "anchor_ids": [
+        "A1",
+        "A10",
+        "A11",
+        "A12",
+        "A13",
+        "A2",
+        "A3",
+        "A4",
+        "A5",
+        "A6",
+        "A7",
+        "A8",
+        "A9"
+      ],
+      "anchor_kind": "closed_form_recomputed",
+      "citation": "IACS Unified Requirement S11（船体总纵强度）2.2：M_wh = +0.19 C L² B Cb，M_ws = −0.11 C L² B (Cb+0.7) [kN·m]，C = 10.75 − ((300−L)/100)^1.5（90<L≤300），C=10.75（300<L≤350）",
+      "verification": "REAL（规则闭式本机复算；平台船体梁算例的复核对齐由 research task 判定）"
+    }
+  },
+  "geometry_gate": [
+    {
+      "ship": "KCS",
+      "L_m": 230.0,
+      "B_m": 32.2,
+      "T_m": 10.8,
+      "Cb": 0.6506,
+      "L_over_B": 7.142857142857142,
+      "B_over_T": 2.9814814814814814,
+      "Cb_in_physical_range": true
+    },
+    {
+      "ship": "KVLCC2",
+      "L_m": 320.0,
+      "B_m": 58.0,
+      "T_m": 20.8,
+      "Cb": 0.8095,
+      "L_over_B": 5.517241379310345,
+      "B_over_T": 2.7884615384615383,
+      "Cb_in_physical_range": true
+    }
+  ],
+  "platform": {
+    "implementation": "tensorfem.hull_girder_csr_chain.rule_wave_bending_moment",
+    "rows": [
+      {
+        "ship": "KCS",
+        "L_m": 230.0,
+        "B_m": 32.2,
+        "Cb": 0.6506,
+        "C": 10.164337981426147,
+        "M_wh_Nm": 2140219424.027518,
+        "M_ws_Nm": 2572231615.7560816,
+        "M_wh_kNm": 2140219.424027518,
+        "M_ws_kNm": 2572231.6157560814,
+        "abs_M_ws_over_M_wh": 1.201854158914039
+      },
+      {
+        "ship": "KVLCC2",
+        "L_m": 320.0,
+        "B_m": 58.0,
+        "Cb": 0.8095,
+        "C": 10.75,
+        "M_wh_Nm": 9819895552.0,
+        "M_ws_Nm": 10601375488.0,
+        "M_wh_kNm": 9819895.552,
+        "M_ws_kNm": 10601375.488,
+        "abs_M_ws_over_M_wh": 1.0795812879945386
+      }
+    ]
+  },
+  "closed_form_recompute": [
+    {
+      "ship": "KCS",
+      "M_wh_kNm_platform": 2140219.424027518,
+      "M_wh_kNm_recompute": 2140219.424027518,
+      "M_ws_kNm_platform": 2572231.6157560814,
+      "M_ws_kNm_recompute": 2572231.6157560814,
+      "err_wh": 0.0,
+      "err_ws": 0.0
+    },
+    {
+      "ship": "KVLCC2",
+      "M_wh_kNm_platform": 9819895.552,
+      "M_wh_kNm_recompute": 9819895.552,
+      "M_ws_kNm_platform": 10601375.488,
+      "M_ws_kNm_recompute": 10601375.488,
+      "err_wh": 0.0,
+      "err_ws": 0.0
+    }
+  ],
+  "criteria": [
+    {
+      "id": "C1-KCS",
+      "name": "KCS |M_wh 平台 vs S11 闭式| <= 2%",
+      "quantity": "M_wh (platform, kN.m)",
+      "value": 2140219.424027518,
+      "reference": 2140219.4,
+      "reference_label": "anchors.A7.KCS.M_wh_kNm",
+      "rel_error": 1.1226661152930592e-08,
+      "threshold": 0.02,
+      "unit": "kN.m",
+      "verdict": "PASS",
+      "pass": true,
+      "note": "锚值直读 anchors.json；平台实现=rule_wave_bending_moment"
+    },
+    {
+      "id": "C2-KCS",
+      "name": "KCS |M_ws 平台 vs S11 闭式| <= 2%",
+      "quantity": "M_ws (platform, kN.m)",
+      "value": 2572231.6157560814,
+      "reference": 2572231.6,
+      "reference_label": "anchors.A7.KCS.M_ws_kNm",
+      "rel_error": 6.1254520487465794e-09,
+      "threshold": 0.02,
+      "unit": "kN.m",
+      "verdict": "PASS",
+      "pass": true,
+      "note": "锚值直读 anchors.json（取幅值）；平台实现=rule_wave_bending_moment"
+    },
+    {
+      "id": "C3-KCS",
+      "name": "KCS |M_ws| > M_wh（Cb<0.9625 恒成立）",
+      "quantity": "|M_ws| / M_wh",
+      "value": 1.201854158914039,
+      "reference": 1.0,
+      "reference_label": "S11 两式独立回归：0.11(Cb+0.7)>0.19Cb ⇔ Cb<0.9625",
+      "rel_error": 0.0,
+      "threshold": 0.0,
+      "unit": "1",
+      "verdict": "PASS",
+      "pass": true,
+      "note": "Cb=0.6506 < 0.9625 ⇒ 中垂幅值必大于中拱（任何『中拱恒大于中垂』的实现都是错的）"
+    },
+    {
+      "id": "C1-KVLCC2",
+      "name": "KVLCC2 |M_wh 平台 vs S11 闭式| <= 2%",
+      "quantity": "M_wh (platform, kN.m)",
+      "value": 9819895.552,
+      "reference": 9823534.8,
+      "reference_label": "anchors.A7.KVLCC2.M_wh_kNm",
+      "rel_error": 0.0003704621680580329,
+      "threshold": 0.02,
+      "unit": "kN.m",
+      "verdict": "PASS",
+      "pass": true,
+      "note": "锚值直读 anchors.json；平台实现=rule_wave_bending_moment"
+    },
+    {
+      "id": "C2-KVLCC2",
+      "name": "KVLCC2 |M_ws 平台 vs S11 闭式| <= 2%",
+      "quantity": "M_ws (platform, kN.m)",
+      "value": 10601375.488,
+      "reference": 10603482.4,
+      "reference_label": "anchors.A7.KVLCC2.M_ws_kNm",
+      "rel_error": 0.00019870000444386805,
+      "threshold": 0.02,
+      "unit": "kN.m",
+      "verdict": "PASS",
+      "pass": true,
+      "note": "锚值直读 anchors.json（取幅值）；平台实现=rule_wave_bending_moment"
+    },
+    {
+      "id": "C3-KVLCC2",
+      "name": "KVLCC2 |M_ws| > M_wh（Cb<0.9625 恒成立）",
+      "quantity": "|M_ws| / M_wh",
+      "value": 1.0795812879945386,
+      "reference": 1.0,
+      "reference_label": "S11 两式独立回归：0.11(Cb+0.7)>0.19Cb ⇔ Cb<0.9625",
+      "rel_error": 0.0,
+      "threshold": 0.0,
+      "unit": "1",
+      "verdict": "PASS",
+      "pass": true,
+      "note": "Cb=0.8095 < 0.9625 ⇒ 中垂幅值必大于中拱（任何『中拱恒大于中垂』的实现都是错的）"
+    },
+    {
+      "id": "X-KCS",
+      "name": "KCS 平台实现 vs 独立复算（同参数同公式）",
+      "quantity": "M_wh (platform vs recompute, kN.m)",
+      "value": 2140219.424027518,
+      "reference": 2140219.424027518,
+      "reference_label": "脚本内直写 S11 公式（不调用平台函数）",
+      "rel_error": 0.0,
+      "threshold": 1e-09,
+      "unit": "kN.m",
+      "verdict": "PASS",
+      "pass": true,
+      "note": "交叉验证：平台实现与公式本身在浮点精度内一致"
+    },
+    {
+      "id": "X-KVLCC2",
+      "name": "KVLCC2 平台实现 vs 独立复算（同参数同公式）",
+      "quantity": "M_wh (platform vs recompute, kN.m)",
+      "value": 9819895.552,
+      "reference": 9819895.552,
+      "reference_label": "脚本内直写 S11 公式（不调用平台函数）",
+      "rel_error": 0.0,
+      "threshold": 1e-09,
+      "unit": "kN.m",
+      "verdict": "PASS",
+      "pass": true,
+      "note": "交叉验证：平台实现与公式本身在浮点精度内一致"
+    },
+    {
+      "id": "C3-boundary",
+      "name": "|M_ws|>M_wh 的解析边界 Cb<0.9625",
+      "quantity": "Cb_boundary",
+      "value": 0.9625,
+      "reference": 0.9625,
+      "reference_label": "0.11(Cb+0.7)=0.19Cb 的解析解",
+      "rel_error": 0.0,
+      "threshold": 1e-09,
+      "unit": "1",
+      "verdict": "PASS",
+      "pass": true,
+      "note": "两船 Cb=0.6506/0.8095 均 < 0.9625 ⇒ 中垂幅值必大于中拱"
+    }
+  ],
+  "criterion_summary": {
+    "total": 9,
+    "pass": 9,
+    "fail": 0,
+    "thresholds": {
+      "M_wh_vs_anchor": 0.02,
+      "M_ws_vs_anchor": 0.02
+    }
+  },
+  "sagging_dominance": {
+    "cb_boundary": 0.9625,
+    "cb_boundary_recomputed": 0.9625,
+    "both_ships_below_boundary": true,
+    "note": "S11 两式为独立回归：|M_ws|>M_wh 当且仅当 0.11(Cb+0.7)>0.19Cb ⇔ Cb<0.9625。两船均落此侧 ⇒ 任何『中拱恒大于中垂』的实现都是错的"
+  },
+  "artifact_paths": {
+    "s11_wave_bm_json": "papers/data/w32-2026-11-16/structure/s11_wave_bm.json"
+  }
+}
