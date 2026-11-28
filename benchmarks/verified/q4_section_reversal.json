@@ -1,0 +1,68 @@
+{
+  "source_commit": "ab1a3b945e04cd7507ca608195b185db628259f2",
+  "benchmark_command": "PYTHONPATH=src OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 python examples/thermal_section_reversal.py",
+  "regression_command": "PYTHONPATH=src OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 python -m pytest -q tests/test_thermal.py tests/test_thermal_transient_reference.py tests/test_thermal_2d_analytic.py",
+  "regression": {
+    "tests": 245,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0
+  },
+  "reference": "Unit homogeneous plate, west and east Dirichlet temperatures 1 and 0, adiabatic transverse boundaries. The selected transverse cosine is compatible with both adiabatic and periodic boundaries. Width-integrated analytic power at x=3/8 is 1-0.75*pi*cos(15*pi/8)*exp(-25*pi^2*t). Directional heats split at its unique zero. Independent weak-form traces measure cumulative signed section heat.",
+  "runs": [
+    {
+      "n": 16,
+      "steps": 16,
+      "reversal_s": 0.0022856441723128995,
+      "analytic_reversal_s": 0.0031526054738387427,
+      "reversal_error_s": 0.0008669613015258432,
+      "left_right_heat_J": [
+        0.0008757038476260398,
+        0.006250646038656689
+      ],
+      "analytic_left_right_heat_J": [
+        0.0016169468457037867,
+        0.005251311644735942
+      ],
+      "directional_error_J": 0.0009993343939207469,
+      "weak_section_history_error_J": 0.0005884380924290012,
+      "weak_section_mismatch_J": 4.3259666682171627e-17
+    },
+    {
+      "n": 32,
+      "steps": 32,
+      "reversal_s": 0.0029298101726351685,
+      "analytic_reversal_s": 0.0031526054738387427,
+      "reversal_error_s": 0.00022279530120357426,
+      "left_right_heat_J": [
+        0.0014047948756224827,
+        0.005504534085342838
+      ],
+      "analytic_left_right_heat_J": [
+        0.0016169468457037867,
+        0.005251311644735942
+      ],
+      "directional_error_J": 0.0002532224406068956,
+      "weak_section_history_error_J": 0.00014168312287458256,
+      "weak_section_mismatch_J": 7.703934061867312e-17
+    },
+    {
+      "n": 64,
+      "steps": 64,
+      "reversal_s": 0.0030967906537443172,
+      "analytic_reversal_s": 0.0031526054738387427,
+      "reversal_error_s": 5.581482009442548e-05,
+      "left_right_heat_J": [
+        0.0015621130553177024,
+        0.005314775478114676
+      ],
+      "analytic_left_right_heat_J": [
+        0.0016169468457037867,
+        0.005251311644735942
+      ],
+      "directional_error_J": 6.346383337873379e-05,
+      "weak_section_history_error_J": 3.507884571179792e-05,
+      "weak_section_mismatch_J": 1.241309843542232e-16
+    }
+  ]
+}
