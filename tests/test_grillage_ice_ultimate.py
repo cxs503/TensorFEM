@@ -235,3 +235,43 @@ def test_ice_pressure_area_rule_is_delegated():
     rule = ice_pressure_area_rule(p0=2.0e6)
     assert rule.pressure(1.0) == pytest.approx(2.0e6)
     assert rule.pressure(4.0) < rule.pressure(1.0)
+
+
+@pytest.mark.parametrize("euler", [1., 1.7e6])
+def test_beam_column_load_limits_against_high_precision(euler, record_property):
+    import mpmath as mp
+
+    for load in (euler*2**-54, euler*1e-10, .5*euler,
+                 euler*(1-1e-10), math.nextafter(euler, 0.)):
+        with mp.workdps(80):
+            ratio = mp.mpf(load)/mp.mpf(euler)
+            u = mp.pi*mp.sqrt(ratio)/2
+            exact = float(2*(mp.sec(u)-1)/u**2)
+            approx = float(1/(1-ratio))
+        for name, value, ref in (("exact", beam_column_amplification_exact(load, euler), exact),
+                                 ("approx", beam_column_amplification_approx(load, euler), approx)):
+            error = abs(value/ref - 1.)
+            record_property(f"{name}_{load.hex()}_relative_error", error)
+            assert error < 1e-15
+
+
+def test_hand_stiffener_amplification_at_load_limits(geom, record_property):
+    from dataclasses import replace
+    import mpmath as mp
+    from tensorfem.grillage_ice_verification import hand_stiffener_limit
+
+    # A longer span places Euler buckling below material yield.
+    geom = replace(geom, frame_spacing=12.)
+    case = CombinedLoadCase(patch_length=.35, patch_width=.35)
+    base = hand_stiffener_limit(geom, case)
+    pe = math.pi**2 * geom.young * base["inertia_effective"] / geom.frame_spacing**2
+    for ratio in (2**-54, 1-2**-30):
+        stress = ratio*pe/base["area_effective"]
+        result = hand_stiffener_limit(geom, replace(case, axial_stress=stress))
+        force = stress*base["area_effective"]
+        with mp.workdps(80):
+            u = mp.pi/2 * mp.sqrt(mp.mpf(force)/pe)
+            reference = float(2*(mp.sec(u)-1)/u**2)
+        error = abs(result["moment_amplification"]/reference-1)
+        record_property(f"hand_{ratio.hex()}_relative_error", error)
+        assert error < 1e-15

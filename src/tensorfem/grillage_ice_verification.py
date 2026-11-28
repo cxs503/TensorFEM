@@ -246,7 +246,15 @@ def hand_stiffener_limit(geom: GrillageGeometry, case: CombinedLoadCase, *,
     pe = math.pi ** 2 * geom.young * inertia_e / span ** 2
     if 0.0 < axial_force < pe:
         u = 0.5 * math.sqrt(axial_force * span ** 2 / (geom.young * inertia_e))
-        beta_m = 2.0 * (1.0 / math.cos(u) - 1.0) / u ** 2
+        # sec(u)-1 = tan(u/2)*tan(u). Close to buckling, compute
+        # tan(u) from the complementary angle based on the force gap.
+        if axial_force > .5*pe:
+            gap = (pe-axial_force)/pe
+            complement = (.5*math.pi)*gap/(1 + math.sqrt(axial_force/pe))
+            tangent = 1/math.tan(complement)
+        else:
+            tangent = math.tan(u)
+        beta_m = 2*(math.tan(.5*u)/u)*(tangent/u) if u else 1.0
     elif axial_force >= pe:
         beta_m = 10.0
     else:

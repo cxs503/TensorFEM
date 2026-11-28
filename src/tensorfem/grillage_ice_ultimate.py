@@ -601,23 +601,29 @@ def beam_column_amplification_exact(axial_force: float, euler_force: float) -> f
     """Exact mid-span magnification ``2(sec u - 1)/u^2``, ``u = pi/2 sqrt(P/Pe)``."""
     _non_negative("axial_force", axial_force)
     _positive("euler_force", euler_force)
-    ratio = axial_force / euler_force
-    if ratio >= 1.0:
+    if axial_force >= euler_force:
         raise ValueError("axial_force must stay below the Euler load")
-    u = 0.5 * math.pi * math.sqrt(ratio)
-    if u < 1e-8:
-        return 1.0
-    return 2.0 * (1.0 / math.cos(u) - 1.0) / u ** 2
+    root = math.sqrt(axial_force / euler_force)
+    half_u = math.pi/4 * root
+    if half_u == 0.:
+        return 1.
+    # 2(sec u - 1)/u² = sinc(u/2)²/cos(u).
+    if root > .5:
+        # Rationalize 1-sqrt(P/Pe) to preserve the distance to buckling.
+        gap = (euler_force - axial_force)/euler_force
+        cosine = math.sin((math.pi/2)*gap/(1+root))
+    else:
+        cosine = math.cos(2*half_u)
+    return (math.sin(half_u)/half_u)**2 / cosine
 
 
 def beam_column_amplification_approx(axial_force: float, euler_force: float) -> float:
     """Standard ``1 / (1 - P/Pe)`` magnification (approximation to the exact one)."""
     _non_negative("axial_force", axial_force)
     _positive("euler_force", euler_force)
-    ratio = axial_force / euler_force
-    if ratio >= 1.0:
+    if axial_force >= euler_force:
         raise ValueError("axial_force must stay below the Euler load")
-    return 1.0 / (1.0 - ratio)
+    return euler_force / (euler_force - axial_force)
 
 
 def beam_moment_centre_patch(total_force: float, span: float, patch_length: float) -> float:
