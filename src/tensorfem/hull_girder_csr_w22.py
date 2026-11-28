@@ -72,6 +72,7 @@ import json
 import math
 from pathlib import Path
 
+from ._column_strength import perry_quadratic_root
 from .hull_girder_csr_chain import (
     STEEL_E,
     HullForm,
@@ -568,7 +569,7 @@ def plastic_moment_analytic(members: tuple[PanelGeometry, ...],
 def perry_robertson_stress(sigma_y: float, sigma_e: float, *, eta: float = 0.0) -> float:
     """Perry-Robertson column strength (closed form, ``eta`` = imperfection parameter).
 
-    ``eta = 0`` recovers the Johnson-Ostenfeld parabola:
+    For nonpositive ``eta`` the W22 convention uses the Johnson-Ostenfeld parabola:
     ``sigma_u = sigma_y (1 - sigma_y / (4 sigma_e))`` for ``sigma_e >= sigma_y/2``
     and ``sigma_u = sigma_e`` (Euler) below.
     """
@@ -576,9 +577,7 @@ def perry_robertson_stress(sigma_y: float, sigma_e: float, *, eta: float = 0.0) 
         raise ValueError("stresses must be positive")
     if eta <= 0.0:
         return johnson_ostenfeld(sigma_y, sigma_e)
-    # quadratic from the Perry-Robertson derivation with a general eta
-    phi = 0.5 * (sigma_y + sigma_e * (1.0 + eta))
-    return max(1e-12, phi - math.sqrt(max(0.0, phi ** 2 - sigma_y * sigma_e)))
+    return perry_quadratic_root(sigma_y, sigma_e, eta)
 
 
 def column_strength_cross_check(member: PanelGeometry, *,

@@ -84,6 +84,7 @@ from typing import Mapping, Sequence
 
 import numpy as np
 
+from ._column_strength import perry_quadratic_root
 from .ice_belt_collapse import IACSPressureArea
 
 __all__ = [
@@ -682,14 +683,7 @@ def stiffener_axial_capacity(geom: "GrillageGeometry") -> dict[str, float]:
     c = section.extreme_fibre
     sigma_y = geom.yield_stress
     eta = e0 * c * area_e / inertia_e
-    # Rationalize the smaller quadratic root. Scaling keeps the stresses
-    # dimensionless. The sum of squares resolves nearly coincident roots.
-    scale = max(sigma_y, sigma_e)
-    y, e = sigma_y/scale, sigma_e/scale
-    imperfection = e*eta
-    discriminant_root = math.hypot(y-e, math.sqrt(2*(y+e))*math.sqrt(imperfection),
-                                   imperfection)
-    sigma_pr = min(sigma_y, sigma_e) / (.5*(y + e + imperfection + discriminant_root))
+    sigma_pr = perry_quadratic_root(sigma_y, sigma_e, eta)
     sigma_jo = johnson_ostenfeld(sigma_y, sigma_e)
     # plate buckling enters through the effective width A_e; capping sigma_L by
     # the plate strength ratio as well would knock the plate down twice

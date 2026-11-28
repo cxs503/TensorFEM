@@ -176,3 +176,31 @@ def test_study_reports_criteria_without_inventing_factors():
     assert row["yield_check"]["gamma_R_admissible_deck_hogging"] > 1.0
     assert study["anchor_file"] == "benchmarks/anchors/iacs-csr-w22.json"
     assert study["anchor_sha256"] is not None
+
+@pytest.mark.parametrize("yield_stress,euler_stress,eta", [
+    (355e6, 1e27, .03),
+    (355e6, 1e-15, .03),
+    (355e6, 355e6, 1e-24),
+    (3.55e180, 2.1e180, .012),
+])
+def test_imperfect_column_matches_high_precision(yield_stress, euler_stress, eta, record_property):
+    import mpmath as mp
+    from tensorfem.hull_girder_csr_w22 import perry_robertson_stress
+
+    with mp.workdps(90):
+        y, e = mp.mpf(yield_stress), mp.mpf(euler_stress)
+        total = y + e*(1+mp.mpf(eta))
+        reference = float((total-mp.sqrt(total**2-4*y*e))/2)
+    value = perry_robertson_stress(yield_stress, euler_stress, eta=eta)
+    error = abs(value/reference-1)
+    record_property("reference_pa", reference)
+    record_property("relative_error", error)
+    assert error < 1e-15
+
+
+@pytest.mark.parametrize("eta", [0., -.01])
+def test_nonpositive_imperfection_uses_johnson_ostenfeld(eta):
+    from tensorfem.hull_girder_csr_w22 import perry_robertson_stress
+
+    assert perry_robertson_stress(100., 100., eta=eta) == 75.
+    assert perry_robertson_stress(100., 25., eta=eta) == 25.
