@@ -256,7 +256,7 @@ def run_tensorfem_q8(n: int) -> dict:
         "third_party": False,
         "ndof": int(2 * len(nodes)),
         "nelem": int(len(elements)),
-        "uy_mid": float(csr.probe_displacement(solution)["displacement"]),
+        "uy_mid": float(csr.probe_displacement(solution)["value"]),
         "uy_max": float(u[1::2].max()),
         "reaction_y": float(_q8_reaction(solution)),
         "energy": float(solution["strain_energy"]),
