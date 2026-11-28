@@ -269,18 +269,22 @@ def _exact_field(geom: StripMembraneGeometry, pressure: float,
 
     k = math.sqrt(N / EI)
     kL = k * L
-    C = -pressure * EI / N ** 2
-    D = C * (1.0 - math.cosh(kL)) / math.sinh(kL)
-    A = -C
-    B = -(pressure * L ** 2 / (2.0 * N) + A + C * math.cosh(kL)
-          + D * math.sinh(kL)) / L
+    def curvature_factor(x: np.ndarray) -> np.ndarray:
+        # 1 - cosh(k*(x-L/2))/cosh(kL/2), with bounded exponentials.
+        return np.expm1(-k*x) * np.expm1(-k*(L-x)) / (1.0 + math.exp(-kL))
 
     def w(x: np.ndarray) -> np.ndarray:
-        return (pressure * x ** 2 / (2.0 * N) + A + B * x
-                + C * np.cosh(k * x) + D * np.sinh(k * x))
+        if kL < .05:
+            # Cancel the parabolic particular solution analytically in the
+            # weak-tension limit. z is symmetric and zero at both supports.
+            z = (x/L)*((L-x)/L)
+            return pressure*L**4/EI*z * (
+                -(1+z)/24 + kL**2*(3+3*z+z**2)/720
+                - kL**4*(17+17*z+6*z**2+z**3)/40320)
+        return pressure/N * (curvature_factor(x)/k**2 - x*(L-x)/2)
 
     def curvature(x: np.ndarray) -> np.ndarray:
-        return pressure / N + k ** 2 * (C * np.cosh(k * x) + D * np.sinh(k * x))
+        return pressure/N * curvature_factor(x)
 
     return w, curvature
 

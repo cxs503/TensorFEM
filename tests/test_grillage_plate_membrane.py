@@ -208,3 +208,31 @@ def test_strip_capacity_reports_the_three_routes_consistently():
     b = strip_capacity(geom, solver="series")
     assert a.pressure_plastic == pytest.approx(b.pressure_plastic, rel=0.01)
     assert a.pressure_first_yield == pytest.approx(b.pressure_first_yield, rel=0.01)
+
+@pytest.mark.parametrize("kL", [48., 800.])
+def test_slender_strip_tension_against_sine_modes(kL, record_property):
+    from tensorfem.grillage_plate_membrane import _exact_field
+
+    geom = StripMembraneGeometry(span=1., thickness=.0001)
+    L, EI = geom.span, geom.bending_rigidity
+    tension = EI*(kL/L)**2
+    modes = np.arange(1, 20002, 2)
+    wave = modes*np.pi/L
+    # Sine coefficients for unit uniform load. Orthogonality gives shortening.
+    coeff = 4/(modes*np.pi)/(EI*wave**4+tension*wave**2)
+    shortening = L/4*np.sum((wave*coeff)**2)
+    pressure = math.sqrt(tension*L/geom.axial_rigidity/shortening)
+    signs = (-1.)**((modes-1)//2)
+    exact_w = pressure*np.dot(signs, coeff)
+    exact_m = pressure*EI*np.dot(signs, wave**2*coeff)
+    w, curve = _exact_field(geom, pressure, tension)
+    ends = np.array([0., L])
+    assert np.all(w(ends) == 0.) and np.all(curve(ends) == 0.)
+    for n in (1001, 4001):
+        result = strip_membrane_exact(geom, pressure, nodes=n)
+        for name, value, ref in (("axial_force", result.axial_force, tension),
+                                 ("max_deflection", result.max_deflection, exact_w),
+                                 ("max_moment", result.max_moment, exact_m)):
+            error = abs(value/ref-1)
+            record_property(f"{name}_relative_error_n{n}", error)
+            assert error < 2e-5*(1000/(n-1))**2
