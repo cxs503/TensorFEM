@@ -1,0 +1,13 @@
+{
+  "source_commit": "2aaefab32dc0bc5d1691e8d8935ef148b72aee3d",
+  "command": "PYTHONPATH=src OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 python -m pytest -q tests/test_grillage_plate_membrane.py tests/test_grillage_beam_grid.py tests/test_grillage_section_junction.py tests/test_grillage_ice_fe_crosscheck.py tests/test_grillage_ultimate_independent_audit.py -o junit_family=legacy --junitxml=/tmp/fem-junction-final.xml",
+  "passed": 65,
+  "reference": "Round-7 member-governed light ice and ballast head at 25 mm plate thickness. Compare bisection pressure to an explicit stiffener-limit calculation with independent section geometry and shared modal load partition. Compare to historical pressures recorded in docs/grillage_section_junction/differential.json. Round 8 uses 26 mm plating.",
+  "measurements": {
+    "plate_bottom_pressure_pa": 1925402.283668518,
+    "plate_mid_pressure_pa": 1625273.8237380981,
+    "pressure_ratio": 1.1846633198337806,
+    "plate_bottom_relative_error_vs_closed_form": 4.826625887854874e-08,
+    "plate_mid_relative_error_vs_closed_form": 6.33349916956405e-08
+  }
+}
