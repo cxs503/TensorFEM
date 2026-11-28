@@ -1,0 +1,68 @@
+{
+  "source_commit": "130b697216a09f1f84e5d493bcb6aa4e19bfe8b0",
+  "baseline_commit": "943b81f3fc9d974db4d04f1f57701cb2370c52cc",
+  "command": "PYTHONPATH=src OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 python -m pytest -q tests/test_hull_girder_csr_w22.py tests/test_hull_girder_csr_chain.py tests/test_grillage_ice_ultimate.py tests/test_stiffened_panel_ultimate.py tests/test_smith_panel_collapse.py -o junit_family=legacy --junitxml=/tmp/jo-scale-final.xml",
+  "passed": 105,
+  "reference": "Exact rational strength/yield ratios under Euler/yield ratios 1/4, 1/2, 3/4 and 3/2. Scale yield stress by powers of two with exponents -1000, 0, 1023. Four public entry points. Stress extremes are numerical tests.",
+  "baseline_transition": {
+    "exponent": 1023,
+    "exact_strength_over_yield": 0.5,
+    "old_strength_over_yield": 1.0
+  },
+  "absolute_normalized_errors": {
+    "test_column_curve_is_scale_invariant[-1000]": {
+      "tensorfem.grillage_ice_ultimate_1/4_normalized_error": 0.0,
+      "tensorfem.hull_girder_csr_chain_1/4_normalized_error": 0.0,
+      "tensorfem.hull_girder_csr_w22_1/4_normalized_error": 0.0,
+      "tensorfem.stiffened_panel_ultimate_1/4_normalized_error": 0.0,
+      "tensorfem.grillage_ice_ultimate_1/2_normalized_error": 0.0,
+      "tensorfem.hull_girder_csr_chain_1/2_normalized_error": 0.0,
+      "tensorfem.hull_girder_csr_w22_1/2_normalized_error": 0.0,
+      "tensorfem.stiffened_panel_ultimate_1/2_normalized_error": 0.0,
+      "tensorfem.grillage_ice_ultimate_3/4_normalized_error": 1.1102230246251565e-16,
+      "tensorfem.hull_girder_csr_chain_3/4_normalized_error": 1.1102230246251565e-16,
+      "tensorfem.hull_girder_csr_w22_3/4_normalized_error": 1.1102230246251565e-16,
+      "tensorfem.stiffened_panel_ultimate_3/4_normalized_error": 1.1102230246251565e-16,
+      "tensorfem.grillage_ice_ultimate_3/2_normalized_error": 0.0,
+      "tensorfem.hull_girder_csr_chain_3/2_normalized_error": 0.0,
+      "tensorfem.hull_girder_csr_w22_3/2_normalized_error": 0.0,
+      "tensorfem.stiffened_panel_ultimate_3/2_normalized_error": 0.0
+    },
+    "test_column_curve_is_scale_invariant[0]": {
+      "tensorfem.grillage_ice_ultimate_1/4_normalized_error": 0.0,
+      "tensorfem.hull_girder_csr_chain_1/4_normalized_error": 0.0,
+      "tensorfem.hull_girder_csr_w22_1/4_normalized_error": 0.0,
+      "tensorfem.stiffened_panel_ultimate_1/4_normalized_error": 0.0,
+      "tensorfem.grillage_ice_ultimate_1/2_normalized_error": 0.0,
+      "tensorfem.hull_girder_csr_chain_1/2_normalized_error": 0.0,
+      "tensorfem.hull_girder_csr_w22_1/2_normalized_error": 0.0,
+      "tensorfem.stiffened_panel_ultimate_1/2_normalized_error": 0.0,
+      "tensorfem.grillage_ice_ultimate_3/4_normalized_error": 1.1102230246251565e-16,
+      "tensorfem.hull_girder_csr_chain_3/4_normalized_error": 1.1102230246251565e-16,
+      "tensorfem.hull_girder_csr_w22_3/4_normalized_error": 1.1102230246251565e-16,
+      "tensorfem.stiffened_panel_ultimate_3/4_normalized_error": 1.1102230246251565e-16,
+      "tensorfem.grillage_ice_ultimate_3/2_normalized_error": 0.0,
+      "tensorfem.hull_girder_csr_chain_3/2_normalized_error": 0.0,
+      "tensorfem.hull_girder_csr_w22_3/2_normalized_error": 0.0,
+      "tensorfem.stiffened_panel_ultimate_3/2_normalized_error": 0.0
+    },
+    "test_column_curve_is_scale_invariant[1023]": {
+      "tensorfem.grillage_ice_ultimate_1/4_normalized_error": 0.0,
+      "tensorfem.hull_girder_csr_chain_1/4_normalized_error": 0.0,
+      "tensorfem.hull_girder_csr_w22_1/4_normalized_error": 0.0,
+      "tensorfem.stiffened_panel_ultimate_1/4_normalized_error": 0.0,
+      "tensorfem.grillage_ice_ultimate_1/2_normalized_error": 0.0,
+      "tensorfem.hull_girder_csr_chain_1/2_normalized_error": 0.0,
+      "tensorfem.hull_girder_csr_w22_1/2_normalized_error": 0.0,
+      "tensorfem.stiffened_panel_ultimate_1/2_normalized_error": 0.0,
+      "tensorfem.grillage_ice_ultimate_3/4_normalized_error": 1.1102230246251565e-16,
+      "tensorfem.hull_girder_csr_chain_3/4_normalized_error": 1.1102230246251565e-16,
+      "tensorfem.hull_girder_csr_w22_3/4_normalized_error": 1.1102230246251565e-16,
+      "tensorfem.stiffened_panel_ultimate_3/4_normalized_error": 1.1102230246251565e-16,
+      "tensorfem.grillage_ice_ultimate_3/2_normalized_error": 0.0,
+      "tensorfem.hull_girder_csr_chain_3/2_normalized_error": 0.0,
+      "tensorfem.hull_girder_csr_w22_3/2_normalized_error": 0.0,
+      "tensorfem.stiffened_panel_ultimate_3/2_normalized_error": 0.0
+    }
+  }
+}
