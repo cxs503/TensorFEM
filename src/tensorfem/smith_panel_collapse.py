@@ -809,7 +809,7 @@ def csrf_faulkner_plate_ultimate(beta: float, yield_stress: float) -> float:
 def _johnson_ostenfeld(sigma_y: float, sigma_e: float) -> float:
     """Inelastic column curve used by several class rules."""
     if sigma_e >= 0.5 * sigma_y:
-        return sigma_y * (1.0 - sigma_y / (4.0 * sigma_e))
+        return sigma_y * (1.0 - (sigma_y / sigma_e) / 4.0)
     return sigma_e
 
 

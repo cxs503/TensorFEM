@@ -84,7 +84,7 @@ from typing import Mapping, Sequence
 
 import numpy as np
 
-from ._column_strength import perry_quadratic_root
+from ._column_strength import johnson_ostenfeld_curve, perry_quadratic_root
 from .ice_belt_collapse import IACSPressureArea
 
 __all__ = [
@@ -655,9 +655,7 @@ def johnson_ostenfeld(yield_stress: float, euler_stress: float) -> float:
     """Inelastic column limiting stress (Johnson-Ostenfeld form)."""
     _positive("yield_stress", yield_stress)
     _positive("euler_stress", euler_stress)
-    if euler_stress >= 0.5 * yield_stress:
-        return yield_stress * (1.0 - yield_stress / (4.0 * euler_stress))
-    return euler_stress
+    return johnson_ostenfeld_curve(yield_stress, euler_stress)
 
 
 # --------------------------------------------------------------------------- #

@@ -44,6 +44,7 @@ from typing import Sequence
 
 import numpy as np
 
+from ._column_strength import johnson_ostenfeld_curve
 from .hull_girder_progressive import HullComponent, solve_component_section
 
 # ---------------------------------------------------------------------------
@@ -841,9 +842,7 @@ def johnson_ostenfeld(sigma_y: float, sigma_e: float) -> float:
     """Johnson-Ostenfeld inelastic buckling strength (Pa)."""
     sigma_y = _positive("sigma_y", sigma_y)
     sigma_e = _positive("sigma_e", sigma_e)
-    if sigma_e >= 0.5 * sigma_y:
-        return sigma_y * (1.0 - sigma_y / (4.0 * sigma_e))
-    return sigma_e
+    return johnson_ostenfeld_curve(sigma_y, sigma_e)
 
 
 def member_compression_strength(

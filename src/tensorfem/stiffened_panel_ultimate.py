@@ -50,6 +50,8 @@ from __future__ import annotations
 from dataclasses import dataclass
 import math
 
+from ._column_strength import johnson_ostenfeld_curve
+
 SQUARE_PLATE_PRESSURE_COEFFICIENT = 0.0479
 """Timoshenko & Woinowsky-Krieger Table 30: ``M_max = 0.0479 p b^2`` for a
 simply supported square plate under uniform pressure (Poisson 0.3)."""
@@ -340,9 +342,7 @@ def johnson_ostenfeld_strength(yield_stress: float, euler_stress: float) -> floa
     """
     sy = _positive("yield_stress", yield_stress)
     se = _positive("euler_stress", euler_stress)
-    if se >= 0.5 * sy:
-        return sy * (1.0 - sy / (4.0 * se))
-    return se
+    return johnson_ostenfeld_curve(sy, se)
 
 
 def load_end_shortening(panel: StiffenedPanel, strain: float) -> dict[str, float]:

@@ -248,7 +248,7 @@ def hand_stiffener_limit(geom: GrillageGeometry, case: CombinedLoadCase, *,
     e0 = geom.imperfection_ratio * span
     eta_p = e0 * c_ext * area_e / inertia_e
     sigma_pr = _perry_reference(sigma_y, sigma_e, eta_p)
-    sigma_jo = (sigma_y * (1.0 - sigma_y / (4.0 * sigma_e))
+    sigma_jo = (sigma_y * (1.0 - (sigma_y / sigma_e) / 4.0)
                 if sigma_e >= 0.5 * sigma_y else sigma_e)
     sigma_l = min(sigma_pr, sigma_jo)
 

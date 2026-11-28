@@ -204,3 +204,21 @@ def test_nonpositive_imperfection_uses_johnson_ostenfeld(eta):
 
     assert perry_robertson_stress(100., 100., eta=eta) == 75.
     assert perry_robertson_stress(100., 25., eta=eta) == 25.
+
+
+@pytest.mark.parametrize("exponent", [-1000, 0, 1023])
+def test_column_curve_is_scale_invariant(exponent, record_property):
+    from fractions import Fraction
+    from tensorfem.grillage_ice_ultimate import johnson_ostenfeld as grillage
+    from tensorfem.hull_girder_csr_chain import johnson_ostenfeld as hull
+    from tensorfem.hull_girder_csr_w22 import perry_robertson_stress as w22
+    from tensorfem.stiffened_panel_ultimate import johnson_ostenfeld_strength as panel
+
+    stress = math.ldexp(1., exponent)
+    for ratio in (Fraction(1, 4), Fraction(1, 2), Fraction(3, 4), Fraction(3, 2)):
+        expected = float(ratio if ratio < Fraction(1, 2) else 1 - 1/(4*ratio))
+        for path in (grillage, hull, w22, panel):
+            strength = path(stress, stress*float(ratio))
+            error = abs(strength/stress - expected)
+            record_property(f"{path.__module__}_{ratio}_normalized_error", error)
+            assert error <= math.ulp(expected)
