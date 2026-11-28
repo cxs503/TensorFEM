@@ -1,0 +1,1257 @@
+{
+  "case_id": "cook-membrane-convergence",
+  "research_plan_topic": "cook-membrane-stress-recovery",
+  "task": "task-2 mesh convergence and element comparison",
+  "spec": {
+    "corners": [
+      [
+        0.0,
+        0.0
+      ],
+      [
+        48.0,
+        44.0
+      ],
+      [
+        48.0,
+        60.0
+      ],
+      [
+        0.0,
+        44.0
+      ]
+    ],
+    "young": 1.0,
+    "poisson": 0.3333333333333333,
+    "thickness": 1.0,
+    "resultant": 1.0,
+    "traction_y": 0.0625,
+    "midpoint": [
+      48.0,
+      52.0
+    ],
+    "reference_uy_mid": 23.96,
+    "reference_source": "Cook (1974) J. Struct. Div. ASCE 100(ST9)",
+    "probe_offset": [
+      0.0026041666666666665,
+      0.0015625
+    ],
+    "canonical_points": [
+      [
+        0.5,
+        0.5
+      ],
+      [
+        0.3,
+        0.5
+      ],
+      [
+        0.7,
+        0.5
+      ],
+      [
+        0.5,
+        0.25
+      ],
+      [
+        0.5,
+        0.75
+      ]
+    ]
+  },
+  "levels": [
+    8,
+    16,
+    32,
+    64
+  ],
+  "parties": [
+    "tensorfem_q8"
+  ],
+  "results": {
+    "tensorfem_q4": {
+      "8": {
+        "party": "tensorfem_q4",
+        "family": "Q4 bilinear, 2x2 Gauss, full integration (production path)",
+        "third_party": false,
+        "ndof": 162,
+        "nelem": 64,
+        "uy_mid": 22.079183389482466,
+        "uy_max": 22.6726190140809,
+        "reaction_y": -1.0000000000000313,
+        "energy": 11.035060853090611,
+        "vm_max_nodal": 0.3525181495392168,
+        "vm_max_quad": 0.21341172293256883,
+        "vm_probe": {
+          "p1": {
+            "von_mises": 0.06788505529086049
+          },
+          "p2": {
+            "von_mises": 0.07039388311594774
+          },
+          "p3": {
+            "von_mises": 0.08391457056475475
+          },
+          "p4": {
+            "von_mises": 0.14504670524261087
+          },
+          "p5": {
+            "von_mises": 0.07718822333705988
+          }
+        },
+        "recovery": "2x2 Gauss (Barlow) extrapolation + area-weighted nodal averaging",
+        "wall_s": 0.938
+      },
+      "16": {
+        "party": "tensorfem_q4",
+        "family": "Q4 bilinear, 2x2 Gauss, full integration (production path)",
+        "third_party": false,
+        "ndof": 578,
+        "nelem": 256,
+        "uy_mid": 23.430411260069476,
+        "uy_max": 24.271986401978836,
+        "reaction_y": -1.0000000000001428,
+        "energy": 11.72767457221703,
+        "vm_max_nodal": 0.4209588386036763,
+        "vm_max_quad": 0.2750641984443814,
+        "vm_probe": {
+          "p1": {
+            "von_mises": 0.06825570313667893
+          },
+          "p2": {
+            "von_mises": 0.0722328527683579
+          },
+          "p3": {
+            "von_mises": 0.08638297854397324
+          },
+          "p4": {
+            "von_mises": 0.1531989953741469
+          },
+          "p5": {
+            "von_mises": 0.08239083101549886
+          }
+        },
+        "recovery": "2x2 Gauss (Barlow) extrapolation + area-weighted nodal averaging",
+        "wall_s": 3.538
+      },
+      "32": {
+        "party": "tensorfem_q4",
+        "family": "Q4 bilinear, 2x2 Gauss, full integration (production path)",
+        "third_party": false,
+        "ndof": 2178,
+        "nelem": 1024,
+        "uy_mid": 23.817633955706196,
+        "uy_max": 24.836628167857185,
+        "reaction_y": -0.9999999999995826,
+        "energy": 11.936099954373024,
+        "vm_max_nodal": 0.5059071140878004,
+        "vm_max_quad": 0.3466835948636789,
+        "vm_probe": {
+          "p1": {
+            "von_mises": 0.06831595392369293
+          },
+          "p2": {
+            "von_mises": 0.07245967308480386
+          },
+          "p3": {
+            "von_mises": 0.08677568795350883
+          },
+          "p4": {
+            "von_mises": 0.1553481840261614
+          },
+          "p5": {
+            "von_mises": 0.08364821979989072
+          }
+        },
+        "recovery": "2x2 Gauss (Barlow) extrapolation + area-weighted nodal averaging",
+        "wall_s": 13.848
+      },
+      "64": {
+        "party": "tensorfem_q4",
+        "family": "Q4 bilinear, 2x2 Gauss, full integration (production path)",
+        "third_party": false,
+        "ndof": 8450,
+        "nelem": 4096,
+        "uy_mid": 23.924516228901034,
+        "uy_max": 25.043343403308086,
+        "reaction_y": -0.9999999999996037,
+        "energy": 11.996019040909104,
+        "vm_max_nodal": 0.6153850695249247,
+        "vm_max_quad": 0.42790067645554997,
+        "vm_probe": {
+          "p1": {
+            "von_mises": 0.06832450205888914
+          },
+          "p2": {
+            "von_mises": 0.0724787561720496
+          },
+          "p3": {
+            "von_mises": 0.08683433008998963
+          },
+          "p4": {
+            "von_mises": 0.1558964424485739
+          },
+          "p5": {
+            "von_mises": 0.08395920139199764
+          }
+        },
+        "recovery": "2x2 Gauss (Barlow) extrapolation + area-weighted nodal averaging",
+        "wall_s": 63.004
+      }
+    },
+    "skfem_quad2": {
+      "8": {
+        "party": "skfem_quad2",
+        "family": "scikit-fem ElementQuad2 (biquadratic, full integration)",
+        "third_party": true,
+        "tool": "scikit-fem 12.0.2",
+        "ndof": 578,
+        "nelem": 64,
+        "uy_mid": 23.92540471767333,
+        "uy_max": 24.94684644077656,
+        "reaction_y": -0.4231091563785633,
+        "energy": 11.989479935761874,
+        "vm_max_nodal": 0.21443207084188096,
+        "vm_max_quad": 0.42104375164683333,
+        "vm_probe": {
+          "p1": {
+            "von_mises": 0.03521382163849799
+          },
+          "p2": {
+            "von_mises": 0.03270624489034207
+          },
+          "p3": {
+            "von_mises": 0.055321038799071375
+          },
+          "p4": {
+            "von_mises": 0.08801837575694714
+          },
+          "p5": {
+            "von_mises": 0.0825628433864009
+          }
+        },
+        "recovery": "area-weighted averaging of native element stress to nodes",
+        "wall_s": 0.267
+      },
+      "16": {
+        "party": "skfem_quad2",
+        "family": "scikit-fem ElementQuad2 (biquadratic, full integration)",
+        "third_party": true,
+        "tool": "scikit-fem 12.0.2",
+        "ndof": 2178,
+        "nelem": 256,
+        "uy_mid": 23.94940922134584,
+        "uy_max": 25.078738061417596,
+        "reaction_y": -0.39004988110369415,
+        "energy": 12.010129661815462,
+        "vm_max_nodal": 0.27902309453371155,
+        "vm_max_quad": 0.5156165860437626,
+        "vm_probe": {
+          "p1": {
+            "von_mises": 0.03557199956637364
+          },
+          "p2": {
+            "von_mises": 0.03314602951952865
+          },
+          "p3": {
+            "von_mises": 0.05507662554303967
+          },
+          "p4": {
+            "von_mises": 0.08897635972456287
+          },
+          "p5": {
+            "von_mises": 0.08225279842860213
+          }
+        },
+        "recovery": "area-weighted averaging of native element stress to nodes",
+        "wall_s": 0.203
+      },
+      "32": {
+        "party": "skfem_quad2",
+        "family": "scikit-fem ElementQuad2 (biquadratic, full integration)",
+        "third_party": true,
+        "tool": "scikit-fem 12.0.2",
+        "ndof": 8450,
+        "nelem": 1024,
+        "uy_mid": 23.960774525737914,
+        "uy_max": 25.1368360219414,
+        "reaction_y": -0.36910963110257233,
+        "energy": 12.016936572972076,
+        "vm_max_nodal": 0.34843734593416853,
+        "vm_max_quad": 0.6335974163449988,
+        "vm_probe": {
+          "p1": {
+            "von_mises": 0.035666984831439597
+          },
+          "p2": {
+            "von_mises": 0.03326842650310609
+          },
+          "p3": {
+            "von_mises": 0.05497985884114801
+          },
+          "p4": {
+            "von_mises": 0.08921207027776208
+          },
+          "p5": {
+            "von_mises": 0.0821533864175529
+          }
+        },
+        "recovery": "area-weighted averaging of native element stress to nodes",
+        "wall_s": 0.584
+      },
+      "64": {
+        "party": "skfem_quad2",
+        "family": "scikit-fem ElementQuad2 (biquadratic, full integration)",
+        "third_party": true,
+        "tool": "scikit-fem 12.0.2",
+        "ndof": 33282,
+        "nelem": 4096,
+        "uy_mid": 23.965039703412437,
+        "uy_max": 25.163953654770395,
+        "reaction_y": -0.355843248062952,
+        "energy": 12.019350471956685,
+        "vm_max_nodal": 0.42919666787921323,
+        "vm_max_quad": 0.7820785833057232,
+        "vm_probe": {
+          "p1": {
+            "von_mises": 0.035692375927247805
+          },
+          "p2": {
+            "von_mises": 0.03328217907032423
+          },
+          "p3": {
+            "von_mises": 0.05493664613399495
+          },
+          "p4": {
+            "von_mises": 0.08927396054614517
+          },
+          "p5": {
+            "von_mises": 0.08212520339349298
+          }
+        },
+        "recovery": "area-weighted averaging of native element stress to nodes",
+        "wall_s": 2.858
+      }
+    },
+    "tensorfem_q8": {
+      "8": {
+        "party": "tensorfem_q8",
+        "family": "Q8 serendipity, 3x3 Gauss (in-repo independent reference)",
+        "third_party": false,
+        "ndof": 450,
+        "nelem": 64,
+        "uy_mid": 23.883744169967347,
+        "uy_max": 24.90787738953846,
+        "reaction_y": -1.0000000000002327,
+        "energy": 11.968883862654748,
+        "vm_max_nodal": 0.22961115276662739,
+        "vm_max_quad": 0.34015655488020036,
+        "vm_probe": {
+          "p1": {
+            "von_mises": 0.06782509749833124
+          },
+          "p2": {
+            "von_mises": 0.07323807574429113
+          },
+          "p3": {
+            "von_mises": 0.08702566046108777
+          },
+          "p4": {
+            "von_mises": 0.1565186276744773
+          },
+          "p5": {
+            "von_mises": 0.08421570479318209
+          }
+        },
+        "recovery": "native biquadratic stress at the 9 element nodes + nodal averaging",
+        "wall_s": 2.373
+      },
+      "16": {
+        "party": "tensorfem_q8",
+        "family": "Q8 serendipity, 3x3 Gauss (in-repo independent reference)",
+        "third_party": false,
+        "ndof": 1666,
+        "nelem": 256,
+        "uy_mid": 23.934595636640413,
+        "uy_max": 25.06467705462564,
+        "reaction_y": -0.9999999999991471,
+        "energy": 12.002675527833969,
+        "vm_max_nodal": 0.28895619550053,
+        "vm_max_quad": 0.42003017597604275,
+        "vm_probe": {
+          "p1": {
+            "von_mises": 0.06819669947705989
+          },
+          "p2": {
+            "von_mises": 0.07269468223137283
+          },
+          "p3": {
+            "von_mises": 0.08688210263050757
+          },
+          "p4": {
+            "von_mises": 0.15614738064079264
+          },
+          "p5": {
+            "von_mises": 0.08409679412559465
+          }
+        },
+        "recovery": "native biquadratic stress at the 9 element nodes + nodal averaging",
+        "wall_s": 9.708
+      },
+      "32": {
+        "party": "tensorfem_q8",
+        "family": "Q8 serendipity, 3x3 Gauss (in-repo independent reference)",
+        "third_party": false,
+        "ndof": 6402,
+        "nelem": 1024,
+        "uy_mid": 23.955125408637706,
+        "uy_max": 25.131520023980656,
+        "reaction_y": -1.0000000000000233,
+        "energy": 12.014091788349466,
+        "vm_max_nodal": 0.3600799477321155,
+        "vm_max_quad": 0.516898116677594,
+        "vm_probe": {
+          "p1": {
+            "von_mises": 0.06829979971552029
+          },
+          "p2": {
+            "von_mises": 0.07253643300263965
+          },
+          "p3": {
+            "von_mises": 0.08689788048531423
+          },
+          "p4": {
+            "von_mises": 0.15609381582120235
+          },
+          "p5": {
+            "von_mises": 0.08406776612928599
+          }
+        },
+        "recovery": "native biquadratic stress at the 9 element nodes + nodal averaging",
+        "wall_s": 39.057
+      },
+      "64": {
+        "party": "tensorfem_q8",
+        "family": "Q8 serendipity, 3x3 Gauss (in-repo independent reference)",
+        "third_party": false,
+        "ndof": 25090,
+        "nelem": 4096,
+        "uy_mid": 23.962834142628317,
+        "uy_max": 25.161914887521867,
+        "reaction_y": -1.0000000000012774,
+        "energy": 12.01824261088776,
+        "vm_max_nodal": 0.443013323907537,
+        "vm_max_quad": 0.6374138585941046,
+        "vm_probe": {
+          "p1": {
+            "von_mises": 0.06832135838544488
+          },
+          "p2": {
+            "von_mises": 0.07248054379118983
+          },
+          "p3": {
+            "von_mises": 0.08687635585062689
+          },
+          "p4": {
+            "von_mises": 0.15608610443722426
+          },
+          "p5": {
+            "von_mises": 0.0840621053166808
+          }
+        },
+        "recovery": "native biquadratic stress at the 9 element nodes + nodal averaging",
+        "wall_s": 38.433
+      }
+    }
+  },
+  "convergence": {
+    "tensorfem_q4": {
+      "uy_mid": {
+        "status": "ok",
+        "levels": [
+          16,
+          32,
+          64
+        ],
+        "values": [
+          23.430411260069476,
+          23.817633955706196,
+          23.924516228901034
+        ],
+        "observed_order": 1.8571409165692088,
+        "order_source": "observed",
+        "extrapolated": 23.965266043800327,
+        "gci_fine_relative": 0.0021290824916485587,
+        "finest_value": 23.924516228901034,
+        "extrapolation_shift_relative": 0.0017032659933188831
+      },
+      "vm_max_nodal": {
+        "status": "ok",
+        "levels": [
+          16,
+          32,
+          64
+        ],
+        "values": [
+          0.4209588386036763,
+          0.5059071140878004,
+          0.6153850695249247
+        ],
+        "observed_order": 2.0,
+        "order_source": "assumed_quadratic",
+        "extrapolated": 0.6518777213372994,
+        "gci_fine_relative": 0.07412564429079128,
+        "finest_value": 0.6153850695249247,
+        "extrapolation_shift_relative": 0.059300515432632976
+      },
+      "vm_probe.p1": {
+        "status": "ok",
+        "levels": [
+          16,
+          32,
+          64
+        ],
+        "values": [
+          0.06825570313667893,
+          0.06831595392369293,
+          0.06832450205888914
+        ],
+        "observed_order": 2.817298455613459,
+        "order_source": "observed",
+        "extrapolated": 0.06832591534452853,
+        "gci_fine_relative": 2.5856127684933588e-05,
+        "finest_value": 0.06832450205888914,
+        "extrapolation_shift_relative": 2.0684902147910084e-05
+      },
+      "vm_probe.p2": {
+        "status": "ok",
+        "levels": [
+          16,
+          32,
+          64
+        ],
+        "values": [
+          0.0722328527683579,
+          0.07245967308480386,
+          0.0724787561720496
+        ],
+        "observed_order": 3.57118337589491,
+        "order_source": "observed",
+        "extrapolated": 0.07248050917617038,
+        "gci_fine_relative": 3.0233067821701495e-05,
+        "finest_value": 0.0724787561720496,
+        "extrapolation_shift_relative": 2.4186454257286194e-05
+      },
+      "vm_probe.p3": {
+        "status": "ok",
+        "levels": [
+          16,
+          32,
+          64
+        ],
+        "values": [
+          0.08638297854397324,
+          0.08677568795350883,
+          0.08683433008998963
+        ],
+        "observed_order": 2.7434525956355564,
+        "order_source": "observed",
+        "extrapolated": 0.08684462412489938,
+        "gci_fine_relative": 0.0001481849819519233,
+        "finest_value": 0.08683433008998963,
+        "extrapolation_shift_relative": 0.00011854798556148914
+      },
+      "vm_probe.p4": {
+        "status": "ok",
+        "levels": [
+          16,
+          32,
+          64
+        ],
+        "values": [
+          0.1531989953741469,
+          0.1553481840261614,
+          0.1558964424485739
+        ],
+        "observed_order": 1.9708641505288813,
+        "order_source": "observed",
+        "extrapolated": 0.1560842003484425,
+        "gci_fine_relative": 0.0015054697281701832,
+        "finest_value": 0.1558964424485739,
+        "extrapolation_shift_relative": 0.0012043757825361747
+      },
+      "vm_probe.p5": {
+        "status": "ok",
+        "levels": [
+          16,
+          32,
+          64
+        ],
+        "values": [
+          0.08239083101549886,
+          0.08364821979989072,
+          0.08395920139199764
+        ],
+        "observed_order": 2.0155297090553477,
+        "order_source": "observed",
+        "extrapolated": 0.08406138737644253,
+        "gci_fine_relative": 0.0015213636913926198,
+        "finest_value": 0.08395920139199764,
+        "extrapolation_shift_relative": 0.0012170909531141747
+      }
+    },
+    "skfem_quad2": {
+      "uy_mid": {
+        "status": "ok",
+        "levels": [
+          16,
+          32,
+          64
+        ],
+        "values": [
+          23.94940922134584,
+          23.960774525737914,
+          23.965039703412437
+        ],
+        "observed_order": 1.4139585774953147,
+        "order_source": "observed",
+        "extrapolated": 23.96760187466922,
+        "gci_fine_relative": 0.00013364109179943816,
+        "finest_value": 23.965039703412437,
+        "extrapolation_shift_relative": 0.00010691287343952144
+      },
+      "vm_max_nodal": {
+        "status": "ok",
+        "levels": [
+          16,
+          32,
+          64
+        ],
+        "values": [
+          0.27902309453371155,
+          0.34843734593416853,
+          0.42919666787921323
+        ],
+        "observed_order": 2.0,
+        "order_source": "assumed_quadratic",
+        "extrapolated": 0.4561164418608948,
+        "gci_fine_relative": 0.07840162796084857,
+        "finest_value": 0.42919666787921323,
+        "extrapolation_shift_relative": 0.06272130236867882
+      },
+      "vm_probe.p1": {
+        "status": "ok",
+        "levels": [
+          16,
+          32,
+          64
+        ],
+        "values": [
+          0.03557199956637364,
+          0.035666984831439597,
+          0.035692375927247805
+        ],
+        "observed_order": 1.9033810685104944,
+        "order_source": "observed",
+        "extrapolated": 0.03570163974565699,
+        "gci_fine_relative": 0.00032443267534445477,
+        "finest_value": 0.035692375927247805,
+        "extrapolation_shift_relative": 0.00025954614027560573
+      },
+      "vm_probe.p2": {
+        "status": "ok",
+        "levels": [
+          16,
+          32,
+          64
+        ],
+        "values": [
+          0.03314602951952865,
+          0.03326842650310609,
+          0.03328217907032423
+        ],
+        "observed_order": 3.1537951443077654,
+        "order_source": "observed",
+        "extrapolated": 0.033283919915472346,
+        "gci_fine_relative": 6.538203014148657e-05,
+        "finest_value": 0.03328217907032423,
+        "extrapolation_shift_relative": 5.230562411312908e-05
+      },
+      "vm_probe.p3": {
+        "status": "ok",
+        "levels": [
+          16,
+          32,
+          64
+        ],
+        "values": [
+          0.05507662554303967,
+          0.05497985884114801,
+          0.05493664613399495
+        ],
+        "observed_order": 1.1630550768052292,
+        "order_source": "observed",
+        "extrapolated": 0.05490177780963165,
+        "gci_fine_relative": 0.0007933757977838157,
+        "finest_value": 0.05493664613399495,
+        "extrapolation_shift_relative": 0.0006347006382270557
+      },
+      "vm_probe.p4": {
+        "status": "ok",
+        "levels": [
+          16,
+          32,
+          64
+        ],
+        "values": [
+          0.08897635972456287,
+          0.08921207027776208,
+          0.08927396054614517
+        ],
+        "observed_order": 1.9292318689461592,
+        "order_source": "observed",
+        "extrapolated": 0.08929599713022154,
+        "gci_fine_relative": 0.0003085527955403817,
+        "finest_value": 0.08927396054614517,
+        "extrapolation_shift_relative": 0.00024684223643223576
+      },
+      "vm_probe.p5": {
+        "status": "ok",
+        "levels": [
+          16,
+          32,
+          64
+        ],
+        "values": [
+          0.08225279842860213,
+          0.0821533864175529,
+          0.08212520339349298
+        ],
+        "observed_order": 1.818593747811319,
+        "order_source": "observed",
+        "extrapolated": 0.08211405227540561,
+        "gci_fine_relative": 0.00016972740441734878,
+        "finest_value": 0.08212520339349298,
+        "extrapolation_shift_relative": 0.00013578192353381325
+      }
+    },
+    "tensorfem_q8": {
+      "uy_mid": {
+        "status": "ok",
+        "levels": [
+          16,
+          32,
+          64
+        ],
+        "values": [
+          23.934595636640413,
+          23.955125408637706,
+          23.962834142628317
+        ],
+        "observed_order": 1.4131517548798398,
+        "order_source": "observed",
+        "extrapolated": 23.967469069980304,
+        "gci_fine_relative": 0.00024177687645364883,
+        "finest_value": 23.962834142628317,
+        "extrapolation_shift_relative": 0.00019342150116297507
+      },
+      "vm_max_nodal": {
+        "status": "ok",
+        "levels": [
+          16,
+          32,
+          64
+        ],
+        "values": [
+          0.28895619550053,
+          0.3600799477321155,
+          0.443013323907537
+        ],
+        "observed_order": 2.0,
+        "order_source": "assumed_quadratic",
+        "extrapolated": 0.4706577826326775,
+        "gci_fine_relative": 0.07800120570106793,
+        "finest_value": 0.443013323907537,
+        "extrapolation_shift_relative": 0.062400964560854304
+      },
+      "vm_probe.p1": {
+        "status": "ok",
+        "levels": [
+          16,
+          32,
+          64
+        ],
+        "values": [
+          0.06819669947705989,
+          0.06829979971552029,
+          0.06832135838544488
+        ],
+        "observed_order": 2.257707591526913,
+        "order_source": "observed",
+        "extrapolated": 0.06832705825432481,
+        "gci_fine_relative": 0.00010428416923022729,
+        "finest_value": 0.06832135838544488,
+        "extrapolation_shift_relative": 8.342733538416497e-05
+      },
+      "vm_probe.p2": {
+        "status": "ok",
+        "levels": [
+          16,
+          32,
+          64
+        ],
+        "values": [
+          0.07269468223137283,
+          0.07253643300263965,
+          0.07248054379118983
+        ],
+        "observed_order": 1.501556743306464,
+        "order_source": "observed",
+        "extrapolated": 0.07245002793119505,
+        "gci_fine_relative": 0.000526276749569779,
+        "finest_value": 0.07248054379118983,
+        "extrapolation_shift_relative": 0.0004210213996557769
+      },
+      "vm_probe.p3": {
+        "status": "ok",
+        "levels": [
+          16,
+          32,
+          64
+        ],
+        "values": [
+          0.08688210263050757,
+          0.08689788048531423,
+          0.08687635585062689
+        ],
+        "observed_order": 2.0,
+        "order_source": "assumed_quadratic",
+        "extrapolated": 0.08686918097239778,
+        "gci_fine_relative": 0.00010323404680799206,
+        "finest_value": 0.08687635585062689,
+        "extrapolation_shift_relative": 8.258723744639364e-05
+      },
+      "vm_probe.p4": {
+        "status": "ok",
+        "levels": [
+          16,
+          32,
+          64
+        ],
+        "values": [
+          0.15614738064079264,
+          0.15609381582120235,
+          0.15608610443722426
+        ],
+        "observed_order": 2.7962240636001203,
+        "order_source": "observed",
+        "extrapolated": 0.15608480757817622,
+        "gci_fine_relative": 1.0385766342878727e-05,
+        "finest_value": 0.15608610443722426,
+        "extrapolation_shift_relative": 8.30861307426933e-06
+      },
+      "vm_probe.p5": {
+        "status": "ok",
+        "levels": [
+          16,
+          32,
+          64
+        ],
+        "values": [
+          0.08409679412559465,
+          0.08406776612928599,
+          0.0840621053166808
+        ],
+        "observed_order": 2.3583639209214913,
+        "order_source": "observed",
+        "extrapolated": 0.08406073395760914,
+        "gci_fine_relative": 2.039205219904192e-05,
+        "finest_value": 0.0840621053166808,
+        "extrapolation_shift_relative": 1.63136417592099e-05
+      }
+    }
+  },
+  "inter_element": {
+    "uy_mid": {
+      "status": "ok",
+      "per_level": {
+        "8": {
+          "values": {
+            "tensorfem_q4": 22.079183389482466,
+            "skfem_quad2": 23.92540471767333,
+            "tensorfem_q8": 23.883744169967347
+          },
+          "relative_spread": 0.08361818893493686
+        },
+        "16": {
+          "values": {
+            "tensorfem_q4": 23.430411260069476,
+            "skfem_quad2": 23.94940922134584,
+            "tensorfem_q8": 23.934595636640413
+          },
+          "relative_spread": 0.02215061253153707
+        },
+        "32": {
+          "values": {
+            "tensorfem_q4": 23.817633955706196,
+            "skfem_quad2": 23.960774525737914,
+            "tensorfem_q8": 23.955125408637706
+          },
+          "relative_spread": 0.006009856827001287
+        },
+        "64": {
+          "values": {
+            "tensorfem_q4": 23.924516228901034,
+            "skfem_quad2": 23.965039703412437,
+            "tensorfem_q8": 23.962834142628317
+          },
+          "relative_spread": 0.001693805388735518
+        }
+      },
+      "max_relative_spread": 0.08361818893493686,
+      "mean_relative_spread": 0.028368115920552685
+    },
+    "vm_max_nodal": {
+      "status": "ok",
+      "per_level": {
+        "8": {
+          "values": {
+            "tensorfem_q4": 0.3525181495392168,
+            "skfem_quad2": 0.21443207084188096,
+            "tensorfem_q8": 0.22961115276662739
+          },
+          "relative_spread": 0.6439618763890895
+        },
+        "16": {
+          "values": {
+            "tensorfem_q4": 0.4209588386036763,
+            "skfem_quad2": 0.27902309453371155,
+            "tensorfem_q8": 0.28895619550053
+          },
+          "relative_spread": 0.5086881582585848
+        },
+        "32": {
+          "values": {
+            "tensorfem_q4": 0.5059071140878004,
+            "skfem_quad2": 0.34843734593416853,
+            "tensorfem_q8": 0.3600799477321155
+          },
+          "relative_spread": 0.4519313730032348
+        },
+        "64": {
+          "values": {
+            "tensorfem_q4": 0.6153850695249247,
+            "skfem_quad2": 0.42919666787921323,
+            "tensorfem_q8": 0.443013323907537
+          },
+          "relative_spread": 0.43380672679898236
+        }
+      },
+      "max_relative_spread": 0.6439618763890895,
+      "mean_relative_spread": 0.5095970336124729
+    },
+    "vm_probe.p1": {
+      "status": "ok",
+      "per_level": {
+        "8": {
+          "values": {
+            "tensorfem_q4": 0.06788505529086049,
+            "skfem_quad2": 0.03521382163849799,
+            "tensorfem_q8": 0.06782509749833124
+          },
+          "relative_spread": 0.9277957384961656
+        },
+        "16": {
+          "values": {
+            "tensorfem_q4": 0.06825570313667893,
+            "skfem_quad2": 0.03557199956637364,
+            "tensorfem_q8": 0.06819669947705989
+          },
+          "relative_spread": 0.918804227165271
+        },
+        "32": {
+          "values": {
+            "tensorfem_q4": 0.06831595392369293,
+            "skfem_quad2": 0.035666984831439597,
+            "tensorfem_q8": 0.06829979971552029
+          },
+          "relative_spread": 0.9153834911067122
+        },
+        "64": {
+          "values": {
+            "tensorfem_q4": 0.06832450205888914,
+            "skfem_quad2": 0.035692375927247805,
+            "tensorfem_q8": 0.06832135838544488
+          },
+          "relative_spread": 0.9142604067085863
+        }
+      },
+      "max_relative_spread": 0.9277957384961656,
+      "mean_relative_spread": 0.9190609658691837
+    },
+    "vm_probe.p2": {
+      "status": "ok",
+      "per_level": {
+        "8": {
+          "values": {
+            "tensorfem_q4": 0.07039388311594774,
+            "skfem_quad2": 0.03270624489034207,
+            "tensorfem_q8": 0.07323807574429113
+          },
+          "relative_spread": 1.23926886103387
+        },
+        "16": {
+          "values": {
+            "tensorfem_q4": 0.0722328527683579,
+            "skfem_quad2": 0.03314602951952865,
+            "tensorfem_q8": 0.07269468223137283
+          },
+          "relative_spread": 1.193164106987333
+        },
+        "32": {
+          "values": {
+            "tensorfem_q4": 0.07245967308480386,
+            "skfem_quad2": 0.03326842650310609,
+            "tensorfem_q8": 0.07253643300263965
+          },
+          "relative_spread": 1.180338556013983
+        },
+        "64": {
+          "values": {
+            "tensorfem_q4": 0.0724787561720496,
+            "skfem_quad2": 0.03328217907032423,
+            "tensorfem_q8": 0.07248054379118983
+          },
+          "relative_spread": 1.177758362456997
+        }
+      },
+      "max_relative_spread": 1.23926886103387,
+      "mean_relative_spread": 1.1976324716230458
+    },
+    "vm_probe.p3": {
+      "status": "ok",
+      "per_level": {
+        "8": {
+          "values": {
+            "tensorfem_q4": 0.08391457056475475,
+            "skfem_quad2": 0.055321038799071375,
+            "tensorfem_q8": 0.08702566046108777
+          },
+          "relative_spread": 0.5731024281226728
+        },
+        "16": {
+          "values": {
+            "tensorfem_q4": 0.08638297854397324,
+            "skfem_quad2": 0.05507662554303967,
+            "tensorfem_q8": 0.08688210263050757
+          },
+          "relative_spread": 0.5774768656190361
+        },
+        "32": {
+          "values": {
+            "tensorfem_q4": 0.08677568795350883,
+            "skfem_quad2": 0.05497985884114801,
+            "tensorfem_q8": 0.08689788048531423
+          },
+          "relative_spread": 0.5805402617781575
+        },
+        "64": {
+          "values": {
+            "tensorfem_q4": 0.08683433008998963,
+            "skfem_quad2": 0.05493664613399495,
+            "tensorfem_q8": 0.08687635585062689
+          },
+          "relative_spread": 0.5813916932374864
+        }
+      },
+      "max_relative_spread": 0.5813916932374864,
+      "mean_relative_spread": 0.5781278121893382
+    },
+    "vm_probe.p4": {
+      "status": "ok",
+      "per_level": {
+        "8": {
+          "values": {
+            "tensorfem_q4": 0.14504670524261087,
+            "skfem_quad2": 0.08801837575694714,
+            "tensorfem_q8": 0.1565186276744773
+          },
+          "relative_spread": 0.7782494431240803
+        },
+        "16": {
+          "values": {
+            "tensorfem_q4": 0.1531989953741469,
+            "skfem_quad2": 0.08897635972456287,
+            "tensorfem_q8": 0.15614738064079264
+          },
+          "relative_spread": 0.7549310977001736
+        },
+        "32": {
+          "values": {
+            "tensorfem_q4": 0.1553481840261614,
+            "skfem_quad2": 0.08921207027776208,
+            "tensorfem_q8": 0.15609381582120235
+          },
+          "relative_spread": 0.7496939072841122
+        },
+        "64": {
+          "values": {
+            "tensorfem_q4": 0.1558964424485739,
+            "skfem_quad2": 0.08927396054614517,
+            "tensorfem_q8": 0.15608610443722426
+          },
+          "relative_spread": 0.7483945316455888
+        }
+      },
+      "max_relative_spread": 0.7782494431240803,
+      "mean_relative_spread": 0.7578172449384887
+    },
+    "vm_probe.p5": {
+      "status": "ok",
+      "per_level": {
+        "8": {
+          "values": {
+            "tensorfem_q4": 0.07718822333705988,
+            "skfem_quad2": 0.0825628433864009,
+            "tensorfem_q8": 0.08421570479318209
+          },
+          "relative_spread": 0.09104344098496892
+        },
+        "16": {
+          "values": {
+            "tensorfem_q4": 0.08239083101549886,
+            "skfem_quad2": 0.08225279842860213,
+            "tensorfem_q8": 0.08409679412559465
+          },
+          "relative_spread": 0.02241863781197868
+        },
+        "32": {
+          "values": {
+            "tensorfem_q4": 0.08364821979989072,
+            "skfem_quad2": 0.0821533864175529,
+            "tensorfem_q8": 0.08406776612928599
+          },
+          "relative_spread": 0.023302505170061456
+        },
+        "64": {
+          "values": {
+            "tensorfem_q4": 0.08395920139199764,
+            "skfem_quad2": 0.08212520339349298,
+            "tensorfem_q8": 0.0840621053166808
+          },
+          "relative_spread": 0.023584744306901637
+        }
+      },
+      "max_relative_spread": 0.09104344098496892,
+      "mean_relative_spread": 0.04008733206847767
+    }
+  },
+  "verdicts": {
+    "reference_uy_mid": 23.96,
+    "reference_source": "Cook (1974) J. Struct. Div. ASCE 100(ST9); in-repo constant tensorfem.cook_stress_reference.PUBLISHED_RESPONSE",
+    "criterion_1_finest_displacement_within_3pct": {
+      "pass": true,
+      "headline_party": "tensorfem_q4",
+      "headline": {
+        "finest_level": 64,
+        "uy_mid": 23.924516228901034,
+        "reference": 23.96,
+        "relative_error": 0.0014809587270019637,
+        "pass_3pct": true
+      },
+      "per_party": {
+        "tensorfem_q4": {
+          "finest_level": 64,
+          "uy_mid": 23.924516228901034,
+          "reference": 23.96,
+          "relative_error": 0.0014809587270019637,
+          "pass_3pct": true
+        },
+        "skfem_quad2": {
+          "finest_level": 64,
+          "uy_mid": 23.965039703412437,
+          "reference": 23.96,
+          "relative_error": 0.00021033820586126333,
+          "pass_3pct": true
+        },
+        "tensorfem_q8": {
+          "finest_level": 64,
+          "uy_mid": 23.962834142628317,
+          "reference": 23.96,
+          "relative_error": 0.00011828642021353388,
+          "pass_3pct": true
+        }
+      }
+    },
+    "criterion_2_convergence_order_and_gci_reported": {
+      "pass": true,
+      "production_uy_mid": {
+        "status": "ok",
+        "levels": [
+          16,
+          32,
+          64
+        ],
+        "values": [
+          23.430411260069476,
+          23.817633955706196,
+          23.924516228901034
+        ],
+        "observed_order": 1.8571409165692088,
+        "order_source": "observed",
+        "extrapolated": 23.965266043800327,
+        "gci_fine_relative": 0.0021290824916485587,
+        "finest_value": 23.924516228901034,
+        "extrapolation_shift_relative": 0.0017032659933188831
+      }
+    },
+    "criterion_3_inter_element_difference_quantified": {
+      "pass": true,
+      "uy_mid": {
+        "status": "ok",
+        "per_level": {
+          "8": {
+            "values": {
+              "tensorfem_q4": 22.079183389482466,
+              "skfem_quad2": 23.92540471767333,
+              "tensorfem_q8": 23.883744169967347
+            },
+            "relative_spread": 0.08361818893493686
+          },
+          "16": {
+            "values": {
+              "tensorfem_q4": 23.430411260069476,
+              "skfem_quad2": 23.94940922134584,
+              "tensorfem_q8": 23.934595636640413
+            },
+            "relative_spread": 0.02215061253153707
+          },
+          "32": {
+            "values": {
+              "tensorfem_q4": 23.817633955706196,
+              "skfem_quad2": 23.960774525737914,
+              "tensorfem_q8": 23.955125408637706
+            },
+            "relative_spread": 0.006009856827001287
+          },
+          "64": {
+            "values": {
+              "tensorfem_q4": 23.924516228901034,
+              "skfem_quad2": 23.965039703412437,
+              "tensorfem_q8": 23.962834142628317
+            },
+            "relative_spread": 0.001693805388735518
+          }
+        },
+        "max_relative_spread": 0.08361818893493686,
+        "mean_relative_spread": 0.028368115920552685
+      }
+    },
+    "overall": true
+  },
+  "environment": {
+    "python": "3.11.6",
+    "numpy": "2.0.1",
+    "platform": "Linux-6.6.52-1.7.lns23.loongarch64-loongarch64-with-glibc2.38"
+  }
+}
