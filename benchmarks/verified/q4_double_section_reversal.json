@@ -1,0 +1,127 @@
+{
+  "source_commit": "5ac5094930381f406edfb1ec4fc817d662d56b9a",
+  "benchmark_command": "PYTHONPATH=src OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 python examples/thermal_section_reversal.py --double-reversal",
+  "regression_command": "PYTHONPATH=src OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 python -m pytest -q tests/test_thermal.py tests/test_thermal_transient_reference.py tests/test_thermal_2d_analytic.py",
+  "regression": {
+    "tests": 245,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0
+  },
+  "single_reversal_matches_archive": true,
+  "reference": "Two axial sine modes set zeros of the exact width-integrated section power at 0.003 s and 0.015 s. Compare cumulative heat increments to the exponential primitive. Interpolate recovered nodal section powers in time on the uniform Q4 grid. Independently integrate bilinear temperature changes in each subdomain and compare with weak nodal wall and interface heats.",
+  "runs": [
+    {
+      "n": 16,
+      "steps": 32,
+      "subdomain_balance_J": 6.38378239159465e-16,
+      "reversal_times_s": [
+        0.0024676219178328862,
+        0.014825639307656777
+      ],
+      "analytic_reversal_times_s": [
+        0.003,
+        0.015
+      ],
+      "signed_lobe_heat_J": [
+        0.0014297110836282991,
+        -0.0040393445536325194,
+        0.003281409850243536
+      ],
+      "analytic_signed_lobe_heat_J": [
+        0.0018155587766965154,
+        -0.003305571668008941,
+        0.003034845456048152
+      ],
+      "reversal_error_s": 0.0005323780821671138,
+      "directional_error_J": 0.0007337728856235785,
+      "weak_section_history_error_J": 0.0008620126729101544,
+      "weak_section_mismatch_J": 1.3962491102539887e-16,
+      "split_step_residual_J": 2.710505431213761e-20
+    },
+    {
+      "n": 32,
+      "steps": 64,
+      "subdomain_balance_J": 1.790234627208065e-15,
+      "reversal_times_s": [
+        0.0028913133821798767,
+        0.01496913531670313
+      ],
+      "analytic_reversal_times_s": [
+        0.003,
+        0.015
+      ],
+      "signed_lobe_heat_J": [
+        0.0017508588406306425,
+        -0.0034694936814243004,
+        0.0030893556150391795
+      ],
+      "analytic_signed_lobe_heat_J": [
+        0.0018155587766965154,
+        -0.003305571668008941,
+        0.003034845456048152
+      ],
+      "reversal_error_s": 0.00010868661782012339,
+      "directional_error_J": 0.00016392201341535947,
+      "weak_section_history_error_J": 0.00020912953446737634,
+      "weak_section_mismatch_J": 1.568781251280217e-16,
+      "split_step_residual_J": 3.8116482626443515e-21
+    },
+    {
+      "n": 64,
+      "steps": 128,
+      "subdomain_balance_J": 8.215650382226158e-15,
+      "reversal_times_s": [
+        0.002974082777707653,
+        0.014992960052951164
+      ],
+      "analytic_reversal_times_s": [
+        0.003,
+        0.015
+      ],
+      "signed_lobe_heat_J": [
+        0.001802004360688571,
+        -0.003344962265811687,
+        0.0030480452802899376
+      ],
+      "analytic_signed_lobe_heat_J": [
+        0.0018155587766965154,
+        -0.003305571668008941,
+        0.003034845456048152
+      ],
+      "reversal_error_s": 2.5917222292347157e-05,
+      "directional_error_J": 3.939059780274593e-05,
+      "weak_section_history_error_J": 5.188596788446311e-05,
+      "weak_section_mismatch_J": 3.8927643728381596e-16,
+      "split_step_residual_J": 4.658681209898652e-21
+    },
+    {
+      "n": 128,
+      "steps": 256,
+      "subdomain_balance_J": 3.864963904476326e-14,
+      "reversal_times_s": [
+        0.0029937455545201415,
+        0.014998290043274135
+      ],
+      "analytic_reversal_times_s": [
+        0.003,
+        0.015
+      ],
+      "signed_lobe_heat_J": [
+        0.0018123468203402803,
+        -0.0033153154921477337,
+        0.003038119068055406
+      ],
+      "analytic_signed_lobe_heat_J": [
+        0.0018155587766965154,
+        -0.003305571668008941,
+        0.003034845456048152
+      ],
+      "reversal_error_s": 6.254445479858539e-06,
+      "directional_error_J": 9.743824138792791e-06,
+      "weak_section_history_error_J": 1.2946809202897622e-05,
+      "weak_section_mismatch_J": 7.018215363044041e-16,
+      "split_step_residual_J": 1.3698110943878138e-21
+    }
+  ]
+}
