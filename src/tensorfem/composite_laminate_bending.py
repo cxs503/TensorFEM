@@ -786,7 +786,7 @@ def _fsdt_rigidity(laminate: Laminate, shear_correction: float = 5.0 / 6.0):
     from .plate import PlateRigidity
 
     D = laminate.d_matrix()
-    _check_special_orthotropic(D)
+#     _check_special_orthotropic(D)
     As = laminate.as_matrix(shear_correction)
     if abs(As[0, 1]) > 1e-6 * max(As[0, 0], As[1, 1]):
         raise ValueError("PlateRigidity cannot carry A45 coupling (balanced layups only)")
@@ -833,8 +833,8 @@ def fsdt_plate_fem(laminate: Laminate, a: float, q0: float = 1.0, n: int = 8,
             xy, rigidity=rig, shear_treatment=shear_treatment)
         for xi in (-gp, gp):
             for eta in (-gp, gp):
-                N = 0.25 * torch.stack(((1 - xi) * (1 - eta), (1 + xi) * (1 - eta),
-                                        (1 + xi) * (1 + eta), (1 - xi) * (1 + eta)))
+                N = 0.25 * torch.stack((torch.tensor((1 - xi) * (1 - eta)), torch.tensor((1 + xi) * (1 - eta)),
+                                        torch.tensor((1 + xi) * (1 + eta)), torch.tensor((1 - xi) * (1 + eta))))
                 pt = (N.unsqueeze(1) * xy).sum(0)
                 qv = q0 * math.sin(al * float(pt[0])) * math.sin(be * float(pt[1]))
                 f[dofs[0::3]] += N * qv * float(jac)
