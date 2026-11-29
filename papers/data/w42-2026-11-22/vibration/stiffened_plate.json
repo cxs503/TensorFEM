@@ -1,0 +1,871 @@
+{
+ "mission": {
+  "id": 28457,
+  "week": "W55",
+  "date": "2026-11-22",
+  "repo": "TensorFEM",
+  "topic": "stiffened-plate-vs-orthotropic-approximation",
+  "discipline": "vibration",
+  "criterion": "一阶频率相对差 ≤5%（FE 加筋板 vs 正交各向异性板闭式 FSDT Navier 锚）；网格敏感性 ≤3%；≥3 算例全报",
+  "task": "paper-exp-stiffened-plate-orthotropic-w55"
+ },
+ "provenance": {
+  "git_commit": "07d436c4ed7d425f5d1ea1fae65ec2454b104db5",
+  "python": "3.11.6",
+  "platform": "Linux-6.6.52-1.7.lns23.loongarch64-loongarch64-with-glibc2.38",
+  "numpy": "2.4.6",
+  "torch": "2.7.1",
+  "script": "scripts/w55_stiffened_plate_orthotropic.py",
+  "elapsed_s": 17.45
+ },
+ "method": {
+  "fe_side": "smeared orthotropic Q4 Mindlin panel, tensorfem.stiffened_panel_vibration.solve_panel_vibration",
+  "reference_side": "closed-form first-order-shear (Mindlin) Navier eigenvalue of the same smeared rigidity, tensorfem.stiffened_panel_vibration.fsdt_navier_angular_frequency",
+  "smearing": "Timoshenko equivalent orthotropic plate, flat bars: dx = Dp + E(Is + A e^2)/s, e = (h + depth)/2, dxy = nu sqrt(dx dy), dt = G h^3/12, sx = sy = kappa G h",
+  "boundary": "simply supported (SS1) on all edges",
+  "scope_note": "FE-vs-closed-form of the *same* smeared rigidity is a discretisation verification; it does not bound the smearing error itself (no full 3-D / experimental reference for these panels exists in this repository)."
+ },
+ "cases": [
+  {
+   "name": "deck_grillage",
+   "label": "deck grillage, two-way 200x12 flats @ 0.8 m",
+   "geometry": {
+    "length_m": 3.2,
+    "width_m": 2.4,
+    "thickness_m": 0.012,
+    "aspect_a_over_b": 1.3333333333333335
+   },
+   "material": {
+    "young": 200000000000.0,
+    "poisson": 0.3,
+    "density": 7850.0
+   },
+   "stiffeners": {
+    "longitudinal_x": {
+     "depth_m": 0.2,
+     "web_thickness_m": 0.012,
+     "spacing_m": 0.8,
+     "area_m2": 0.0024000000000000002,
+     "second_moment_m4": 8.000000000000003e-06
+    },
+    "transverse_y": {
+     "depth_m": 0.2,
+     "web_thickness_m": 0.012,
+     "spacing_m": 0.8,
+     "area_m2": 0.0024000000000000002,
+     "second_moment_m4": 8.000000000000003e-06
+    }
+   },
+   "rigidity": {
+    "dx": 8773248.351648353,
+    "dy": 8773248.351648353,
+    "dxy": 2631974.5054945056,
+    "dt": 11076.923076923076,
+    "sx": 769230769.2307693,
+    "sy": 769230769.2307693,
+    "navier_twist_H": 2654128.3516483516,
+    "dx_over_dy": 1.0
+   },
+   "reference": {
+    "kind": "closed_form_fsdt_navier",
+    "f1_hz": 106.00751562748408,
+    "note": "independent closed-form anchor: smallest root of the 3x3 FSDT Navier eigenproblem of the same smeared rigidity"
+   },
+   "mesh_ladder": [
+    {
+     "elements": [
+      12,
+      9
+     ],
+     "f1_fe_hz": 107.31570515502847,
+     "modes": [
+      {
+       "label": [
+        1,
+        1
+       ],
+       "overlap": 1.0000000000000002,
+       "fe_hz": 107.31570515502847,
+       "reference_hz": 106.00751562748408,
+       "relative_error": 0.012340535666748682
+      },
+      {
+       "label": [
+        2,
+        1
+       ],
+       "overlap": 0.9999999999999999,
+       "fe_hz": 227.90593166671601,
+       "reference_hz": 221.71120532939884,
+       "relative_error": 0.027940519867336443
+      },
+      {
+       "label": [
+        1,
+        2
+       ],
+       "overlap": 0.9999999999999998,
+       "fe_hz": 355.86836621157187,
+       "reference_hz": 336.87877441492947,
+       "relative_error": 0.05636921420657139
+      },
+      {
+       "label": [
+        2,
+        2
+       ],
+       "overlap": 1.0,
+       "fe_hz": 431.13138658897293,
+       "reference_hz": 411.452633081168,
+       "relative_error": 0.04782750655996616
+      }
+     ]
+    },
+    {
+     "elements": [
+      16,
+      12
+     ],
+     "f1_fe_hz": 106.74007493482802,
+     "modes": [
+      {
+       "label": [
+        1,
+        1
+       ],
+       "overlap": 1.0000000000000004,
+       "fe_hz": 106.74007493482802,
+       "reference_hz": 106.00751562748408,
+       "relative_error": 0.006910446896219935
+      },
+      {
+       "label": [
+        2,
+        1
+       ],
+       "overlap": 1.0,
+       "fe_hz": 225.1601960466458,
+       "reference_hz": 221.71120532939884,
+       "relative_error": 0.015556230963260368
+      },
+      {
+       "label": [
+        1,
+        2
+       ],
+       "overlap": 1.0,
+       "fe_hz": 347.3543197142476,
+       "reference_hz": 336.87877441492947,
+       "relative_error": 0.031095889960747504
+      },
+      {
+       "label": [
+        2,
+        2
+       ],
+       "overlap": 1.0,
+       "fe_hz": 422.34682651580454,
+       "reference_hz": 411.452633081168,
+       "relative_error": 0.02647739389356977
+      }
+     ]
+    },
+    {
+     "elements": [
+      20,
+      15
+     ],
+     "f1_fe_hz": 106.47538263661578,
+     "modes": [
+      {
+       "label": [
+        1,
+        1
+       ],
+       "overlap": 0.9999999999999998,
+       "fe_hz": 106.47538263661578,
+       "reference_hz": 106.00751562748408,
+       "relative_error": 0.0044135267802690855
+      },
+      {
+       "label": [
+        2,
+        1
+       ],
+       "overlap": 0.9999999999999998,
+       "fe_hz": 223.90816788768765,
+       "reference_hz": 221.71120532939884,
+       "relative_error": 0.009909118283060006
+      },
+      {
+       "label": [
+        1,
+        2
+       ],
+       "overlap": 0.9999999999999999,
+       "fe_hz": 343.5234658707171,
+       "reference_hz": 336.87877441492947,
+       "relative_error": 0.019724280543728833
+      },
+      {
+       "label": [
+        2,
+        2
+       ],
+       "overlap": 1.0000000000000002,
+       "fe_hz": 418.373950259842,
+       "reference_hz": 411.452633081168,
+       "relative_error": 0.01682166213603643
+      }
+     ]
+    }
+   ],
+   "first_order": {
+    "f1_fe_fine_hz": 106.47538263661578,
+    "f1_navier_hz": 106.00751562748408,
+    "relative_difference": 0.0044135267802690855,
+    "c1_pass": true
+   },
+   "mesh_sensitivity": {
+    "f1_coarse_hz": 107.31570515502847,
+    "f1_medium_hz": 106.74007493482802,
+    "f1_fine_hz": 106.47538263661578,
+    "fine_vs_medium_rel": 0.002485948316481693,
+    "c2_pass": true,
+    "gci_fine": 0.002645268261743778,
+    "apparent_order": 3.4816039209940026
+   },
+   "smearing_validity": {
+    "stiffener_spacing_m": 0.8,
+    "fundamental_half_wavelength_m": 2.4,
+    "fundamental_safe": true,
+    "unsafe_modes_up_to_3x3": [
+     [
+      1,
+      2
+     ],
+     [
+      2,
+      2
+     ],
+     [
+      3,
+      1
+     ],
+     [
+      3,
+      2
+     ],
+     [
+      1,
+      3
+     ],
+     [
+      2,
+      3
+     ],
+     [
+      3,
+      3
+     ]
+    ]
+   }
+  },
+  {
+   "name": "side_shell_longitudinals",
+   "label": "side shell, longitudinals only 150x10 @ 0.6 m",
+   "geometry": {
+    "length_m": 4.0,
+    "width_m": 2.0,
+    "thickness_m": 0.01,
+    "aspect_a_over_b": 2.0
+   },
+   "material": {
+    "young": 200000000000.0,
+    "poisson": 0.3,
+    "density": 7850.0
+   },
+   "stiffeners": {
+    "longitudinal_x": {
+     "depth_m": 0.15,
+     "web_thickness_m": 0.01,
+     "spacing_m": 0.6,
+     "area_m2": 0.0015,
+     "second_moment_m4": 2.8124999999999993e-06
+    },
+    "transverse_y": null
+   },
+   "rigidity": {
+    "dx": 4155815.018315018,
+    "dy": 18315.01831501832,
+    "dxy": 82766.20406714383,
+    "dt": 6410.256410256411,
+    "sx": 641025641.0256411,
+    "sy": 641025641.0256411,
+    "navier_twist_H": 95586.71688765666,
+    "dx_over_dy": 226.90749999999994
+   },
+   "reference": {
+    "kind": "closed_form_fsdt_navier",
+    "f1_hz": 25.252127280276774,
+    "note": "independent closed-form anchor: smallest root of the 3x3 FSDT Navier eigenproblem of the same smeared rigidity"
+   },
+   "mesh_ladder": [
+    {
+     "elements": [
+      12,
+      6
+     ],
+     "f1_fe_hz": 25.529640879387586,
+     "modes": [
+      {
+       "label": [
+        1,
+        1
+       ],
+       "overlap": 1.0,
+       "fe_hz": 25.529640879387586,
+       "reference_hz": 25.252127280276774,
+       "relative_error": 0.010989711719359347
+      },
+      {
+       "label": [
+        1,
+        2
+       ],
+       "overlap": 1.0,
+       "fe_hz": 41.16798922563535,
+       "reference_hz": 38.174238336145805,
+       "relative_error": 0.07842332997263426
+      },
+      {
+       "label": [
+        1,
+        3
+       ],
+       "overlap": 1.0000000000000002,
+       "fe_hz": 85.37067389380773,
+       "reference_hz": 65.2656008298216,
+       "relative_error": 0.3080500724479594
+      },
+      {
+       "label": [
+        2,
+        1
+       ],
+       "overlap": 1.0,
+       "fe_hz": 95.00903723121556,
+       "reference_hz": 91.87299429750298,
+       "relative_error": 0.03413454582265431
+      }
+     ]
+    },
+    {
+     "elements": [
+      16,
+      8
+     ],
+     "f1_fe_hz": 25.407410402386194,
+     "modes": [
+      {
+       "label": [
+        1,
+        1
+       ],
+       "overlap": 0.9999999999999998,
+       "fe_hz": 25.407410402386194,
+       "reference_hz": 25.252127280276774,
+       "relative_error": 0.006149308546797338
+      },
+      {
+       "label": [
+        1,
+        2
+       ],
+       "overlap": 0.9999999999999998,
+       "fe_hz": 39.77248072400606,
+       "reference_hz": 38.174238336145805,
+       "relative_error": 0.041867040641042345
+      },
+      {
+       "label": [
+        1,
+        3
+       ],
+       "overlap": 0.9999999999999998,
+       "fe_hz": 75.20106803197935,
+       "reference_hz": 65.2656008298216,
+       "relative_error": 0.15223129911979563
+      },
+      {
+       "label": [
+        2,
+        1
+       ],
+       "overlap": 1.0000000000000002,
+       "fe_hz": 93.61710521136698,
+       "reference_hz": 91.87299429750298,
+       "relative_error": 0.018983934584914198
+      }
+     ]
+    },
+    {
+     "elements": [
+      20,
+      10
+     ],
+     "f1_fe_hz": 25.35126858888126,
+     "modes": [
+      {
+       "label": [
+        1,
+        1
+       ],
+       "overlap": 1.0000000000000004,
+       "fe_hz": 25.35126858888126,
+       "reference_hz": 25.252127280276774,
+       "relative_error": 0.00392605769423322
+      },
+      {
+       "label": [
+        1,
+        2
+       ],
+       "overlap": 1.0,
+       "fe_hz": 39.17342962435244,
+       "reference_hz": 38.174238336145805,
+       "relative_error": 0.026174491797535972
+      },
+      {
+       "label": [
+        1,
+        3
+       ],
+       "overlap": 0.9999999999999997,
+       "fe_hz": 71.27922629927839,
+       "reference_hz": 65.2656008298216,
+       "relative_error": 0.09214081220422952
+      },
+      {
+       "label": [
+        2,
+        1
+       ],
+       "overlap": 0.9999999999999998,
+       "fe_hz": 92.98340739084145,
+       "reference_hz": 91.87299429750298,
+       "relative_error": 0.012086392762412069
+      }
+     ]
+    }
+   ],
+   "first_order": {
+    "f1_fe_fine_hz": 25.35126858888126,
+    "f1_navier_hz": 25.252127280276774,
+    "relative_difference": 0.00392605769423322,
+    "c1_pass": true
+   },
+   "mesh_sensitivity": {
+    "f1_coarse_hz": 25.529640879387586,
+    "f1_medium_hz": 25.407410402386194,
+    "f1_fine_hz": 25.35126858888126,
+    "fine_vs_medium_rel": 0.0022145563764629926,
+    "c2_pass": true,
+    "gci_fine": 0.002351560852229372,
+    "apparent_order": 3.4866682905203756
+   },
+   "smearing_validity": {
+    "stiffener_spacing_m": 0.6,
+    "fundamental_half_wavelength_m": 2.0,
+    "fundamental_safe": true,
+    "unsafe_modes_up_to_3x3": [
+     [
+      1,
+      2
+     ],
+     [
+      1,
+      3
+     ],
+     [
+      2,
+      2
+     ],
+     [
+      2,
+      3
+     ],
+     [
+      3,
+      2
+     ],
+     [
+      3,
+      3
+     ]
+    ]
+   }
+  },
+  {
+   "name": "bottom_panel_anisotropic",
+   "label": "bottom panel, anisotropic spacing 0.5/0.8 m",
+   "geometry": {
+    "length_m": 3.0,
+    "width_m": 2.0,
+    "thickness_m": 0.014,
+    "aspect_a_over_b": 1.5
+   },
+   "material": {
+    "young": 200000000000.0,
+    "poisson": 0.3,
+    "density": 7850.0
+   },
+   "stiffeners": {
+    "longitudinal_x": {
+     "depth_m": 0.2,
+     "web_thickness_m": 0.012,
+     "spacing_m": 0.5,
+     "area_m2": 0.0024000000000000002,
+     "second_moment_m4": 8.000000000000003e-06
+    },
+    "transverse_y": {
+     "depth_m": 0.2,
+     "web_thickness_m": 0.012,
+     "spacing_m": 0.8,
+     "area_m2": 0.0024000000000000002,
+     "second_moment_m4": 8.000000000000003e-06
+    }
+   },
+   "rigidity": {
+    "dx": 14241296.410256416,
+    "dy": 8919656.410256414,
+    "dxy": 3381193.927217053,
+    "dt": 17589.74358974359,
+    "sx": 897435897.4358975,
+    "sy": 897435897.4358975,
+    "navier_twist_H": 3416373.41439654,
+    "dx_over_dy": 1.5966193937561122
+   },
+   "reference": {
+    "kind": "closed_form_fsdt_navier",
+    "f1_hz": 141.97318378141634,
+    "note": "independent closed-form anchor: smallest root of the 3x3 FSDT Navier eigenproblem of the same smeared rigidity"
+   },
+   "mesh_ladder": [
+    {
+     "elements": [
+      12,
+      8
+     ],
+     "f1_fe_hz": 144.1030760539305,
+     "modes": [
+      {
+       "label": [
+        1,
+        1
+       ],
+       "overlap": 1.0,
+       "fe_hz": 144.1030760539305,
+       "reference_hz": 141.97318378141634,
+       "relative_error": 0.015002074446631862
+      },
+      {
+       "label": [
+        2,
+        1
+       ],
+       "overlap": 1.0,
+       "fe_hz": 302.54854254716133,
+       "reference_hz": 294.3114891404974,
+       "relative_error": 0.02798753603102387
+      },
+      {
+       "label": [
+        1,
+        2
+       ],
+       "overlap": 1.0,
+       "fe_hz": 480.43483678256547,
+       "reference_hz": 448.5368724257845,
+       "relative_error": 0.07111559008353062
+      },
+      {
+       "label": [
+        2,
+        2
+       ],
+       "overlap": 1.0,
+       "fe_hz": 577.389375971442,
+       "reference_hz": 545.887064742358,
+       "relative_error": 0.05770847719931241
+      }
+     ]
+    },
+    {
+     "elements": [
+      15,
+      10
+     ],
+     "f1_fe_hz": 143.32987300497567,
+     "modes": [
+      {
+       "label": [
+        1,
+        1
+       ],
+       "overlap": 1.0000000000000002,
+       "fe_hz": 143.32987300497567,
+       "reference_hz": 141.97318378141634,
+       "relative_error": 0.009555954071214632
+      },
+      {
+       "label": [
+        2,
+        1
+       ],
+       "overlap": 1.0,
+       "fe_hz": 299.54219506274273,
+       "reference_hz": 294.3114891404974,
+       "relative_error": 0.017772686813963785
+      },
+      {
+       "label": [
+        1,
+        2
+       ],
+       "overlap": 0.9999999999999999,
+       "fe_hz": 468.54710783099205,
+       "reference_hz": 448.5368724257845,
+       "relative_error": 0.04461224179182383
+      },
+      {
+       "label": [
+        2,
+        2
+       ],
+       "overlap": 0.9999999999999998,
+       "fe_hz": 565.7172058136726,
+       "reference_hz": 545.887064742358,
+       "relative_error": 0.03632645349578646
+      }
+     ]
+    },
+    {
+     "elements": [
+      18,
+      12
+     ],
+     "f1_fe_hz": 142.9129153986071,
+     "modes": [
+      {
+       "label": [
+        1,
+        1
+       ],
+       "overlap": 0.9999999999999998,
+       "fe_hz": 142.9129153986071,
+       "reference_hz": 141.97318378141634,
+       "relative_error": 0.006619078280568784
+      },
+      {
+       "label": [
+        2,
+        1
+       ],
+       "overlap": 1.0,
+       "fe_hz": 297.92860081314916,
+       "reference_hz": 294.3114891404974,
+       "relative_error": 0.012290079749231481
+      },
+      {
+       "label": [
+        1,
+        2
+       ],
+       "overlap": 0.9999999999999998,
+       "fe_hz": 462.2839658170232,
+       "reference_hz": 448.5368724257845,
+       "relative_error": 0.030648747597697933
+      },
+      {
+       "label": [
+        2,
+        2
+       ],
+       "overlap": 1.0,
+       "fe_hz": 559.535406732791,
+       "reference_hz": 545.887064742358,
+       "relative_error": 0.025002134822290727
+      }
+     ]
+    }
+   ],
+   "first_order": {
+    "f1_fe_fine_hz": 142.9129153986071,
+    "f1_navier_hz": 141.97318378141634,
+    "relative_difference": 0.006619078280568784,
+    "c1_pass": true
+   },
+   "mesh_sensitivity": {
+    "f1_coarse_hz": 144.1030760539305,
+    "f1_medium_hz": 143.32987300497567,
+    "f1_fine_hz": 142.9129153986071,
+    "fine_vs_medium_rel": 0.0029175642047857856,
+    "c2_pass": true,
+    "gci_fine": 0.004268477718699031,
+    "apparent_order": 3.387186618158507
+   },
+   "smearing_validity": {
+    "stiffener_spacing_m": 0.5,
+    "fundamental_half_wavelength_m": 2.0,
+    "fundamental_safe": true,
+    "unsafe_modes_up_to_3x3": [
+     [
+      1,
+      3
+     ],
+     [
+      2,
+      3
+     ],
+     [
+      3,
+      3
+     ]
+    ]
+   }
+  }
+ ],
+ "sanity_isotropic_plate": {
+  "note": "unstiffened isotropic plate through the same pipeline; confirms the FE/closed-form machinery before smearing is applied",
+  "geometry": {
+   "length_m": 3.2,
+   "width_m": 2.4,
+   "thickness_m": 0.012
+  },
+  "f1_fe_hz": 7.842589484046584,
+  "f1_fsdt_navier_hz": 7.809740856526323,
+  "f1_kirchhoff_navier_hz": 7.8102964057848085,
+  "fe_vs_fsdt_rel": 0.004206109795923721,
+  "fsdt_vs_kirchhoff_rel": 7.11303681219763e-05
+ },
+ "criteria": [
+  {
+   "id": "C1-deck_grillage",
+   "name": "一阶频率相对差 ≤5%（deck_grillage：FE 细网格 vs 闭式 FSDT Navier 锚）",
+   "quantity": "f1",
+   "value": 106.47538263661578,
+   "reference": 106.00751562748408,
+   "reference_label": "closed-form FSDT Navier (independent anchor)",
+   "rel_error": 0.0044135267802690855,
+   "threshold": 0.05,
+   "unit": "Hz",
+   "verdict": "PASS",
+   "pass": true,
+   "honest_fail": false
+  },
+  {
+   "id": "C2-deck_grillage",
+   "name": "网格敏感性 ≤3%（deck_grillage：f1 细 vs 中网格）",
+   "quantity": "f1 fine-vs-medium",
+   "value": 106.47538263661578,
+   "reference": 106.74007493482802,
+   "reference_label": "medium mesh FE",
+   "rel_error": 0.002485948316481693,
+   "threshold": 0.03,
+   "unit": "Hz",
+   "verdict": "PASS",
+   "pass": true,
+   "honest_fail": false
+  },
+  {
+   "id": "C1-side_shell_longitudinals",
+   "name": "一阶频率相对差 ≤5%（side_shell_longitudinals：FE 细网格 vs 闭式 FSDT Navier 锚）",
+   "quantity": "f1",
+   "value": 25.35126858888126,
+   "reference": 25.252127280276774,
+   "reference_label": "closed-form FSDT Navier (independent anchor)",
+   "rel_error": 0.00392605769423322,
+   "threshold": 0.05,
+   "unit": "Hz",
+   "verdict": "PASS",
+   "pass": true,
+   "honest_fail": false
+  },
+  {
+   "id": "C2-side_shell_longitudinals",
+   "name": "网格敏感性 ≤3%（side_shell_longitudinals：f1 细 vs 中网格）",
+   "quantity": "f1 fine-vs-medium",
+   "value": 25.35126858888126,
+   "reference": 25.407410402386194,
+   "reference_label": "medium mesh FE",
+   "rel_error": 0.0022145563764629926,
+   "threshold": 0.03,
+   "unit": "Hz",
+   "verdict": "PASS",
+   "pass": true,
+   "honest_fail": false
+  },
+  {
+   "id": "C1-bottom_panel_anisotropic",
+   "name": "一阶频率相对差 ≤5%（bottom_panel_anisotropic：FE 细网格 vs 闭式 FSDT Navier 锚）",
+   "quantity": "f1",
+   "value": 142.9129153986071,
+   "reference": 141.97318378141634,
+   "reference_label": "closed-form FSDT Navier (independent anchor)",
+   "rel_error": 0.006619078280568784,
+   "threshold": 0.05,
+   "unit": "Hz",
+   "verdict": "PASS",
+   "pass": true,
+   "honest_fail": false
+  },
+  {
+   "id": "C2-bottom_panel_anisotropic",
+   "name": "网格敏感性 ≤3%（bottom_panel_anisotropic：f1 细 vs 中网格）",
+   "quantity": "f1 fine-vs-medium",
+   "value": 142.9129153986071,
+   "reference": 143.32987300497567,
+   "reference_label": "medium mesh FE",
+   "rel_error": 0.0029175642047857856,
+   "threshold": 0.03,
+   "unit": "Hz",
+   "verdict": "PASS",
+   "pass": true,
+   "honest_fail": false
+  },
+  {
+   "id": "C3-sanity",
+   "name": "管线自检：无筋各向同性板 FE vs 闭式 FSDT Navier（信息项）",
+   "quantity": "f1",
+   "value": 7.842589484046584,
+   "reference": 7.809740856526323,
+   "reference_label": "closed-form FSDT Navier (isotropic)",
+   "rel_error": 0.004206109795923721,
+   "threshold": 0.05,
+   "unit": "Hz",
+   "verdict": "PASS",
+   "pass": true,
+   "informational": true,
+   "honest_fail": false
+  }
+ ],
+ "criterion_summary": {
+  "total": 7,
+  "pass": 7,
+  "fail": 0,
+  "informational": 1,
+  "honest_fail": 0,
+  "thresholds": {
+   "c1_first_order": 0.05,
+   "c2_mesh_sensitivity": 0.03
+  }
+ },
+ "honest_failures": [],
+ "artifact_paths": {
+  "stiffened_plate_json": "papers/data/w42-2026-11-22/vibration/stiffened_plate.json",
+  "fig_first_order": "artifacts/w55-stiffened-plate/fig_first_order.png",
+  "fig_mesh_convergence": "artifacts/w55-stiffened-plate/fig_mesh_convergence.png",
+  "fig_mode_shapes": "artifacts/w55-stiffened-plate/fig_mode_shapes.png"
+ }
+}
