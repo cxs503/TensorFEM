@@ -1,0 +1,32 @@
+{
+  "geometry": {
+    "L": 6.0,
+    "B": 3.0,
+    "H": 2.0,
+    "t_bottom": 0.012,
+    "t_inner": 0.01,
+    "t_side": 0.01,
+    "girder_count": 3,
+    "t_girder": 0.008,
+    "t_girder_flange": 0.01,
+    "w_girder_flange": 0.15
+  },
+  "properties": {
+    "area": 0.15797200000000003,
+    "neutral_axis": 0.9907956599903777,
+    "inertia_xx": 0.09843456214123784,
+    "section_modulus_bottom": 0.09934900415509876,
+    "section_modulus_top": 0.09753680026811946
+  },
+  "reference": {
+    "area": 0.157972,
+    "neutral_axis": 0.9907956599903779,
+    "inertia_xx": 0.09843456214123786
+  },
+  "error": {
+    "area": 1.7569933669022937e-16,
+    "neutral_axis": 2.2410736531404236e-16,
+    "inertia_xx": 1.4098490922225112e-16
+  },
+  "pass": true
+}
