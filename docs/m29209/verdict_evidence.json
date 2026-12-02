@@ -1,0 +1,19 @@
+{
+ "impl_files": [
+  "src/tensorfem/lbm_shan_chen_mcmp.py:217 class ShanChenMCMP; :426 pressure_field",
+  "examples/lbm_shan_chen_laplace_pressure_xval.py:280 main; :348 __main__"
+ ],
+ "entry": "examples/lbm_shan_chen_laplace_pressure_xval.py:348",
+ "run_artifacts": [
+  "docs/assets/lbm_shan_chen_laplace/results.json",
+  "docs/assets/lbm_shan_chen_laplace/fig1_laplace_law.png",
+  "docs/assets/lbm_shan_chen_laplace/fig2_radial_profiles.png",
+  "docs/assets/lbm_shan_chen_laplace/fig3_spurious_currents.png",
+  "docs/assets/lbm_shan_chen_laplace/fig4_laplace_errors.png"
+ ],
+ "tests": "tests/test_lbm_shan_chen_mcmp.py: 35 passed (audit re-run 2026-12-02, 70.1s, current main)",
+ "integration_callers": "src/tensorfem/benchmark_registry.py:625 imports shan_chen_mcmp_evidence (barycentric_guo anchor only; LAPLACE anchor NOT registered in registry)",
+ "benchmark": "tensor_benchmark_cases: 0 rows for anchor XVAL-LBM-SHAN-CHEN-LAPLACE-PRESSURE-CALIBRATION (not registered; judge table cannot confirm). In-repo ref: Young-Laplace dP=sigma/R with sigma=0.0366291986578344 (fit of dP vs 1/R, self-referential); R2=0.988115588539909 PASS (>=0.95); per-point laplace_error_pct 28.3961/37.0885/40.8232/51.5986/53.9357 FAIL (<15%); honest-FAIL (partial) as declared in docs",
+ "repro_cmd": "PYTHONPATH=src python examples/lbm_shan_chen_laplace_pressure_xval.py from repo root (docs path /srv/tensor/agent/work/m21532 stale). Audit re-run cj6933 (n330, 2026-12-02): results.json bit-identical, 0 numeric diffs >1e-9, wall 76.7s",
+ "external_anchor": "Young-Laplace law dP=sigma/R; Yuan & Schaefer 2006, Phys. Fluids 18, 042101 (thermodynamic EOS)"
+}
