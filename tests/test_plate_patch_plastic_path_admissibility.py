@@ -124,6 +124,18 @@ def test_stiffening_path_does_not_produce_a_negative_limit_load():
     assert estimate["limit_load"] is None or estimate["limit_load"] > 0.0
 
 
+def test_withheld_positive_intersection_is_excluded_from_limit_and_spread():
+    path = PatchPath(model=None, info={}, loading=[
+        PatchPathPoint(p, w, 0., 0., 0.5)
+        for p, w in [(0.5e6, 0.005), (1e6, 0.010), (2e6, 0.030)]
+    ])
+    result = limit_load_from_path(path, criteria=(0.02,))
+    assert result["rejected_measurements"]["intersection_of_tangents"] == pytest.approx(1e6)
+    assert result["measurements"] == {}
+    assert result["limit_load"] is None
+    assert result["spread"] is None
+
+
 def test_healthy_plateau_path_is_still_measured():
     """A genuine collapse branch must keep its number (no over-gating)."""
     points = []

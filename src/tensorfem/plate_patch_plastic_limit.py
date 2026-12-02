@@ -1109,12 +1109,13 @@ def limit_load_from_path(path: "PatchPath", *,
     #    numerically unstable (the denominator k1 - k0 -> 0) and must be
     #    withheld in favour of the stiffness criterion, which is defined on the
     #    *whole* path and is therefore mesh-stable.
+    rejected = {}
     if math.isfinite(k1) and k1 > k0:
         p_c = (k1 * last.load_factor - last.centre_deflection) / (k1 - k0)
         if k1 / k0 >= COLLAPSE_SLOPE_RATIO:
             measurements["intersection_of_tangents"] = float(p_c)
         else:
-            measurements["intersection_of_tangents_withheld"] = float(p_c)
+            rejected["intersection_of_tangents"] = float(p_c)
     # 2. twice the elastic deflection: linear interpolation of the first crossing
     previous = None
     for q in points:
@@ -1152,10 +1153,9 @@ def limit_load_from_path(path: "PatchPath", *,
     # a *negative* number as soon as the final branch is a stiffening one (the
     # intersection of two stiffening lines is to the left of the origin), and a
     # measurement above the peak is an extrapolation, not a measurement.
-    rejected = {key: value for key, value in measurements.items()
-                if not (0.0 < value <= last.load_factor)}
-    for key in rejected:
-        measurements.pop(key)
+    for key, value in list(measurements.items()):
+        if not (0.0 < value <= last.load_factor):
+            rejected[key] = measurements.pop(key)
     out["rejected_measurements"] = rejected
     values = list(measurements.values())
     if not values:
@@ -1164,7 +1164,7 @@ def limit_load_from_path(path: "PatchPath", *,
         out["reason"] = (
             "no admissible limit-load definition fired: the load-deflection path "
             f"does not flatten (final / elastic slope = {k1 / k0:.3f}; a collapse "
-            "branch needs a slope well below the elastic one)")
+            "branch needs a higher deflection-per-load slope)")
         return out
     out["limit_load"] = measurements.get("intersection_of_tangents") or min(values)
     if len(values) >= 2:

@@ -200,7 +200,8 @@ def headers() -> dict:
         # consumer.
         "configuration": {"geometric": True, "inplane_restrained": True,
                           "first_yield_reference_comparable": False,
-                          "section_admissibility": "local_layer_flow_strength"},
+                          "section_admissibility": "local_layer_flow_strength",
+                          "limit_extraction": "exclude_rejected_tangents"},
         "unload_steps_requested": UNLOAD_STEPS,
         "unload_target_Pa": 0.0,
         "load_ladder_Pa": ladder,
@@ -246,6 +247,7 @@ def run_mesh(nx: int, ny: int, results: dict) -> dict:
         "admissibility": measured.get("admissibility"),
         "limit_measurements": measured.get("measurements"),
         "limit_spread": measured.get("spread"),
+        "rejected_limit_measurements": measured.get("rejected_measurements"),
         "limit_withheld_reason": measured.get("reason"),
         "limit_load_measured": fe["measured_limit_load"],
         "limit_load_error_vs_ub": (None if limit_pressure is None

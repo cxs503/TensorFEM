@@ -78,3 +78,5 @@ python scripts/audit_gap_pp3_3grid_bundle.py outputs/plate-history.json
 ```bash
 PYTHONPATH=src python -m pytest -q tests/test_plate_patch_plastic_limit.py -k 'hardened_section_bound or yield_is_detected'
 ```
+
+从历史三网格的压力和中心挠度逐步复算，使用原报告的 0.30 刚度判据，三个网格的极限估计分别为 1.424753、1.427323 和 1.408611 MPa。后两个网格的末段柔度未达到弹性柔度的三倍，切线交点 0.509350 和 0.072375 MPa 仅存入拒绝记录。修复前通用提取器可能把这两个正值选作极限值，或用其放大方法间离差。历史表中人工选取的刚度判据结果与本次复算一致。各网格复算使用已归档的加载步，仅校验极限载荷提取算法。[历史加载路径](assets/gap_pp3_3grid_results.json)
