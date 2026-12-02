@@ -158,3 +158,5 @@ DH36 矩形板 8×4 网格、9 层、每层 2 点完成五个加载和三个卸�
 原加载序列从 0.641263 MPa 一步跳到 1.068771 MPa。在 16×8 双 Gauss 点计算中，该步已经发生层内塑性；按两个端点外推应力插值得到 1.018689 MPa，比相同网格的弹性屈服事件高 16.56%。16×8 网格卸载到零压的残余挠度为 2.468936 mm。[四网格逐次平衡应力](assets/gap_pp3_von_karman/elastic_surface_yield.json) · [16×8 双点载荷路径](assets/gap_pp3_von_karman/plate-gauss-16x8.json)
 
 用 `PYTHONPATH=src python scripts/verify_patch_surface_yield.py --grids 8x4,16x8,24x12,32x16` 复算。弹塑性求解器现支持 `yield_bracket_Pa`；超过指定压力区间宽度的首次屈服试步会先二分，只有接受的应力与塑性历史才进入下一步。用 `--gauss-thickness --yield-bracket-pa 5000` 控制压力斑网格研究的首次屈服区间。线性小板回归以一次低载弹性解独立预测屈服压力，检查事件区间宽度、屈服压力和最终载荷。
+
+8×4 整板首次屈服的步长对照采用相同材料、网格、厚度积分和目标载荷。原五步路径给出 1,029,239.48 Pa，比同网格弹性平衡根高 4,272.64 Pa。将首次屈服试步区间限制在 5,000 Pa 后，共接受 12 个加载点，得到 1,024,967.05 Pa，落入独立求根的 ±1 Pa 核对区间。两条路径均完成三步卸载，残余挠度均为 1.708902 mm。该结果验证了粗网格上的屈服定位；空间离散误差需另行衡量。[细化加载路径](assets/gap_pp3_von_karman/plate-gauss-refined-8x4.json)
