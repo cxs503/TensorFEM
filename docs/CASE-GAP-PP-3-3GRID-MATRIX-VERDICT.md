@@ -203,3 +203,16 @@ Shell4 在每个单元的四个平面 Gauss 点处外推上下表面应力。在
 | 32×16 | 847.982 | +1.672 | +0.696% |
 
 32×16 的 Shell4 压力为 853.885 kPa。按相同位置取样后，仍比独立解高 5.902 kPa。可用 `PYTHONPATH=src OPENBLAS_NUM_THREADS=1 python scripts/verify_patch_ritz_yield.py --plate-theory mindlin --orders 12 --quadrature-factor 7 --samples 129` 复算，在命令后加 `--shell-gauss-grid 32 16` 切换到同点取样。四个 Gauss 网格都使用同一阶数与积分规则。[压力、峰值坐标、中心挠度与平衡残差](assets/gap_pp3_von_karman/ritz_mindlin_yield.json)
+
+## 稀疏切线矩阵与加卸载验证
+
+分层 Shell4 可用 `sparse_tangent=True` 逐单元组装 COO 切线，约束消元后用 CPU SuperLU 求解牛顿增量。该选项沿用同一内力、材料更新及屈服区间细化过程。8×4、16×8 网格的首次表面屈服弹性平衡根与原稠密求解均相差小于 0.000001 Pa。8×4 板的稀疏弹塑性路径复现了稠密路径的 12 个加载点与 3 个卸载点，零压残余挠度为 1.708902 mm。两单元回归还逐步比较了反力、位移、应力和塑性硬化变量。
+
+48×24 网格有 7,350 个自由度，完整双精度稠密矩阵需要 432,180,000 字节。实装 COO 矩阵的数值和坐标索引共占 9,145,440 字节，减少 97.88%。这里测量的是已组装切线本身；单元缓存、材料历史、约束消元及 LU 因子另占内存。[四个网格的存储、屈服根和加卸载对照](assets/gap_pp3_von_karman/sparse_shell4_comparison.json)
+
+```sh
+export PYTHONPATH=src OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1
+python scripts/verify_patch_surface_yield.py --grids 8x4,16x8,32x16,48x24 --storage-only
+python scripts/verify_patch_surface_yield.py --grids 8x4,16x8 --sparse-tangent
+python scripts/gap_pp3_3grid_study.py --grids 8x4 --gauss-thickness --yield-bracket-pa 5000 --sparse-tangent --out /tmp/plate-sparse-8x4.json
+```

@@ -182,3 +182,25 @@ def test_gauss_thickness_committed_plastic_bending_replays_same_reaction():
     assert any(float(point.alpha) > 0 for point in state.points[0][0])
     replay, _, _, _ = assemble_layered_shell4(model, u.flatten(), state)
     torch.testing.assert_close(replay, force, atol=1e-9, rtol=1e-11)
+
+
+def test_sparse_tangent_matches_dense_assembly_and_plastic_unloading():
+    pytest.importorskip("scipy.sparse.linalg")
+    model = two_element_model()
+    fixed = membrane_constraints(model)
+    force = torch.zeros(model.n_dofs, dtype=D)
+    force[12] = force[30] = 18.
+    state = LayeredShell4State.virgin(model)
+    displacement = torch.linspace(-.001, .002, model.n_dofs, dtype=D)
+    dense = assemble_layered_shell4(model, displacement, state, geometric=True)
+    sparse = assemble_layered_shell4(model, displacement, state, geometric=True, sparse_tangent=True)
+    assert sparse[1].layout == torch.sparse_coo
+    torch.testing.assert_close(sparse[1].to_dense(), dense[1])
+    torch.testing.assert_close(sparse[0], dense[0])
+    loads = [.5, 1., .25, 0.]
+    dense_path = solve_layered_shell4_path(model, force, fixed, loads, tolerance=2e-8)
+    sparse_path = solve_layered_shell4_path(model, force, fixed, loads, tolerance=2e-8, sparse_tangent=True)
+    assert sparse_path[1].alpha.max() > 0
+    for actual, expected in zip(sparse_path, dense_path):
+        for name in ("displacement", "reaction", "stress", "alpha"):
+            torch.testing.assert_close(getattr(actual, name), getattr(expected, name), atol=1.e-8, rtol=1.e-10)

@@ -56,6 +56,7 @@ from typing import Iterable, Sequence
 
 import torch
 
+from .sparse_direct import SparseBackendUnavailable
 from .layered_shell4_plasticity import (
     LayeredShell4Model,
     LayeredShell4State,
@@ -1244,7 +1245,7 @@ def run_patch_plastic_path(a: float, b: float, t: float, *, young: float,
                            unload_steps: int = 0,
                            unload_to: float = 0.0,
                            exact_thickness: bool = True, gauss_thickness: bool = False,
-                           yield_bracket_Pa: float | None = None,
+                           yield_bracket_Pa: float | None = None, sparse_tangent: bool = False,
                            shear_correction: float = 5.0 / 6.0,
                            max_deflection_factor: float | None = None,
                            bisection_tolerance: float = 1e-3,
@@ -1289,7 +1290,9 @@ def run_patch_plastic_path(a: float, b: float, t: float, *, young: float,
                 step = solve_layered_shell4_increment(
                     model, info["reference_load"], end, info["fixed_dofs"], state, u,
                     tolerance=tolerance, max_iterations=max_iterations,
-                    geometric=geometric)
+                    geometric=geometric, sparse_tangent=sparse_tangent)
+            except SparseBackendUnavailable:
+                raise
             except RuntimeError:
                 if (end - start) < bisection_tolerance * max(abs(end), 1e-12):
                     return None
@@ -1387,7 +1390,9 @@ def run_patch_plastic_path(a: float, b: float, t: float, *, young: float,
                     step = solve_layered_shell4_increment(
                         model, info["reference_load"], seg_end, info["fixed_dofs"],
                         state, u, tolerance=tolerance, max_iterations=max_iterations,
-                        geometric=geometric)
+                        geometric=geometric, sparse_tangent=sparse_tangent)
+                except SparseBackendUnavailable:
+                    raise
                 except RuntimeError:
                     if (abs(seg_end - seg_start)
                             < bisection_tolerance * max(abs(seg_end), 1e-12)):
@@ -1431,7 +1436,7 @@ def plate_capacity_summary(a: float, b: float, t: float, *, young: float,
                            load_factors: Sequence[float], nx: int, ny: int,
                            layers: int = 5, unload_steps: int = 0,
                            exact_thickness: bool = True, gauss_thickness: bool = False,
-                           yield_bracket_Pa: float | None = None,
+                           yield_bracket_Pa: float | None = None, sparse_tangent: bool = False,
                            geometric: bool = False,
                            inplane_restrained: bool = False,
                            max_deflection_factor: float | None = None) -> dict:
@@ -1477,7 +1482,7 @@ def plate_capacity_summary(a: float, b: float, t: float, *, young: float,
                                   load_factors=load_factors, nx=nx, ny=ny,
                                   layers=layers, unload_steps=unload_steps,
                                   yield_bracket_Pa=yield_bracket_Pa,
-                                  exact_thickness=exact_thickness, gauss_thickness=gauss_thickness,
+                                  exact_thickness=exact_thickness, gauss_thickness=gauss_thickness, sparse_tangent=sparse_tangent,
                                   geometric=geometric,
                                   inplane_restrained=inplane_restrained,
                                   max_deflection_factor=max_deflection_factor)
@@ -1490,7 +1495,7 @@ def plate_capacity_summary(a: float, b: float, t: float, *, young: float,
                                    patch=patch,
                                    load_factors=[0.25 * elastic["pressure"]],
                                    nx=nx, ny=ny, layers=layers,
-                                   exact_thickness=exact_thickness, gauss_thickness=gauss_thickness,
+                                   exact_thickness=exact_thickness, gauss_thickness=gauss_thickness, sparse_tangent=sparse_tangent,
                                    geometric=geometric,
                                    inplane_restrained=inplane_restrained)
     fe_sigma_per_pa = probe.loading[0].max_surface_mises / probe.loading[0].load_factor

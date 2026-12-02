@@ -12,6 +12,8 @@ from dataclasses import dataclass
 import math
 import torch
 
+from .sparse_core import assemble_coo
+from .sparse_direct import factorize_sparse
 from .plasticity import (J2State, condense_plane_stress,
                          j2_consistent_tangent, update_j2)
 
@@ -361,20 +363,30 @@ def _element_dofs(conn: torch.Tensor) -> torch.Tensor:
 
 
 def assemble_layered_shell4(model: LayeredShell4Model, displacement: torch.Tensor,
-                            committed: LayeredShell4State, *, geometric: bool = False):
+                            committed: LayeredShell4State, *, geometric: bool = False,
+                            sparse_tangent: bool = False):
+    """Assemble internal forces and a dense or coalesced COO Newton tangent."""
     model.validate()
     if displacement.shape != (model.n_dofs,):
         raise ValueError("wrong displacement vector length")
     internal = torch.zeros_like(displacement)
-    tangent = torch.zeros((model.n_dofs, model.n_dofs), dtype=model.nodes.dtype, device=model.nodes.device)
+    blocks, dofs = [], []
+    if not sparse_tangent:
+        tangent = model.nodes.new_zeros((model.n_dofs, model.n_dofs))
     stresses, trial = [], []
     for e, conn in enumerate(model.elements):
         ids = _element_dofs(conn)
         force, stiffness, stress, points = element_response(model, e, displacement[ids],
                 committed.points[e], geometric=geometric)
         internal.index_add_(0, ids, force)
-        tangent.index_put_((ids[:, None], ids[None, :]), stiffness, accumulate=True)
+        if sparse_tangent:
+            blocks.append(stiffness)
+            dofs.append(ids)
+        else:
+            tangent.index_put_((ids[:, None], ids[None, :]), stiffness, accumulate=True)
         stresses.append(stress); trial.append(points)
+    if sparse_tangent:
+        tangent = assemble_coo(torch.stack(blocks), torch.stack(dofs), model.n_dofs)
     return internal, tangent, torch.stack(stresses), LayeredShell4State(tuple(trial))
 
 
@@ -382,28 +394,40 @@ def solve_layered_shell4_increment(model: LayeredShell4Model, external_force: to
                                    load_factor: float, fixed_dofs: torch.Tensor,
                                    committed: LayeredShell4State, displacement: torch.Tensor,
                                    *, tolerance=1e-8, max_iterations=25,
-                                   geometric: bool = False):
+                                   geometric: bool = False, sparse_tangent: bool = False):
     """Full Newton load increment; committed history is immutable on failure.
 
     With geometric=True the element includes von Karman membrane strain,
     its virtual work, and the stress-dependent transverse tangent. This
     models moderate transverse slopes in the reference facet frame.
     """
+    if sparse_tangent and model.nodes.device.type != "cpu":
+        raise ValueError("sparse layered Shell4 direct solve requires a CPU model")
     fixed = fixed_dofs.to(device=model.nodes.device, dtype=torch.long)
     mask = torch.ones(model.n_dofs, dtype=torch.bool, device=model.nodes.device); mask[fixed] = False
     free = torch.arange(model.n_dofs, device=model.nodes.device)[mask]
+    if sparse_tangent:
+        equation = torch.full_like(mask, -1, dtype=torch.long)
+        equation[free] = torch.arange(len(free), device=free.device)
     load = external_force.to(model.nodes)*load_factor; u = displacement.clone()
     scale = max(float(torch.linalg.vector_norm(load[free])), 1.)
     for iteration in range(1, max_iterations+1):
         internal, tangent, stress, trial = assemble_layered_shell4(
-            model, u, committed, geometric=geometric)
+            model, u, committed, geometric=geometric, sparse_tangent=sparse_tangent)
         residual = load-internal; norm = float(torch.linalg.vector_norm(residual[free]))
         if norm <= tolerance*scale:
             alpha = torch.stack([torch.stack([torch.stack([p.alpha for p in q]) for q in e]) for e in trial.points])
             return LayeredShell4Step(float(load_factor), u, internal-load, stress, alpha,
                                      trial, iteration, norm)
         try:
-            increment = torch.linalg.solve(tangent[free][:, free], residual[free])
+            if sparse_tangent:
+                indices = equation[tangent.indices()]
+                keep = (indices >= 0).all(dim=0) & (tangent.values() != 0)
+                reduced = torch.sparse_coo_tensor(indices[:, keep], tangent.values()[keep],
+                                                  (len(free), len(free))).coalesce()
+                increment = factorize_sparse(reduced).solve(residual[free])
+            else:
+                increment = torch.linalg.solve(tangent[free][:, free], residual[free])
         except torch.linalg.LinAlgError as error:
             raise RuntimeError("layered Shell4 Newton tangent is singular") from error
         u = u.index_add(0, free, increment)
@@ -414,7 +438,7 @@ def solve_layered_shell4_path(model: LayeredShell4Model, external_force: torch.T
                               fixed_dofs: torch.Tensor, load_factors, *,
                               initial_state: LayeredShell4State | None = None,
                               initial_displacement: torch.Tensor | None = None,
-                              tolerance=1e-8, max_iterations=25):
+                              tolerance=1e-8, max_iterations=25, sparse_tangent=False):
     state = LayeredShell4State.virgin(model) if initial_state is None else initial_state
     u = torch.zeros(model.n_dofs, dtype=model.nodes.dtype, device=model.nodes.device)
     if initial_displacement is not None:
@@ -423,7 +447,7 @@ def solve_layered_shell4_path(model: LayeredShell4Model, external_force: torch.T
     for factor in load_factors:
         result = solve_layered_shell4_increment(model, external_force, float(factor), fixed_dofs,
                                                 state, u, tolerance=tolerance,
-                                                max_iterations=max_iterations)
+                                                max_iterations=max_iterations, sparse_tangent=sparse_tangent)
         results.append(result); state = result.state; u = result.displacement
     return tuple(results)
 

@@ -224,6 +224,7 @@ def run_mesh(nx: int, ny: int, results: dict) -> dict:
         temperature_c=TEMPERATURE_C, patch=PATCH, hardening=HARDENING,
         load_factors=ladder, nx=nx, ny=ny, layers=LAYERS,
         unload_steps=UNLOAD_STEPS, gauss_thickness=gauss, geometric=True,
+        sparse_tangent=results["configuration"].get("sparse_tangent", False),
         yield_bracket_Pa=results["configuration"].get("yield_bracket_Pa"), inplane_restrained=True,
     )
     fe = summary["fe"]
@@ -364,7 +365,7 @@ def parse_grids(text: str) -> list[tuple[int, int]]:
     return grids
 
 
-def main(grids=None, out: str = OUT, *, gauss_thickness=False, yield_bracket_Pa=None) -> dict:
+def main(grids=None, out: str = OUT, *, gauss_thickness=False, yield_bracket_Pa=None, sparse_tangent=False) -> dict:
     grids = GRIDS if grids is None else grids
     for nx, ny in grids:            # fail fast, before any solve
         check_alignment(nx, ny)
@@ -373,6 +374,8 @@ def main(grids=None, out: str = OUT, *, gauss_thickness=False, yield_bracket_Pa=
     results = headers()
     if yield_bracket_Pa is not None:
         results["configuration"]["yield_bracket_Pa"] = yield_bracket_Pa
+    if sparse_tangent:
+        results["configuration"]["sparse_tangent"] = True
     if gauss_thickness:
         results["configuration"]["thickness_quadrature"] = "gauss2_per_layer"
     for nx, ny in grids:
@@ -390,6 +393,7 @@ if __name__ == "__main__":
     ap.add_argument("--out", default=OUT, help="output JSON path")
     ap.add_argument("--gauss-thickness", action="store_true", help="integrate two independent J2 points per layer")
     ap.add_argument("--yield-bracket-pa", type=float, help="largest accepted pressure interval spanning initial yield")
+    ap.add_argument("--sparse-tangent", action="store_true", help="use sparse SuperLU Newton increments")
     args = ap.parse_args()
     main(parse_grids(args.grids) if args.grids else None, args.out, gauss_thickness=args.gauss_thickness,
-         yield_bracket_Pa=args.yield_bracket_pa)
+         yield_bracket_Pa=args.yield_bracket_pa, sparse_tangent=args.sparse_tangent)
