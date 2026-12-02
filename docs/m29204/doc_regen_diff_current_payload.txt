@@ -1,0 +1,16 @@
+--- committed
++++ regenerated
+@@ -94,10 +94,10 @@
+ | X2 | Do both candidates carry the same state-variable semantics? | 状态变量语义：同一物理量 → 才能逐点相减 | FAIL（阻断） | `state_variable phase_field_at2='non_conserved_order_parameter' vs pseudopotential_lbm='density' -- a non-conserved order parameter (source-type evolution, irreversibility floor) cannot be mapped onto a conserved mass density; there is no common field to subtract` |
+ | X3 | Is the diffuse-interface width fixed by the same kind of control? | 界面宽度控制方式：同一类旋钮 → 剖面比较才有意义 | FAIL（阻断） | `interface_width_control phase_field_at2='free_parameter' vs pseudopotential_lbm='emergent' -- one width is an explicit functional parameter, the other is an output of the coupling constant / EOS; comparing profiles would compare a knob with a consequence` |
+ | X4 | Is there a shared closed-form field-level reference to measure error against? | 共享闭式场级基准：有共同参考 → 误差数字才有分母 | FAIL（阻断） | `shared=none; phase_field_at2 field refs=2, pseudopotential_lbm field refs=0 -- without a common analytic reference any 'error' number would measure the difference between two models, not the error of either` |
+-| X5 | Are both candidates implemented in this platform (so the pair can be run)? | 本仓双实现：两侧可执行 → 横向才不是纸面声明 | FAIL（阻断） | `implemented=['phase_field_at2'] missing=['pseudopotential_lbm']; inventory modules_scanned=436 pseudopotential_hits=[] -- one side of the pair has no implementation here; the cross-validation cannot be executed, only claimed` |
++| X5 | Are both candidates implemented in this platform (so the pair can be run)? | 本仓双实现：两侧可执行 → 横向才不是纸面声明 | FAIL（阻断） | `implemented=['phase_field_at2'] missing=['pseudopotential_lbm']; inventory modules_scanned=508 pseudopotential_hits=['benchmark_registry.py', 'lbm_lattice_tables.py', 'lbm_shan_chen_mcmp.py', 'registry_evidence_audit.py'] -- one side of the pair has no implementation here; the cross-validation cannot be executed, only claimed` |
+ 
+-清单扫描证据：`modules_scanned = 436`，
+-`pseudopotential_hits = []`（即本仓 436 个模块里
++清单扫描证据：`modules_scanned = 508`，
++`pseudopotential_hits = ['benchmark_registry.py', 'lbm_lattice_tables.py', 'lbm_shan_chen_mcmp.py', 'registry_evidence_audit.py']`（即本仓 508 个模块里
+ 一个伪势多相实现都没有）。
+ 
+ 替代路径（裁决要求的下一步，机器生成）：

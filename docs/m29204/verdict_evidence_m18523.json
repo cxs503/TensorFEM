@@ -1,0 +1,191 @@
+{
+  "audit_scope": "m18523 XVAL-LBM-NOT-APPLICABLE-PHASE-FIELD-NOT-PSEUDOPOT (TensorFEM) — cross-check audit by m29204 (NOT a re-do)",
+  "audited_delivery": {
+    "mission_id": 18523,
+    "delivery_commit": "b1977352",
+    "merged_via": "PR #922 -> merge b59c2521 / commit 39beb1cb (3 files filtered by the PR gate: CHANGELOG.md, artifacts/*.json, artifacts/*.png)",
+    "files_on_main": [
+      "src/tensorfem/xval_applicability.py",
+      "examples/xval_not_applicable_phase_field.py",
+      "scripts/gen_xval_not_applicable_doc.py",
+      "tests/test_xval_applicability_phase_field.py",
+      "docs/XVAL-NOT-APPLICABLE-PHASE-FIELD-VS-PSEUDOPOTENTIAL.md"
+    ],
+    "worktree": "/root/tp-agent/work/m18523 (DELETED by the platform pruner — audit could not read it; evidence was rebuilt from git archive b1977352)"
+  },
+  "impl_files": [
+    "src/tensorfem/xval_applicability.py",
+    "examples/xval_not_applicable_phase_field.py",
+    "scripts/gen_xval_not_applicable_doc.py"
+  ],
+  "entry": "examples/xval_not_applicable_phase_field.py",
+  "entry_detail": {
+    "library_api": "tensorfem.xval_applicability.screen_applicability / not_applicable_verdict / solve_at2_1d_profile / convergence_study / observed_order / solve_at2_homogeneous / platform_implementation_inventory",
+    "cli": "PYTHONPATH=src python examples/xval_not_applicable_phase_field.py --out artifacts  (exit 0)",
+    "note": "the module itself has no __main__ guard; the CLI entry is the example harness"
+  },
+  "run_artifacts": [
+    "artifacts/audit_m29204/xval_not_applicable_phase_field.json",
+    "artifacts/audit_m29204/xval_not_applicable_phase_field.png",
+    "docs/m29204/audit_rerun_xval_not_applicable_phase_field.json",
+    "docs/m29204/repro_evidence_m18523.json",
+    "docs/m29204/fig_audit_m18523.png",
+    "docs/m29204/doc_regen_diff_delivery_payload.txt",
+    "docs/m29204/doc_regen_diff_current_payload.txt"
+  ],
+  "tests": [
+    "tests/test_xval_applicability_phase_field.py::test_pairing_screens_not_applicable_with_all_blocking_codes",
+    "tests/test_xval_applicability_phase_field.py::test_each_failure_carries_its_own_evidence",
+    "tests/test_xval_applicability_phase_field.py::test_positive_control_same_class_twin_is_applicable",
+    "tests/test_xval_applicability_phase_field.py::test_twin_is_rejected_when_inventory_reports_a_stray_implementation",
+    "tests/test_xval_applicability_phase_field.py::test_inventory_finds_no_pseudopotential_in_this_package",
+    "tests/test_xval_applicability_phase_field.py::test_substitute_path_names_the_verified_side_and_the_missing_side",
+    "tests/test_xval_applicability_phase_field.py::test_verdict_bundle_is_json_serialisable_with_provenance",
+    "tests/test_xval_applicability_phase_field.py::test_descriptor_validation_rejects_unknown_pde_class",
+    "tests/test_xval_applicability_phase_field.py::test_reference_profile_satisfies_its_boundary_conditions",
+    "tests/test_xval_applicability_phase_field.py::test_reference_profile_solves_the_at2_strong_form",
+    "tests/test_xval_applicability_phase_field.py::test_numeric_profile_matches_analytic_within_three_percent",
+    "tests/test_xval_applicability_phase_field.py::test_convergence_is_second_order_in_the_asymptotic_range",
+    "tests/test_xval_applicability_phase_field.py::test_pre_asymptotic_levels_are_reported_not_hidden",
+    "tests/test_xval_applicability_phase_field.py::test_damage_only_problem_is_linear_one_newton_iteration",
+    "tests/test_xval_applicability_phase_field.py::test_unresolved_mesh_reports_failure_instead_of_a_fake_pass",
+    "tests/test_xval_applicability_phase_field.py::test_homogeneous_saturation_law_is_exact",
+    "tests/test_xval_applicability_phase_field.py::test_interface_width_is_set_by_the_free_parameter_l",
+    "tests/test_xval_applicability_phase_field.py::test_width_ratio_ignores_mesh_density",
+    "tests/test_xval_applicability_phase_field.py::test_harness_artefact_matches_the_module_verdict"
+  ],
+  "integration_callers": [],
+  "integration_gap": "grep -rn --include=*.py 'xval_applicability' src benchmarks examples scripts tests -> only the module itself, the example harness, the doc generator and the test file; src/tensorfem/__init__.py exports no symbol of it; no solver/API/CLI in the repo calls it => the L3 key is genuinely empty (the module *consumes* tensorfem.phase_field_fracture, which is not integration INTO a caller)",
+  "benchmark": {
+    "registered_case_at_audit_time": "tensor_benchmark_cases WHERE anchor_slug='XVAL-LBM-NOT-APPLICABLE-PHASE-FIELD-NOT-PSEUDOPOT' -> 0 rows at audit start (no registered referee); row registered by this audit m29204 with the analytic substitute reference",
+    "ref_source": "Analytic closed form (Miehe 1992 AT2 homogeneous strong form d = l^2 d'', d(0)=1, d'(L)=0) -> d(x)=cosh((L-x)/l)/cosh(L/l); plus AT2 saturation law d = 2Hl/(Gc+2Hl) under uniform history H",
+    "at2_profile_l2_rel_err": {
+      "ref": "analytic cosh profile",
+      "got": 0.00045974298829308985,
+      "rel_err_pct": 0.045974298829308986,
+      "tolerance": "<15% owner standard (self-declared <3%)",
+      "within_15pct": true,
+      "within_3pct": true
+    },
+    "at2_profile_nodal_max_rel_err": {
+      "ref": "analytic cosh profile",
+      "got": 0.012959061012598964,
+      "rel_err_pct": 1.2959061012598965,
+      "tolerance": "<15% owner standard (self-declared <3%)",
+      "within_15pct": true,
+      "within_3pct": true
+    },
+    "observed_l2_order": {
+      "ref": 2.0,
+      "got": 1.9644238576183835,
+      "rel_err_pct": 1.7788071190808274,
+      "tolerance": "<15% owner standard",
+      "within_15pct": true,
+      "within_3pct": true
+    },
+    "at2_homogeneous_max_rel_err": {
+      "ref": "d = 2Hl/(Gc+2Hl)",
+      "got": 1.6653345369377346e-16,
+      "tolerance": "<15% owner standard",
+      "within_15pct": true,
+      "within_3pct": true
+    },
+    "audit_rerun_reproduces_delivery_bitwise": {
+      "l2_relative_error": true,
+      "nodal_max_relative_error": true,
+      "residual_norm": true,
+      "newton_iterations": true,
+      "observed_l2_order": true,
+      "acceptance_flags": true
+    },
+    "upstream_side": "no numeric reference exists for the pseudopotential side: the upstream claim is qualitative, so no ref/got pair can be formed for it (honest omission, not a failed comparison)"
+  },
+  "repro_cmd": "cd <repo root> && PYTHONPATH=src python examples/xval_not_applicable_phase_field.py --out artifacts/audit_m29204 && PYTHONPATH=src python -m pytest tests/test_xval_applicability_phase_field.py -q -p no:cacheprovider",
+  "repro_result": {
+    "harness_rc": 0,
+    "harness_stdout_tail": [
+      "  width_invariant_under_l_scaling: True",
+      "  verdict_is_not_applicable: True",
+      "",
+      "wrote /root/tp-agent/work/m29204/artifacts/audit_m29204/xval_not_applicable_phase_field.json and /root/tp-agent/work/m29204/artifacts/audit_m29204/xval_not_applicable_phase_field.png",
+      "",
+      "elapsed 3.91 s"
+    ],
+    "pytest_current_main": "2 failed, 21 passed, 1 warning in 13.99s",
+    "pytest_current_main_failed": [
+      "tests/test_xval_applicability_phase_field.py::test_positive_control_same_class_twin_is_applicable",
+      "tests/test_xval_applicability_phase_field.py::test_inventory_finds_no_pseudopotential_in_this_package"
+    ],
+    "pytest_delivery_commit": "23 passed, 1 warning in 13.28s",
+    "pytest_delivery_commit_failed": [],
+    "doc_regen_from_delivery_payload_identical": true,
+    "doc_regen_from_current_payload_changed_lines": [
+      "-| X5 | Are both candidates implemented in this platform (so the pair can be run)? | 本仓双实现：两侧可执行 → 横向才不是纸面声明 | FAIL（阻断） | `implemented=['phase_field_at2'] missing=['pseudopotential_lbm']; inventory modules_scanned=436 pseudopotential_hits=[] -- one side of the pair has no implementation here; the cross-validation cannot be executed, only claimed` |",
+      "+| X5 | Are both candidates implemented in this platform (so the pair can be run)? | 本仓双实现：两侧可执行 → 横向才不是纸面声明 | FAIL（阻断） | `implemented=['phase_field_at2'] missing=['pseudopotential_lbm']; inventory modules_scanned=508 pseudopotential_hits=['benchmark_registry.py', 'lbm_lattice_tables.py', 'lbm_shan_chen_mcmp.py', 'registry_evidence_audit.py'] -- one side of the pair has no implementation here; the cross-validation cannot be executed, only claimed` |",
+      "-清单扫描证据：`modules_scanned = 436`，",
+      "-`pseudopotential_hits = []`（即本仓 436 个模块里",
+      "+清单扫描证据：`modules_scanned = 508`，",
+      "+`pseudopotential_hits = ['benchmark_registry.py', 'lbm_lattice_tables.py', 'lbm_shan_chen_mcmp.py', 'registry_evidence_audit.py']`（即本仓 508 个模块里"
+    ]
+  },
+  "external_anchor": "docs/m29204/repro_evidence_m18523.json",
+  "external_anchor_detail": {
+    "upstream_repo": "AminZar69/CudaPhaseField",
+    "upstream_api": {
+      "full_name": "AminZar69/CudaPhaseField",
+      "description": "Three-Phase Lattice Boltzmann Method  Solver Parallelised with CUDA Fortran",
+      "default_branch": "main",
+      "created_at": "2021-02-24T22:31:41Z",
+      "pushed_at": "2026-08-16T18:28:47Z",
+      "language": "Fortran",
+      "size": 3464,
+      "stargazers_count": 4
+    },
+    "upstream_tarball_sha256": "fe70511c087e37b5e54835915842c97a5de72e8198ecd30fab2aa7f0fcb81396",
+    "upstream_grep": {
+      "pseudopotential": [],
+      "not applicable": [],
+      "phase field": [],
+      "phase-field": [
+        "CudaPhaseField-main/README.md"
+      ],
+      "shan": [
+        "CudaPhaseField-main/assets/gpu_benchmark.png"
+      ]
+    },
+    "finding": "the upstream snapshot (22 files) contains ZERO occurrences of 'pseudopotential' and of 'not applicable'; the only 'phase-field' hits are literature citations in the README bibliography. The upstream is a three-phase (pseudopotential-family) LBM solver whose program is named 'phasefield'. Therefore the attribution 'the practice documented by AminZar69/CudaPhaseField (phase field is not pseudopotential)' is NOT a quotable upstream statement — the anchor wording comes from the owner feature_ledger slug",
+    "numeric_anchor": "NONE for the upstream side: the upstream ships no numeric reference for the pairing; the only numeric reference in the whole delivery is the INTERNAL analytic AT2 anchor (closed form), which this audit reproduced bit-exactly"
+  },
+  "findings": {
+    "F1_HIGH_defect": "X5 couples to a GLOBAL token scan: _pred_x5 computes ok = not missing and not hits where hits is the whole-package token scan, so ANY module mentioning a pseudopotential token flips X5 to FAIL for EVERY pairing — including the twin positive control. Consequence on current main: ['tests/test_xval_applicability_phase_field.py::test_positive_control_same_class_twin_is_applicable', 'tests/test_xval_applicability_phase_field.py::test_inventory_finds_no_pseudopotential_in_this_package'] -> the module's own anti-fake guard (test_positive_control_same_class_twin_is_applicable, advertised in the delivery report §5.2) no longer functions, and the delivered test file is RED on main. The delivery itself was green (23 passed, 1 warning in 13.28s) at commit b1977352, so the regression is caused by repo growth AFTER delivery, not by a false claim at delivery time.",
+    "F2_HIGH_stale_evidence": "the X5 evidence string and the substitute path ('pseudopotential_lbm: absent from this repository -- no verdict may be claimed here; re-open the XVAL only after an implementation lands') are FALSIFIED on current main: src/tensorfem/lbm_shan_chen_mcmp.py (741 lines, two-component Shan-Chen pseudopotential MCMP solver with its own anchors XVAL-LBM-SHAN-CHEN-MCMP-BARYCENTRIC-GUO / -LAPLACE-PRESSURE-CALIBRATION) was merged on 2026-11-14 (PR #933, m18804) — ONE DAY after the delivery. The regenerated doc even prints the self-contradictory sentence 'pseudopotential_hits = [4 modules] (no pseudopotential multiphase implementation among the 508 modules)'. inventory drift: modules_scanned 436 -> 508, hits 0 -> 4.",
+    "F3_MEDIUM_misattribution": "the upstream attribution is not verifiable (see external_anchor_detail): the upstream never says 'phase field is not pseudopotential'. The structural verdict (X1/X2/X3/X4 hold independently of the upstream) survives, but the docstring/descriptor attribute a statement to the upstream that the upstream does not contain.",
+    "F4_MEDIUM_no_referee": "tensor_benchmark_cases had no row for this anchor, so the 'benchmark referee' had no registered ref/tolerance to adjudicate against; this audit registers the row (analytic AT2 substitute + measured got values) so the next audit has a referee.",
+    "F5_MEDIUM_no_persistent_artifacts": "the PR gate filtered artifacts/*.json and artifacts/*.png (and CHANGELOG.md) out of the merge, and the m18523 worktree has been pruned, so the delivered run artifacts exist nowhere in the repo; the only persistent copy of the numbers is the generated doc, and the platform report 17310 carries a figure entry with name+caption but no inline PNG payload.",
+    "F6_LOW_ledger_open": "feature_ledger slug XVAL-LBM-NOT-APPLICABLE-PHASE-FIELD-NOT-PSEUDOPOT is still status='open' — the capability was never registered/closed in the ledger by the delivery (semantic_gate question 3 fails).",
+    "F7_LOW_no_integration": "no integration_callers: the module is not exported by src/tensorfem/__init__.py and is called only by the example, the doc generator and the test -> the L3 key is empty by construction.",
+    "F8_LOW_scope": "the substitute verification covers a degenerate configuration only (all displacement DOFs fixed => zero strain => history field identically zero => linear damage sub-problem, 1 Newton step). The third declared analytic benchmark (AT2 critical stress sigma_c=sqrt(9EGc/(16l))) is declared in the descriptor but never implemented or verified, so 'phase_field_at2 field refs=2' overstates the verified references (1 verified)."
+  },
+  "level_rationale": "L2: real independent implementation (605-line module + CLI harness + doc generator + 19 invariant-asserting tests) with input->compute->output; every delivered number was re-derived bit-exactly by the audit (l2_relative_error, nodal_max_relative_error, residual_norm, newton_iterations, observed order, acceptance flags all identical); zero hand-copy proven by regenerating the committed doc from the delivery JSON payload -> byte-identical (0 changed lines). NOT L3: integration_callers empty (no __init__ export, no solver/API/CLI caller). NOT L4: no registered benchmark referee at delivery, no external numeric anchor for the upstream side, the delivered guard is RED on current main (F1), the substitute-path instruction is obsolete (F2), no persistent artifacts (F5), verification limited to a degenerate 1-D configuration (F8). NOT L5: no research-grade engineering outcome, upstream attribution not verifiable (F3). Level = functional substance, not report size.",
+  "remediation": [
+    "F1: make X5 per-candidate instead of global (hit list must be matched against the SPECIFIC candidate module, or the inventory must return per-candidate presence), so a sibling implementation cannot veto an unrelated pairing; restore the twin positive control to green.",
+    "F2: refresh the PSEUDOPOTENTIAL_LBM descriptor to point at tensorfem.lbm_shan_chen_mcmp (and state the two-component vs single-component difference), regenerate the doc and the substitute path; re-open the XVAL now that the pseudopotential implementation has landed.",
+    "F3: re-label the upstream attribution as 'owner ledger slug, upstream repo inspected but contains no such statement' (or quote the exact upstream line that supports it).",
+    "F4: keep the benchmark row registered by this audit; fill got values from a fresh harness run.",
+    "F5: keep artifacts/ out of git per repo policy but persist the JSON bundle under docs/m29204/ or a tracked runs/ path so the referee can read the raw numbers.",
+    "F6: close the feature_ledger slug (status verified) once F1/F2 are fixed."
+  ],
+  "audit_method": "independent re-computation on merged main (audit worktree /root/tp-agent/work/m29204 @ ac78f175): delivery tree rebuilt with `git archive b1977352`; harness re-run on both trees; pytest re-run on both trees; doc regenerated from both JSON payloads and diffed; upstream snapshot fetched from codeload and grepped; platform machine gate pre-judged locally (maturity_gate.judge, no DB writes). All commands are recorded in docs/m29204/repro_evidence_m18523.json.",
+  "checks_not_run": [
+    "tests/test_phase_field_fracture.py (not run: the delivery did not modify that module; the audit scope is the XVAL deliverable)",
+    "the upstream CudaPhaseField Fortran code was NOT compiled/run (no nvfortran/CUDA in this environment) — the upstream was inspected statically only, which is sufficient because the anchor carries no numeric reference",
+    "no full-repo test suite was run (only the delivered test file); the 2 failures found are confined to it"
+  ],
+  "gate_prejudge": {
+    "ran": true,
+    "claimed": 2,
+    "gate_level": 2,
+    "why": [],
+    "expect": "confirmed"
+  }
+}
