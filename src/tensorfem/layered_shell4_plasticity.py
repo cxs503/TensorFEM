@@ -219,7 +219,7 @@ def plane_stress_j2_update(strain: torch.Tensor, model: LayeredShell4Model,
 def _shape_derivatives(xy: torch.Tensor, xi: float, eta: float):
     natural = xy.new_tensor([[-(1-eta), -(1-xi)], [(1-eta), -(1+xi)],
                              [(1+eta), (1+xi)], [-(1+eta), (1-xi)]]) / 4
-    jacobian = natural.T @ xy
+    jacobian = xy.T @ natural
     determinant = torch.linalg.det(jacobian)
     if bool(determinant <= 0):
         raise ValueError("Shell4 element has non-positive Jacobian")
@@ -280,12 +280,21 @@ def element_response(model: LayeredShell4Model, element: int, local_global: torc
     residual = model.residual_stress
     for q, (xi, eta) in enumerate(points):
         b, det = _generalized_b(xy, xi, eta); generalized = b @ local
+        if geometric:
+            # von Karman membrane strains and their variation at this point.
+            grad = torch.stack((b[0, 0::6], b[1, 1::6]), dim=1)
+            wx, wy = grad.T @ local[2::6]
+            generalized = generalized.clone()
+            generalized[:3] += torch.stack((0.5*wx**2, 0.5*wy**2, wx*wy))
+            b[0, 2::6] = wx * grad[:, 0]
+            b[1, 2::6] = wy * grad[:, 1]
+            b[2, 2::6] = wy * grad[:, 0] + wx * grad[:, 1]
         qstresses, qtrials = [], []
         for layer, z in enumerate(zvalues):
             strain = generalized[:3] + z*generalized[3:]
             initial = None if residual is None else residual[element, q, layer]
             stress, material, trial = plane_stress_j2_update(
-                strain, model, committed[q][layer], initial, tangent=compute_tangent
+                strain, model, committed[q][layer], initial, tangent=compute_tangent or model.exact_thickness
             )
             bz = b[:3] + z*b[3:]
             force += bz.T @ stress * det*dz
@@ -302,14 +311,12 @@ def element_response(model: LayeredShell4Model, element: int, local_global: torc
                 if model.exact_thickness:
                     tangent += b[3:].T @ material @ b[3:] * (det*dz**3/12.0)
             qstresses.append(stress); qtrials.append(trial)
-        stresses.append(torch.stack(qstresses)); trial_points.append(tuple(qtrials))
-    if geometric and compute_tangent:
-        # Updated geometric stiffness: in-plane resultants from the
-        # current trial stress, positive in compression, subtracted
-        # from the tangent (K_E + K_M - K_G).
-        nq = -torch.stack([s.sum(dim=0) for s in stresses]) * dz
-        nodal = torch.stack([_q4_shape_values(k) for k in range(4)]).to(dtype=xyz.dtype) @ nq
-        tangent -= layered_shell4_geometric_stiffness(model, element, nodal)
+        qstress = torch.stack(qstresses)
+        if geometric and compute_tangent:
+            nx, ny, nxy = qstress.sum(dim=0) * dz
+            membrane = torch.stack((torch.stack((nx, nxy)), torch.stack((nxy, ny))))
+            tangent[2::6, 2::6] += grad @ membrane @ grad.T * det
+        stresses.append(qstress); trial_points.append(tuple(qtrials))
     return transform.T@force, transform.T@tangent@transform, torch.stack(stresses), tuple(trial_points)
 
 
@@ -342,11 +349,9 @@ def solve_layered_shell4_increment(model: LayeredShell4Model, external_force: to
                                    geometric: bool = False):
     """Full Newton load increment; committed history is immutable on failure.
 
-    ``geometric=True`` adds the updated (initial-stress) geometric stiffness so
-    that in-plane resultants stiffen the transverse response: without it a
-    plate whose bending moments have saturated keeps a positive transverse
-    tangent and load control never sees the limit point (the deflection runs
-    away at almost constant load).
+    With geometric=True the element includes von Karman membrane strain,
+    its virtual work, and the stress-dependent transverse tangent. This
+    models moderate transverse slopes in the reference facet frame.
     """
     fixed = fixed_dofs.to(device=model.nodes.device, dtype=torch.long)
     mask = torch.ones(model.n_dofs, dtype=torch.bool, device=model.nodes.device); mask[fixed] = False

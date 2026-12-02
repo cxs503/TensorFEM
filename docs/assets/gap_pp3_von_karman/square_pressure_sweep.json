@@ -1,0 +1,266 @@
+{
+  "previous": {
+    "case": {
+      "a": 1.0,
+      "b": 1.0,
+      "t": 0.02,
+      "young": 210000000000.0,
+      "poisson": 0.3,
+      "yield_stress": 355000000.0,
+      "hardening": 1000000000.0,
+      "patch": [
+        0.5,
+        0.5
+      ],
+      "load_factors": [
+        1000.0,
+        200000.0,
+        500000.0,
+        800000.0
+      ],
+      "nx": 4,
+      "ny": 4,
+      "layers": 3,
+      "inplane_restrained": true,
+      "geometric": true,
+      "unload_steps": 2
+    },
+    "loading": [
+      {
+        "load_factor": 1000.0,
+        "centre_deflection": 1.4219319477329268e-05,
+        "max_alpha": 0.0,
+        "max_surface_mises": 416613.33434426907,
+        "max_moment_ratio": 0.0006954421856555351,
+        "critical_moment_ratio": 0.0006954421856555351,
+        "critical_capacity_ratio": 0.8888888888888888
+      },
+      {
+        "load_factor": 7218.75,
+        "centre_deflection": 0.0001026457124769651,
+        "max_alpha": 0.0,
+        "max_surface_mises": 3007427.5072975336,
+        "max_moment_ratio": 0.005020223277700629,
+        "critical_moment_ratio": 0.005020223277700629,
+        "critical_capacity_ratio": 0.8888888888888888
+      },
+      {
+        "load_factor": 13437.5,
+        "centre_deflection": 0.00019107210547657051,
+        "max_alpha": 0.0,
+        "max_surface_mises": 5598241.680249855,
+        "max_moment_ratio": 0.009345004369744149,
+        "critical_moment_ratio": 0.009345004369744149,
+        "critical_capacity_ratio": 0.8888888888888888
+      },
+      {
+        "load_factor": 25875.0,
+        "centre_deflection": 0.00036792489147581705,
+        "max_alpha": 0.0,
+        "max_surface_mises": 10779870.026155656,
+        "max_moment_ratio": 0.01799456655383312,
+        "critical_moment_ratio": 0.01799456655383312,
+        "critical_capacity_ratio": 0.8888888888888888
+      },
+      {
+        "load_factor": 50750.0,
+        "centre_deflection": 0.0007216304634743143,
+        "max_alpha": 0.0,
+        "max_surface_mises": 21143126.71796735,
+        "max_moment_ratio": 0.03529369092201122,
+        "critical_moment_ratio": 0.03529369092201122,
+        "critical_capacity_ratio": 0.8888888888888888
+      },
+      {
+        "load_factor": 100500.0,
+        "centre_deflection": 0.0014290416074713053,
+        "max_alpha": 0.0,
+        "max_surface_mises": 41869640.10159069,
+        "max_moment_ratio": 0.06989193965836733,
+        "critical_moment_ratio": 0.06989193965836733,
+        "critical_capacity_ratio": 0.8888888888888888
+      },
+      {
+        "load_factor": 200000.0,
+        "centre_deflection": 0.0028438638954652786,
+        "max_alpha": 0.0,
+        "max_surface_mises": 83322666.86883682,
+        "max_moment_ratio": 0.13908843713107866,
+        "critical_moment_ratio": 0.13908843713107866,
+        "critical_capacity_ratio": 0.8888888888888888
+      },
+      {
+        "load_factor": 500000.0,
+        "centre_deflection": 0.007109659738663469,
+        "max_alpha": 0.0,
+        "max_surface_mises": 208306667.17210004,
+        "max_moment_ratio": 0.34772109282770997,
+        "critical_moment_ratio": 0.34772109282770997,
+        "critical_capacity_ratio": 0.8888888888888888
+      },
+      {
+        "load_factor": 800000.0,
+        "centre_deflection": 0.0113754555818605,
+        "max_alpha": 0.0,
+        "max_surface_mises": 333290667.4753276,
+        "max_moment_ratio": 0.5563537485242818,
+        "critical_moment_ratio": 0.5563537485242818,
+        "critical_capacity_ratio": 0.8888888888888888
+      }
+    ],
+    "unloading": [
+      {
+        "load_factor": 400000.0,
+        "centre_deflection": 0.005687727790927144,
+        "max_alpha": 0.0,
+        "max_surface_mises": 166645333.73757607,
+        "max_moment_ratio": 0.2781768742619944,
+        "critical_moment_ratio": 0.2781768742619944,
+        "critical_capacity_ratio": 0.8888888888888888
+      },
+      {
+        "load_factor": 0.0,
+        "centre_deflection": -2.3054474995731766e-15,
+        "max_alpha": 0.0,
+        "max_surface_mises": 7.012716180982848e-05,
+        "max_moment_ratio": 1.1706151162830001e-13,
+        "critical_moment_ratio": 1.1706151162830001e-13,
+        "critical_capacity_ratio": 0.8888888888888888
+      }
+    ],
+    "completed": true,
+    "unload_failure": null
+  },
+  "von_karman": {
+    "case": {
+      "a": 1.0,
+      "b": 1.0,
+      "t": 0.02,
+      "young": 210000000000.0,
+      "poisson": 0.3,
+      "yield_stress": 355000000.0,
+      "hardening": 1000000000.0,
+      "patch": [
+        0.5,
+        0.5
+      ],
+      "load_factors": [
+        1000.0,
+        200000.0,
+        500000.0,
+        800000.0
+      ],
+      "nx": 4,
+      "ny": 4,
+      "layers": 3,
+      "inplane_restrained": true,
+      "geometric": true,
+      "unload_steps": 2
+    },
+    "loading": [
+      {
+        "load_factor": 1000.0,
+        "centre_deflection": 1.4219310765222906e-05,
+        "max_alpha": 0.0,
+        "max_surface_mises": 416728.32743652473,
+        "max_moment_ratio": 0.0006954417617595919,
+        "critical_moment_ratio": 0.0006954417617595919,
+        "critical_capacity_ratio": 0.8888888888888888
+      },
+      {
+        "load_factor": 7218.75,
+        "centre_deflection": 0.00010264243556865163,
+        "max_alpha": 0.0,
+        "max_surface_mises": 3013337.628981152,
+        "max_moment_ratio": 0.005020063836480011,
+        "critical_moment_ratio": 0.005020063836480011,
+        "critical_capacity_ratio": 0.8888888888888888
+      },
+      {
+        "load_factor": 13437.5,
+        "centre_deflection": 0.00019105097385801296,
+        "max_alpha": 0.0,
+        "max_surface_mises": 5618434.005896038,
+        "max_moment_ratio": 0.009343976190160069,
+        "critical_moment_ratio": 0.009343976190160069,
+        "critical_capacity_ratio": 0.8888888888888888
+      },
+      {
+        "load_factor": 25875.0,
+        "centre_deflection": 0.00036777415140177704,
+        "max_alpha": 0.0,
+        "max_surface_mises": 10852595.66388003,
+        "max_moment_ratio": 0.0179872321487452,
+        "critical_moment_ratio": 0.0179872321487452,
+        "critical_capacity_ratio": 0.8888888888888888
+      },
+      {
+        "load_factor": 50750.0,
+        "centre_deflection": 0.0007204970836957456,
+        "max_alpha": 0.0,
+        "max_surface_mises": 21406158.178957913,
+        "max_moment_ratio": 0.035238545193489124,
+        "critical_moment_ratio": 0.035238545193489124,
+        "critical_capacity_ratio": 0.8888888888888888
+      },
+      {
+        "load_factor": 100500.0,
+        "centre_deflection": 0.0014203590340474796,
+        "max_alpha": 0.0,
+        "max_surface_mises": 42767780.42656443,
+        "max_moment_ratio": 0.06946947940163158,
+        "critical_moment_ratio": 0.06946947940163158,
+        "critical_capacity_ratio": 0.8888888888888888
+      },
+      {
+        "load_factor": 200000.0,
+        "centre_deflection": 0.0027788570898773773,
+        "max_alpha": 0.0,
+        "max_surface_mises": 85838592.7116709,
+        "max_moment_ratio": 0.1359254317978096,
+        "critical_moment_ratio": 0.1359254317978096,
+        "critical_capacity_ratio": 0.8888888888888888
+      },
+      {
+        "load_factor": 500000.0,
+        "centre_deflection": 0.006338955652536805,
+        "max_alpha": 0.0,
+        "max_surface_mises": 208838722.40557626,
+        "max_moment_ratio": 0.3102195120704946,
+        "critical_moment_ratio": 0.3102195120704946,
+        "critical_capacity_ratio": 0.8888888888888888
+      },
+      {
+        "load_factor": 800000.0,
+        "centre_deflection": 0.009099337826336994,
+        "max_alpha": 0.0,
+        "max_surface_mises": 314378667.02359277,
+        "max_moment_ratio": 0.4455936586706247,
+        "critical_moment_ratio": 0.4455936586706247,
+        "critical_capacity_ratio": 0.8888888888888888
+      }
+    ],
+    "unloading": [
+      {
+        "load_factor": 400000.0,
+        "centre_deflection": 0.005249749170409954,
+        "max_alpha": 0.0,
+        "max_surface_mises": 169643680.61020547,
+        "max_moment_ratio": 0.2568657292795539,
+        "critical_moment_ratio": 0.2568657292795539,
+        "critical_capacity_ratio": 0.8888888888888888
+      },
+      {
+        "load_factor": 0.0,
+        "centre_deflection": -1.4262605166395893e-27,
+        "max_alpha": 0.0,
+        "max_surface_mises": 6.253124450578244e-17,
+        "max_moment_ratio": 7.549937798677717e-26,
+        "critical_moment_ratio": 7.549937798677717e-26,
+        "critical_capacity_ratio": 0.8888888888888888
+      }
+    ],
+    "completed": true,
+    "unload_failure": null
+  }
+}

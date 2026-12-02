@@ -198,7 +198,7 @@ def headers() -> dict:
         # reference (membrane action delays first yield by a model difference,
         # not by a discretisation error) -- recorded here, not re-derived by the
         # consumer.
-        "configuration": {"geometric": True, "inplane_restrained": True,
+        "configuration": {"geometric": True, "membrane_kinematics": "von_karman", "inplane_restrained": True,
                           "first_yield_reference_comparable": False,
                           "section_admissibility": "local_layer_flow_strength",
                           "limit_extraction": "exclude_rejected_tangents"},
@@ -323,13 +323,7 @@ def finalize(results: dict) -> dict:
                      "path's mechanical model matches the reference "
                      "(`first_yield_reference`). The anchored matrix integrates "
                      "geometric=True/inplane_restrained=True against a linear "
-                     "Navier reference. Measured on 8x4 (cj4677 probe): the "
-                     "restrained/nonlinear path lands at +29.7 % while the "
-                     "small-deflection free path lands at +38.4 %, i.e. membrane "
-                     "action accounts for ~9 of the ~30 points and the rest is an "
-                     "unexplained element/model offset -- the plateau is NOT fully "
-                     "explained by the model difference, so the criterion is "
-                     "WITHHELD, not passed"),
+                     "Navier reference. The two configurations differ in membrane action."),
         },
         "limit_lt_10pct": {
             "finest_mesh": finest,

@@ -726,11 +726,9 @@ def patch_plate_mesh(a: float, b: float, t: float, nx: int, ny: int, *,
     size is a mesh-independent control variable (``ValueError`` otherwise).
 
     ``inplane_restrained=True`` fixes the in-plane displacements on **all**
-    boundary nodes (a panel embedded in a grillage).  That is the boundary
-    condition the yield-line / Ilyushin limit-load solutions assume: without
-    it the mid-surface can stretch freely, no membrane tension develops after
-    the bending moments saturate, and the load-deflection path has no limit
-    point at all (load control keeps converging at almost constant load).
+    boundary nodes (a panel embedded in a grillage). With geometric membrane
+    strain enabled these supports can develop tensile reactions under bending.
+    The classical yield-line estimates assume a pure bending mechanism.
     """
     patch = (0.5 * a, 0.5 * b) if patch is None else patch
     u, v = patch
@@ -1235,12 +1233,9 @@ def run_patch_plastic_path(a: float, b: float, t: float, *, young: float,
     path is then unloaded to ``unload_to`` times the reference pressure and the
     residual centre deflection is read off (:attr:`PatchPath.permanent_deflection`).
 
-    ``geometric=True`` switches on the updated geometric stiffness and
-    ``inplane_restrained=True`` fixes the in-plane boundary DOFs; together they
-    are what makes the post-yield path turn over, so that
-    :attr:`PatchPath.measured_limit_load` is a real peak instead of the end of
-    the ramp (see the module docstring of
-    :mod:`tensorfem.layered_shell4_plasticity`).
+    Geometric membrane strains and in-plane edge restraint can stiffen
+    the post-yield path. The reported peak and the measured stiffness loss
+    depend on the computed response and the applied load range.
     """
     if nx % 2 or ny % 2:
         raise ValueError("even element counts keep the plate centre a node")
@@ -1406,14 +1401,10 @@ def plate_capacity_summary(a: float, b: float, t: float, *, young: float,
 
     ``geometric`` / ``inplane_restrained`` / ``max_deflection_factor`` are
     forwarded to :func:`run_patch_plastic_path`.  They default to the historical
-    bending-only configuration, but a *limit-load* claim needs
-    ``geometric=True, inplane_restrained=True``: without them the layered plate
-    keeps a positive transverse tangent after the bending moments saturate, so
-    load control never loses equilibrium and ``collapse_factor`` is just the
-    last prescribed factor of the ramp.  ``limit_measurements`` (the
-    double-slope / offset / stiffness definitions of
-    :func:`limit_load_from_path`) is reported alongside, so the caller can tell
-    the two apart.
+    bending-only configuration. The pressure at the end of the ramp and
+    stiffness-loss estimates from the load-deflection path are recorded
+    separately. Restrained edges can carry membrane tension when geometric
+    strain is enabled.
     """
     flow = low_temperature_flow_stress(grade, temperature_c)
     elastic = analytic_first_yield_pressure(a, b, t, young, poisson,
