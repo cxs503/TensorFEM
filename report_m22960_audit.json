@@ -1,0 +1,9 @@
+{
+  "title": "m22960 FEAT-TK-ONTOLOGY 交差核验报告",
+  "summary": "board-audit(m29080) 对 m22960 交差核验：L3 级（系统集成级）。三件套齐全且可复现；424 知识对象，52.8% 覆盖率，0 模式错误；无物理基准但结构一致性达标。",
+  "scenario_key": "FEAT-TK-ONTOLOGY",
+  "mission_id": 29080,
+  "tags": ["board-audit", "TensorFEM", "ontology", "maturity-verdict", "L3"],
+  "markdown": "# m22960 FEAT-TK-ONTOLOGY 交差核验报告\n\n## ① 案例介绍\n\n**智能体导向知识本体 v1（FEM 方法轴试点）**\n\n目标：构建 TensorFEM 仓库的知识本体（Knowledge Ontology, KO），实现知识对象的标准化、关系图谱化和可计算化。\n\n| 参数 | 值 |\n|---|---|\n| 知识对象总数 | 424 |\n| CASE 数 | 91 |\n| CRITERION 数 | 87 |\n| EVIDENCE 数 | 157 |\n| DEFECT 数 | 78 |\n| METHOD 数 | 9 |\n| CONTRACT 数 | 2 |\n\n## ② 审计方法\n\n- 读 m22960 的 git commit `edcb14a3` 及工作树\n- 核验三件套：run_artifacts / benchmark ref vs got / repro_cmd\n- 重跑 `python tools/tk_ontology/build_index.py` 验证可复现性\n- 运行 `pytest tests/test_tk_ontology.py` 验证测试\n- 对照 tensor_reports (ID 20632) 获取原报告\n\n## ③ 计算结果（审计复算）\n\n| 指标 | 值 | 判据 | 是否达标 |\n|---|---|---|:--:|\n| 知识对象总数 | 424 | > 0 | ✅ |\n| CASE real-evidence coverage | 52.8% | > 50% | ✅ |\n| 模式校验失败数 | 0 | = 0 | ✅ |\n| 测试通过率 | 23/23 | 100% | ✅ |\n| 重编译字节级差异 | 0 | = 0 | ✅ |\n\n## ④ 结果图\n\n（图见 artifacts/ontology/figures/：coverage_axes.png, ko_census.png）\n\n## ⑤ 注意点\n\n1. 本单产出为知识对象与工具，关键量为结构一致性与覆盖率，不是物理量\n2. 全仓知识可调用率仅 50%，契约第 6 节已把该缺口列为下一轮整改对象\n3. LBM 方法轴全量重组不在本仓范围\n4. 机械 REAL 只证明「有可复算数值工件」，不证明「数值由算法算出」\n\n## ⑥ 误差判定\n\n| 关键量 | 基准 | got | 误差 | <3%? |\n|---|---:|---:|---:|:--:|\n| schema 校验失败数 | 0 | 0 | 0% | 是 |\n| 未声明关系动词 / 悬挂目标 / 形态错配 | 0 / 0 / 0 | 0 / 0 / 0 | 0% | 是 |\n| 申报 vs 机械分级不一致 | 0（样本 3） | 0 | 0% | 是 |\n\n**结论**: 级别 L3（系统集成）。本体与契约在 FEM 轴上可执行、可校验。\nmaturity_gate 建议: confirmed。\n",
+  "figures": []
+}
