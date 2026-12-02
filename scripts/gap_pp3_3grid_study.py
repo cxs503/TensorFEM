@@ -218,11 +218,12 @@ def run_mesh(nx: int, ny: int, results: dict) -> dict:
     flow = low_temperature_flow_stress(GRADE, TEMPERATURE_C)
     name = f"{nx}x{ny}"
     t0 = time.time()
+    gauss = results["configuration"].get("thickness_quadrature") == "gauss2_per_layer"
     summary = plate_capacity_summary(
         a=A, b=B, t=T, young=E_MOD, poisson=NU, grade=GRADE,
         temperature_c=TEMPERATURE_C, patch=PATCH, hardening=HARDENING,
         load_factors=ladder, nx=nx, ny=ny, layers=LAYERS,
-        unload_steps=UNLOAD_STEPS, geometric=True, inplane_restrained=True,
+        unload_steps=UNLOAD_STEPS, gauss_thickness=gauss, geometric=True, inplane_restrained=True,
     )
     fe = summary["fe"]
 
@@ -234,7 +235,7 @@ def run_mesh(nx: int, ny: int, results: dict) -> dict:
     entry = {
         "nx": nx, "ny": ny, "elements": nx * ny, "dofs": 6 * (nx + 1) * (ny + 1),
         "layers": LAYERS,
-        "section_capacity_ratio": section_moment_capacity(T, flow.yield_stress, LAYERS)["ratio"],
+        "section_capacity_ratio": section_moment_capacity(T, flow.yield_stress, LAYERS, gauss_thickness=gauss)["ratio"],
         "elastic_bias": fe["elastic_bias"],
         "first_yield_factor": fe["first_yield_factor"],
         "first_yield_error": fe["first_yield_error"],
@@ -362,13 +363,15 @@ def parse_grids(text: str) -> list[tuple[int, int]]:
     return grids
 
 
-def main(grids=None, out: str = OUT) -> dict:
+def main(grids=None, out: str = OUT, *, gauss_thickness=False) -> dict:
     grids = GRIDS if grids is None else grids
     for nx, ny in grids:            # fail fast, before any solve
         check_alignment(nx, ny)
 
     t_start = time.time()
     results = headers()
+    if gauss_thickness:
+        results["configuration"]["thickness_quadrature"] = "gauss2_per_layer"
     for nx, ny in grids:
         run_mesh(nx, ny, results)
     finalize(results)
@@ -382,5 +385,6 @@ if __name__ == "__main__":
     ap.add_argument("--grids", default=None,
                     help="comma separated mesh list, e.g. '16x8'; default: full family 8x4,16x8,24x12")
     ap.add_argument("--out", default=OUT, help="output JSON path")
+    ap.add_argument("--gauss-thickness", action="store_true", help="integrate two independent J2 points per layer")
     args = ap.parse_args()
-    main(parse_grids(args.grids) if args.grids else None, args.out)
+    main(parse_grids(args.grids) if args.grids else None, args.out, gauss_thickness=args.gauss_thickness)

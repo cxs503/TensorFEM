@@ -139,3 +139,7 @@ PYTHONPATH=src python -m pytest -q tests/test_plate_patch_plastic_limit.py -k 'h
 `LayeredShell4Model(..., gauss_thickness=True)` 在每层的两个 Gauss 点分别更新 J2 塑性历史，并用这两个点的应力和一致切线积分内力与刚度。原有层中点应力仍可用于观察。重启时保留完整材料点历史。旧的单中点塑性状态只能以层内常量初始化新规则。常规板算例继续使用其原先指定的厚度规则。
 
 在上述等双轴回弹算例中，9 层时屈服界面落在层内，峰值弯矩偏差为 +0.147%，残余曲率偏差为 −0.329%，同一已接受位移重算的弯矩差低于 10⁻⁸ N。4、8、16 和 32 层恰好让屈服界面落在层边界，两个 Gauss 点精确积分分段二次的弯矩被积函数，误差在双精度舍入范围内。卸载到零弯矩时，积分点未发生额外塑性流动。这一结果验证指定截面和荷载路径；整板压力斑的极限载荷与截面验收分开记录。[三种厚度规则、十五组回弹数据](assets/gap_pp3_von_karman/section_springback_gauss.json)
+
+压力斑板的加载和卸载也可以显式选择每层两个材料点。调用 `plate_capacity_summary(..., gauss_thickness=True)` 或执行 `PYTHONPATH=src python scripts/gap_pp3_3grid_study.py --gauss-thickness --grids 8x4 --out /tmp/plate-gauss-8x4.json`。截面屈服判定、当前硬化容量、弯矩和表面应力外推均使用实际积分位置。积分点按厚度从下至上排序。对单层、厚度 2 的截面，两个采样位置为 ±1/√3；解析线性应力在表面达到 100 时，归一化弯矩为 2/3，离散理想塑性截面上限为 2/√3。
+
+DH36 矩形板 8×4 网格、9 层、每层 2 点完成五个加载和三个卸载步。首次屈服压力为 1.029239 MPa，零压残余挠度为 1.708902 mm。旧规则在相同网格和载荷下为 1.612805 mm，新结果高 5.96%。两条路径均未检出极限压力。这个对照衡量厚度积分对整板卸载的影响。[每个接受步的实测结果](assets/gap_pp3_von_karman/plate-gauss-8x4.json)

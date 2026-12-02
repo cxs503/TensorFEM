@@ -324,11 +324,20 @@ def plastic_moment(thickness: float, yield_stress: float) -> float:
     return yield_stress * thickness ** 2 / 4.0
 
 
+def _section_heights(thickness, layers, gauss_thickness):
+    dz = thickness / layers
+    centres = [(i + 0.5) * dz - thickness / 2 for i in range(layers)]
+    if not gauss_thickness:
+        return centres
+    offset = dz / (2 * math.sqrt(3))
+    return [height for z in centres for height in (z-offset, z+offset)]
+
+
 def section_moment_capacity(thickness: float, yield_stress: float,
-                            layers: int) -> dict:
+                            layers: int, *, gauss_thickness=False) -> dict:
     """Fully-plastic moment that an ``layers``-deep *layered* section can reach.
 
-    The layered Shell4 model samples the through-thickness stress at the layer
+    The default midpoint rule samples the through-thickness stress at the layer
     mid-planes ``z_k = -t/2 + (k+1/2) t/n`` and integrates with the mid-point
     rule, so its fully-plastic moment is::
 
@@ -337,16 +346,21 @@ def section_moment_capacity(thickness: float, yield_stress: float,
 
     Three layers give a capacity ratio of 8/9 for a perfectly plastic
     section. Even layer counts integrate the initial plastic moment exactly.
-    Isotropic hardening changes the flow strength of each yielded layer.
+    With gauss_thickness=True each layer has two Gauss points; an odd central
+    layer straddles the kink in |z| and overestimates its integral.
+    Isotropic hardening changes the flow strength of each yielded point.
     """
     if layers < 1:
         raise ValueError("layers must be >= 1")
     m_p = plastic_moment(thickness, yield_stress)
-    dz = thickness / layers
-    z = [-0.5 * thickness + (k + 0.5) * dz for k in range(layers)]
-    discrete = yield_stress * sum(abs(z_k) for z_k in z) * dz
+    z = _section_heights(thickness, layers, gauss_thickness)
+    discrete = yield_stress * sum(abs(z_k) for z_k in z) * thickness / len(z)
     ratio = discrete / m_p
-    closed = 1.0 if layers % 2 == 0 else 1.0 - 1.0 / layers ** 2
+    odd_adjustment = 2 / math.sqrt(3) - 1 if gauss_thickness else -1.
+    closed = 1.0 if layers % 2 == 0 else 1.0 + odd_adjustment / layers**2
+    if gauss_thickness:
+        return dict(m_p=m_p, m_p_layers=discrete, ratio=ratio, ratio_closed_form=closed,
+                    note="two Gauss points per layer integrate |z| exactly outside the neutral-axis layer")
     return {"m_p": m_p, "m_p_layers": discrete, "ratio": ratio,
             "ratio_closed_form": closed,
             "note": ("even layer count: mid-point rule integrates |z| exactly"
@@ -371,11 +385,10 @@ def max_section_moment_ratio(stress: torch.Tensor, thickness: float,
     return float(ratios.max())
 
 
-def _section_moment_ratios(stress, thickness, yield_stress, layers):
+def _section_moment_ratios(stress, thickness, yield_stress, layers, gauss_thickness=False):
     """Local Mises moment ratios and normalized layer integration weights."""
-    dz = thickness / layers
-    z = (torch.arange(layers, device=stress.device, dtype=stress.dtype) + .5) * dz - thickness / 2
-    weights = z * (dz / plastic_moment(thickness, yield_stress))
+    z = stress.new_tensor(_section_heights(thickness, layers, gauss_thickness))
+    weights = z * (thickness / len(z) / plastic_moment(thickness, yield_stress))
     moment = (stress * weights[:, None]).sum(dim=2)
     mx, my, mxy = moment.unbind(-1)
     ratios = (mx**2 - mx*my + my**2 + 3*mxy**2).clamp_min(0.).sqrt()
@@ -384,13 +397,25 @@ def _section_moment_ratios(stress, thickness, yield_stress, layers):
 
 def _section_capacity_check(stress, alpha, model):
     """Return the peak ratio and the ratio/bound at the most critical in-plane point."""
-    ratios, weights = _section_moment_ratios(stress, model.thickness, model.yield_stress, model.layers)
+    ratios, weights = _section_moment_ratios(stress, model.thickness, model.yield_stress, model.layers,
+                                            getattr(model, "gauss_thickness", False))
     # Triangle inequality for the von Mises norm of the weighted layer stresses.
     # Each layer's current J2 radius includes its own accumulated hardening.
     capacities = ((model.yield_stress + model.hardening * alpha) * weights.abs()).sum(dim=-1)
     # With one mid-plane layer both the capacity and the bending moment vanish.
     critical = (ratios / capacities.clamp_min(torch.finfo(ratios.dtype).tiny)).argmax()
     return float(ratios.max()), float(ratios.flatten()[critical]), float(capacities.flatten()[critical])
+
+
+def _section_samples(step, model):
+    if not model.gauss_thickness:
+        return step.stress, step.alpha
+    stresses, alphas = [], []
+    for element in step.state.points:
+        stresses.append(torch.stack([torch.cat([p.quadrature_stress for p in row]) for row in element]))
+        alphas.append(torch.stack([torch.stack([fiber.alpha for p in row for fiber in p.quadrature_points])
+                                   for row in element]))
+    return torch.stack(stresses), torch.stack(alphas)
 
 
 def _patch_mechanism_volume_ratio(a: float, b: float, patch: tuple[float, float]) -> float:
@@ -716,7 +741,7 @@ def patch_plate_mesh(a: float, b: float, t: float, nx: int, ny: int, *,
                      young: float, poisson: float, yield_stress: float,
                      hardening: float, layers: int = 5,
                      patch: tuple[float, float] | None = None,
-                     exact_thickness: bool = True,
+                     exact_thickness: bool = True, gauss_thickness: bool = False,
                      shear_correction: float = 5.0 / 6.0,
                      inplane_restrained: bool = False,
                      ) -> tuple[LayeredShell4Model, dict]:
@@ -757,7 +782,7 @@ def patch_plate_mesh(a: float, b: float, t: float, nx: int, ny: int, *,
     model = LayeredShell4Model(nodes=nodes, elements=elements, young=young,
                                poisson=poisson, thickness=t,
                                yield_stress=yield_stress, hardening=hardening,
-                               layers=layers, exact_thickness=exact_thickness,
+                               layers=layers, exact_thickness=exact_thickness, gauss_thickness=gauss_thickness,
                                shear_correction=shear_correction)
     fixed = []
     for i in range(nx + 1):
@@ -782,7 +807,7 @@ def patch_plate_mesh(a: float, b: float, t: float, nx: int, ny: int, *,
     return model, info
 
 
-def surface_extrapolated_mises(stress: torch.Tensor, thickness: float) -> float:
+def surface_extrapolated_mises(stress: torch.Tensor, thickness: float, *, gauss_thickness=False) -> float:
     """Peak surface von Mises stress of a layered plate section.
 
     ``stress`` is the layered Gauss-point stress history ``[element, 4, layer, 3]``
@@ -792,6 +817,9 @@ def surface_extrapolated_mises(stress: torch.Tensor, thickness: float) -> float:
     (otherwise the layered model reports first yield at ``z = 0.8 t/2`` for five
     layers and delays the transition by a factor ``1/(1-1/n)``).
 
+    With gauss_thickness=True, pass both Gauss stresses of each layer,
+    ordered from the lower surface to the upper surface.
+
     .. warning::
        The extrapolation assumes the *elastic* linear stress distribution through
        the thickness.  It locates **first yield** correctly but over-reports once
@@ -800,10 +828,11 @@ def surface_extrapolated_mises(stress: torch.Tensor, thickness: float) -> float:
        Do not quote this value as a post-yield surface stress.
     """
     layers = int(stress.shape[2])
+    if gauss_thickness and layers % 2:
+        raise ValueError("expected two stress samples per Gauss layer")
     if layers < 2:
         raise ValueError("need at least two layers to extrapolate to the surface")
-    dz = thickness / layers
-    z = [(-0.5 * thickness + (k + 0.5) * dz) for k in range(layers)]
+    z = _section_heights(thickness, layers // 2 if gauss_thickness else layers, gauss_thickness)
     peak = 0.0
     for e in range(stress.shape[0]):
         for q in range(stress.shape[1]):
@@ -966,7 +995,7 @@ def section_capacity_ratio_of(path: "PatchPath") -> float | None:
         return None
     try:
         return section_moment_capacity(model.thickness, model.yield_stress,
-                                      model.layers)["ratio"]
+                                      model.layers, gauss_thickness=getattr(model, "gauss_thickness", False))["ratio"]
     except (AttributeError, TypeError, ValueError):  # pragma: no cover - defensive
         return None
 
@@ -1216,7 +1245,7 @@ def run_patch_plastic_path(a: float, b: float, t: float, *, young: float,
                            tolerance: float = 1e-8, max_iterations: int = 25,
                            unload_steps: int = 0,
                            unload_to: float = 0.0,
-                           exact_thickness: bool = True,
+                           exact_thickness: bool = True, gauss_thickness: bool = False,
                            shear_correction: float = 5.0 / 6.0,
                            max_deflection_factor: float | None = None,
                            bisection_tolerance: float = 1e-3,
@@ -1242,7 +1271,7 @@ def run_patch_plastic_path(a: float, b: float, t: float, *, young: float,
     model, info = patch_plate_mesh(a, b, t, nx, ny, young=young, poisson=poisson,
                                    yield_stress=yield_stress, hardening=hardening,
                                    layers=layers, patch=patch,
-                                   exact_thickness=exact_thickness,
+                                   exact_thickness=exact_thickness, gauss_thickness=gauss_thickness,
                                    shear_correction=shear_correction,
                                    inplane_restrained=inplane_restrained)
     path = PatchPath(model=model, info=info)
@@ -1275,8 +1304,8 @@ def run_patch_plastic_path(a: float, b: float, t: float, *, young: float,
             # anchored ladder: 0.0696 m -> 133.5 m, |M|/m_p = 1.077; the
             # committed point produced a +20.5 % "limit load").
             w_new = float(step.displacement[6 * centre + 2])
-            moment_ratio, critical_ratio, capacity_ratio = _section_capacity_check(
-                step.stress, step.alpha, model)
+            stress, alpha = _section_samples(step, model)
+            moment_ratio, critical_ratio, capacity_ratio = _section_capacity_check(stress, alpha, model)
             rejection = _step_rejection(w_new, critical_ratio, end, history,
                                         capacity_ratio, max_deflection_factor)
             if rejection is not None:
@@ -1298,8 +1327,8 @@ def run_patch_plastic_path(a: float, b: float, t: float, *, young: float,
                 continue
             state, u = step.state, step.displacement
             history.append(PatchPathPoint(
-                end, w_new, float(torch.max(step.alpha)),
-                surface_extrapolated_mises(step.stress, model.thickness),
+                end, w_new, float(torch.max(alpha)),
+                surface_extrapolated_mises(stress, model.thickness, gauss_thickness=model.gauss_thickness),
                 moment_ratio, critical_moment_ratio=critical_ratio,
                 critical_capacity_ratio=capacity_ratio))
             current = end
@@ -1356,11 +1385,12 @@ def run_patch_plastic_path(a: float, b: float, t: float, *, young: float,
                     stack.append((seg_start, mid))
                     continue
                 state, u = step.state, step.displacement
-                peak_ratio, critical_ratio, capacity_ratio = _section_capacity_check(step.stress, step.alpha, model)
+                stress, alpha = _section_samples(step, model)
+                peak_ratio, critical_ratio, capacity_ratio = _section_capacity_check(stress, alpha, model)
                 path.unloading.append(PatchPathPoint(
                     load_factor=seg_end, centre_deflection=float(u[6 * centre + 2]),
-                    max_alpha=float(torch.max(step.alpha)),
-                    max_surface_mises=surface_extrapolated_mises(step.stress, model.thickness),
+                    max_alpha=float(torch.max(alpha)),
+                    max_surface_mises=surface_extrapolated_mises(stress, model.thickness, gauss_thickness=model.gauss_thickness),
                     max_moment_ratio=peak_ratio, critical_moment_ratio=critical_ratio,
                     critical_capacity_ratio=capacity_ratio))
             return end
@@ -1388,7 +1418,7 @@ def plate_capacity_summary(a: float, b: float, t: float, *, young: float,
                            patch: tuple[float, float], hardening: float,
                            load_factors: Sequence[float], nx: int, ny: int,
                            layers: int = 5, unload_steps: int = 0,
-                           exact_thickness: bool = True,
+                           exact_thickness: bool = True, gauss_thickness: bool = False,
                            geometric: bool = False,
                            inplane_restrained: bool = False,
                            max_deflection_factor: float | None = None) -> dict:
@@ -1433,7 +1463,7 @@ def plate_capacity_summary(a: float, b: float, t: float, *, young: float,
                                   hardening=hardening, patch=patch,
                                   load_factors=load_factors, nx=nx, ny=ny,
                                   layers=layers, unload_steps=unload_steps,
-                                  exact_thickness=exact_thickness,
+                                  exact_thickness=exact_thickness, gauss_thickness=gauss_thickness,
                                   geometric=geometric,
                                   inplane_restrained=inplane_restrained,
                                   max_deflection_factor=max_deflection_factor)
@@ -1446,7 +1476,7 @@ def plate_capacity_summary(a: float, b: float, t: float, *, young: float,
                                    patch=patch,
                                    load_factors=[0.25 * elastic["pressure"]],
                                    nx=nx, ny=ny, layers=layers,
-                                   exact_thickness=exact_thickness,
+                                   exact_thickness=exact_thickness, gauss_thickness=gauss_thickness,
                                    geometric=geometric,
                                    inplane_restrained=inplane_restrained)
     fe_sigma_per_pa = probe.loading[0].max_surface_mises / probe.loading[0].load_factor

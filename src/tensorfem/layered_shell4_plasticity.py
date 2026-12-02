@@ -116,6 +116,7 @@ class LayeredShell4Model:
 class _LayerState(J2State):
     # The inherited fields retain the reported midpoint history.
     quadrature_points: tuple[J2State, J2State]
+    quadrature_stress: torch.Tensor
 
 
 @dataclass(frozen=True)
@@ -321,6 +322,7 @@ def element_response(model: LayeredShell4Model, element: int, local_global: torc
                 histories = (previous.quadrature_points if isinstance(previous, _LayerState)
                              else (previous, previous))
                 updated = []
+                fiber_stresses = []
                 for height, point in zip((z-offset, z+offset), histories):
                     fiber_stress, fiber_tangent, fiber_state = plane_stress_j2_update(
                         generalized[:3] + height * generalized[3:], model, point, initial,
@@ -332,7 +334,9 @@ def element_response(model: LayeredShell4Model, element: int, local_global: torc
                         if geometric:
                             membrane_resultant += fiber_stress * (dz / 2)
                     updated.append(fiber_state)
-                trial = _LayerState(trial.plastic_strain, trial.alpha, (updated[0], updated[1]))
+                    fiber_stresses.append(fiber_stress)
+                trial = _LayerState(trial.plastic_strain, trial.alpha, (updated[0], updated[1]),
+                                    torch.stack(fiber_stresses))
             else:
                 bz = b[:3] + z*b[3:]
                 force += bz.T @ stress * det*dz

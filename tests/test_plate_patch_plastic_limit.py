@@ -575,3 +575,30 @@ def test_hardened_section_bound_uses_local_layer_flow_strength():
     assert (peak, critical, bound) == pytest.approx((1.2, 1.05, 1.0))
     stress[0, 1, :, 0] *= 0.
     assert _section_capacity_check(stress, alpha, model) == pytest.approx((1.2, 1.2, 1.2))
+
+
+def test_gauss_layer_section_moment_and_surface_use_physical_sample_heights():
+    from types import SimpleNamespace
+    from tensorfem.plate_patch_plastic_limit import _section_capacity_check, section_moment_capacity
+
+    model = SimpleNamespace(thickness=2., layers=1, hardening=0., yield_stress=100., gauss_thickness=True)
+    stress = torch.zeros(1, 4, 2, 3, dtype=torch.float64)
+    stress[..., 0] = torch.tensor([-1., 1.], dtype=stress.dtype) * (100. / math.sqrt(3.))
+    alpha = torch.zeros_like(stress[..., 0])
+    peak, critical, capacity = _section_capacity_check(stress, alpha, model)
+    assert peak == pytest.approx(2./3.)
+    assert critical == pytest.approx(peak)
+    assert capacity == pytest.approx(2./math.sqrt(3.))
+    assert section_moment_capacity(2., 100., 1, gauss_thickness=True)["ratio"] == pytest.approx(capacity)
+    assert surface_extrapolated_mises(stress, 2., gauss_thickness=True) == pytest.approx(100.)
+
+
+def test_single_layer_gauss_patch_reports_real_fiber_stress():
+    path = run_patch_plastic_path(1., 1., T, young=E, poisson=NU, yield_stress=FY,
+                                  hardening=2e9, patch=(1., 1.), load_factors=[1e4, 2e4],
+                                  nx=2, ny=2, layers=1, gauss_thickness=True, unload_steps=1)
+    assert len(path.loading) == 2
+    assert path.loading[0].max_surface_mises > 0
+    assert path.loading[1].max_surface_mises == pytest.approx(2 * path.loading[0].max_surface_mises)
+    assert path.loading[1].max_moment_ratio > 0
+    assert path.permanent_deflection == pytest.approx(0., abs=1e-12)
