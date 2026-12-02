@@ -30,6 +30,7 @@ def main() -> None:
             "inverse-identify",
             "body-force-inversion",
             "lbm-ref-verify",
+            "tk-ontology",
         ),
         help="run, validate, inspect, or verify TensorFEM projects and results",
     )
@@ -69,6 +70,10 @@ def main() -> None:
     )
     parser.add_argument("--nx", type=int, default=20, help="body-force-inversion mesh nx")
     parser.add_argument("--ny", type=int, default=10, help="body-force-inversion mesh ny")
+    parser.add_argument(
+        "--check", action="store_true",
+        help="tk-ontology: compile + validate without writing artefacts",
+    )
     args = parser.parse_args()
     if args.command == "capabilities":
         # Self-registering capability registry (TensorLBM pilot pattern).
@@ -429,6 +434,29 @@ def main() -> None:
             args.output.write_text(payload + "\n", encoding="utf-8")
         print(payload)
         raise SystemExit(0 if report["passed"] else 1)
+    if args.command == "tk-ontology":
+        # Entry point of FEAT-TK-ONTOLOGY: compile + validate the knowledge-object
+        # index (six forms x dual axis x closed relation vocabulary) and gate on
+        # the validator.  --check validates without writing artefacts.
+        from tensorfem.tk_ontology import run_build
+
+        summary = run_build(check=args.check, quiet=True)
+        payload = json.dumps(
+            {
+                "anchor_slug": "FEAT-TK-ONTOLOGY",
+                "ok": summary["ok"],
+                "problems": summary["problems"],
+                "metrics": summary["metrics"],
+                "artefacts": summary["artefacts"],
+            },
+            indent=2,
+            ensure_ascii=False,
+        )
+        if args.output:
+            args.output.parent.mkdir(parents=True, exist_ok=True)
+            args.output.write_text(payload + "\n", encoding="utf-8")
+        print(payload)
+        raise SystemExit(0 if summary["ok"] else 1)
     if args.command == "verify":
         report = verification_report()
         payload = json.dumps(report, indent=2, ensure_ascii=False)

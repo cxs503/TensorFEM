@@ -123,3 +123,20 @@ python -m pytest tests/test_tk_ontology.py -q      # 23 项：schema/词表/确�
 * 消费协议与强制项：`docs/TASK-KIT-CONTRACT-v1.md`（`CONTRACT-TASK-KIT-V1` / `CONTRACT-EVIDENCE-GRADE-V1` 两个 KO 的散文版）。
 * 建议后续派单：`TensorLBM` 侧「LBM 方法轴全量重组（复用本仓 compiler + 词表）」、
   `ship-performance-platform` 侧「船海领域轴试点（阻力/耐波首两域）」。
+## 8. 返修轮 1（m29244）：达标判断方案证据图（机器可核）
+
+原单 m22960 的交付经 maturity_gate 复核降为 L1：evidence 路径在裁定时不可解析
+（审计工作树已回收，且 `artifacts/ontology/` 未随当前 main 谱系落盘）。本返修把
+三件套 + 集成调用方补齐并**落盘进仓**，判据全部机器可核（非自声明）：
+
+| 判据键 | 值（仓内相对路径） | 机器核法 |
+|---|---|---|
+| `impl_files` | `tools/tk_ontology/tk_ontology.py`（854 行编译器）、`tools/tk_ontology/build_index.py`、`tools/tk_ontology/schema_v1.json`、`tools/tk_ontology/relations_v1.json`、`src/tensorfem/tk_ontology.py`（包级入口） | 文件存在 + 非占位主体（gate `impl_real`） |
+| `entry` | `python tools/tk_ontology/build_index.py`；`python -m tensorfem.tk_ontology`；`python -m tensorfem.cli tk-ontology` | 三条入口均实跑 rc=0（`tests/test_tk_ontology_entry.py`） |
+| `run_artifacts` | `artifacts/ontology/fem_knowledge_index_v1.json`、`fem_knowledge_metrics_v1.json`、`fem_knowledge_gap_report_v1.md`、`fem_knowledge_graph_v1.mmd`、`run_manifest.json`（repro_cmd+commit+metrics+benchmark 自描述） | 文件存在非空；manifest 数字与 metrics 工件逐项相等（零手抄，测试断言） |
+| `integration_callers` | `src/tensorfem/cli.py`（`tensorfem tk-ontology` 子命令，`from tensorfem.tk_ontology import run_build` 真调用） | gate 在生态仓 grep `tensorfem.tk_ontology` 命中 cli.py |
+| `benchmark` | `run_manifest.json.benchmark[]`：schema_violations 0→0、dangling_edges 0→0、determinism 字节差 0；ko_total 383→424（+10.7%，语料增长）、edge_declared 417→473（+13.4%）、case_real_coverage 50.0%→52.75%（+5.5%） | ref=v1 交付在 §5 声明值，got=当前树机械重算 |
+| `repro_cmd` | `python tools/tk_ontology/build_index.py` | 本单实跑 rc=0，两次构建字节级一致 |
+
+测试：`PYTHONPATH=src python -m pytest tests/test_tk_ontology.py tests/test_tk_ontology_entry.py -q`
+→ 30 passed（23 原 + 7 新：包入口/CLI 子命令/manifest 自洽/确定性/集成调用）。
