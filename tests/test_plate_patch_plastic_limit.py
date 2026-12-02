@@ -20,6 +20,7 @@ from tensorfem.plate_patch_plastic_limit import (
     analytic_first_yield_pressure,
     elastic_patch_plate,
     flow_stress_table,
+    limit_load_from_path,
     low_temperature_flow_stress,
     patch_plate_mesh,
     plastic_moment,
@@ -258,7 +259,8 @@ def test_collapse_load_matches_the_yield_line_bound_after_layering_correction():
                                                 1.4 * py["pressure"], 1.8 * py["pressure"],
                                                 2.4 * py["pressure"], 3.0 * py["pressure"]],
                                   nx=8, ny=8, layers=3)
-    collapse = path.collapse_factor or path.loading[-1].load_factor
+    collapse = limit_load_from_path(path)["limit_load"]
+    assert collapse is not None
     assert lower < collapse < upper
     assert abs(collapse / upper - 1.0) < 0.20
 
@@ -338,7 +340,8 @@ def test_anchor_collapse_within_10pct_of_upper_bound(anchor_collapse_fine):
     upper = anchor_collapse_fine["upper"]
     lower = anchor_collapse_fine["lower"]
     path = anchor_collapse_fine["path"]
-    collapse = path.collapse_factor or path.loading[-1].load_factor
+    collapse = limit_load_from_path(path)["limit_load"]
+    assert collapse is not None
     assert lower < collapse < upper, f"collapse {collapse:.0f} not in [{lower:.0f}, {upper:.0f}]"
     error = abs(collapse / upper - 1.0)
     assert error < 0.10, f"collapse error vs upper = {error:.3f} (>10%)"
