@@ -190,3 +190,24 @@ def test_elastic_unloading_recovers_same_stress_and_moment_at_same_pressure():
     assert zero["pressure_Pa"] == 0.
     assert zero["centre_deflection_m"] == pytest.approx(0., abs=1.e-14)
     assert summary["fe_permanent_set_valid"]
+
+
+def test_unload_begins_at_accepted_midpoint_after_failed_load_target(monkeypatch):
+    from tensorfem import plate_patch_plastic_limit as plate
+
+    solve = plate.solve_layered_shell4_increment
+    def limited(model, force, factor, *args, **kwargs):
+        if factor > 50.:
+            raise RuntimeError("test load ceiling")
+        return solve(model, force, factor, *args, **kwargs)
+
+    monkeypatch.setattr(plate, "solve_layered_shell4_increment", limited)
+    path = run_patch_plastic_path(A, B, T, young=E_MOD, poisson=NU,
+                                  yield_stress=FLOW.yield_stress, hardening=HARDENING, patch=PATCH,
+                                  load_factors=[100.], nx=8, ny=4, layers=2,
+                                  bisection_tolerance=.6, unload_steps=1)
+    assert [point.load_factor for point in path.loading] == [50.]
+    assert path.collapse_factor == 50.
+    assert [point.load_factor for point in path.unloading] == [0.]
+    assert path.permanent_set_valid and path.unload_converged_steps == 1
+    assert path.permanent_deflection == pytest.approx(0., abs=1.e-12)

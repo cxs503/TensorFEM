@@ -1364,6 +1364,8 @@ def run_patch_plastic_path(a: float, b: float, t: float, *, young: float,
 
     if unload_steps > 0 and path.loading:
         peak = path.loading[-1].load_factor
+        # A failed target can leave a converged midpoint above the last completed target.
+        previous = peak
         path.unload_steps_requested = unload_steps
 
         def unload_advance(start: float, end: float) -> float | None:
