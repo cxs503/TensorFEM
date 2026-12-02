@@ -166,3 +166,23 @@ DH36 矩形板 8×4 网格、9 层、每层 2 点完成五个加载和三个卸�
 可使用 `scripts/compare_patch_surface_yield.py` 复核以上数字。第一个参数为 `elastic_surface_yield.json`，后续参数为同一配置的一个或多个网格结果。脚本核对板尺寸、材料、面内约束和屈服强度，逐网格输出已接受加载点夹住的压力区间、对独立根的 Pa 偏差以及卸载残余挠度。[8×4 和 16×8 的复核结果](assets/gap_pp3_von_karman/bracketed_surface_yield_comparison.json)
 
 24×12 网格的 12 个加载点将首次表面屈服夹在 858356.87 至 861696.78 Pa。插值压力为 859073.53 Pa，比同网格的独立弹性平衡根高 0.47 Pa（0.0000544%）。三步卸载后的永久挠度为 2.565261 mm，比 16×8 网格高 3.90%。前者核对加载事件定位，后者显示残余挠度仍有空间离散误差。[24×12 加卸载路径](assets/gap_pp3_von_karman/plate-gauss-refined-24x12.json) · [三种网格逐项对照](assets/gap_pp3_von_karman/bracketed_surface_yield_comparison.json)
+
+## 独立薄板解对首次表面屈服的核对
+
+对同一块 2 m × 1 m × 20 mm 四边简支、面内受约束的 DH36 板，在中央 0.5 m × 0.5 m 区域均匀加压。独立 Ritz 解以正弦基函数求解 Föppl–von Kármán 薄板的膜与弯曲能量平衡，在上下表面寻找 von Mises 应力首次达到 374.2 MPa 的压力。该解与 Shell4 使用相同材料和载荷，位移基函数、平衡方程组装和应力取样各自独立。Kirchhoff 薄板忽略横向剪切变形。
+
+| 每个方向保留的模态数 | 6 | 7 | 8 | 9 | 10 |
+|---|---:|---:|---:|---:|---:|
+| 屈服压力 (kPa) | 843.16 | 847.73 | 849.98 | 848.51 | 847.22 |
+
+十阶解在板中心首次达到屈服，中心挠度为 12.261 mm。将每轴积分点数从 60 增至 80、四分之一板的每轴应力采样数从 97 增至 129，十阶压力变化小于 0.001 Pa。模态截断的影响更大，八至十阶间的压力跨度为 2.75 kPa。与十阶解对照，24×12 和 32×16 的 Shell4 弹性屈服压力分别高 1.40% 和 0.79%。这个误差同时包含板模型与空间离散差异。亚帕级的同网格求根核对只衡量事件定位精度。[模态阶数、应力峰值位置、平衡残差和四个 Shell4 网格的偏差](assets/gap_pp3_von_karman/ritz_surface_yield.json)
+
+在仓库根目录运行以下命令可重建表格及积分加密对照。小载荷测试按相同截断阶数与 Navier 解核对中心柔度和表面应力，有限载荷测试用能量差分核对平衡。
+
+```sh
+export PYTHONPATH=src OPENBLAS_NUM_THREADS=1
+python scripts/verify_patch_ritz_yield.py --orders 1 2 3 4 5 6 --samples 65
+python scripts/verify_patch_ritz_yield.py --orders 7 8 9 10 --samples 97
+python scripts/verify_patch_ritz_yield.py --orders 10 --quadrature-factor 8 --samples 129
+python -m pytest -q tests/test_patch_ritz_yield.py
+```

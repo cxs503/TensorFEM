@@ -1,0 +1,221 @@
+{
+  "a_m": 2.0,
+  "b_m": 1.0,
+  "thickness_m": 0.02,
+  "patch_m": [
+    0.5,
+    0.5
+  ],
+  "material": "DH36",
+  "temperature_C": -20.0,
+  "E_Pa": 206000000000.0,
+  "poisson": 0.3,
+  "inplane_restrained": true,
+  "membrane_kinematics": "von_karman",
+  "spectral_study": [
+    {
+      "modes_per_axis": 1,
+      "quadrature_per_axis": 6,
+      "quarter_plate_samples_per_axis": 65,
+      "surface_yield_Pa": 1360301.8240054185,
+      "strength_Pa": 374200000.0,
+      "computed_mises_Pa": 374200000.01129234,
+      "peak_xy_m": [
+        1.0,
+        0.5
+      ],
+      "relative_equilibrium_residual": 2.457959749020493e-15,
+      "centre_displacement_m": 0.014059763279977995,
+      "linear_centre_compliance_m_Pa": 1.9098128636709324e-08,
+      "navier_compliance_m_Pa": 1.9098128636709324e-08
+    },
+    {
+      "modes_per_axis": 2,
+      "quadrature_per_axis": 12,
+      "quarter_plate_samples_per_axis": 65,
+      "surface_yield_Pa": 890089.3088212394,
+      "strength_Pa": 374200000.0,
+      "computed_mises_Pa": 374200000.0000763,
+      "peak_xy_m": [
+        1.0,
+        0.5
+      ],
+      "relative_equilibrium_residual": 1.4866047136503547e-13,
+      "centre_displacement_m": 0.012443752350169073,
+      "linear_centre_compliance_m_Pa": 2.1551147814683673e-08,
+      "navier_compliance_m_Pa": 2.1551147814683673e-08
+    },
+    {
+      "modes_per_axis": 3,
+      "quadrature_per_axis": 18,
+      "quarter_plate_samples_per_axis": 65,
+      "surface_yield_Pa": 842286.0743419392,
+      "strength_Pa": 374200000.0,
+      "computed_mises_Pa": 374200000.0000506,
+      "peak_xy_m": [
+        1.0,
+        0.5
+      ],
+      "relative_equilibrium_residual": 2.1660131015485454e-14,
+      "centre_displacement_m": 0.01221482069962381,
+      "linear_centre_compliance_m_Pa": 2.1827139728092014e-08,
+      "navier_compliance_m_Pa": 2.1827139728092014e-08
+    },
+    {
+      "modes_per_axis": 4,
+      "quadrature_per_axis": 24,
+      "quarter_plate_samples_per_axis": 65,
+      "surface_yield_Pa": 840006.5890448373,
+      "strength_Pa": 374200000.0,
+      "computed_mises_Pa": 374200000.00004905,
+      "peak_xy_m": [
+        1.0,
+        0.5
+      ],
+      "relative_equilibrium_residual": 1.7189787288543402e-14,
+      "centre_displacement_m": 0.012211979801457912,
+      "linear_centre_compliance_m_Pa": 2.1850053652990614e-08,
+      "navier_compliance_m_Pa": 2.1850053652990614e-08
+    },
+    {
+      "modes_per_axis": 5,
+      "quadrature_per_axis": 30,
+      "quarter_plate_samples_per_axis": 65,
+      "surface_yield_Pa": 838879.3482329629,
+      "strength_Pa": 374200000.0,
+      "computed_mises_Pa": 374200000.0000453,
+      "peak_xy_m": [
+        1.0,
+        0.5
+      ],
+      "relative_equilibrium_residual": 2.0322976509514362e-14,
+      "centre_displacement_m": 0.012196520603413129,
+      "linear_centre_compliance_m_Pa": 2.1842957960447167e-08,
+      "navier_compliance_m_Pa": 2.1842957960447167e-08
+    },
+    {
+      "modes_per_axis": 6,
+      "quadrature_per_axis": 36,
+      "quarter_plate_samples_per_axis": 65,
+      "surface_yield_Pa": 843162.5673160095,
+      "strength_Pa": 374200000.0,
+      "computed_mises_Pa": 374200000.0000513,
+      "peak_xy_m": [
+        1.0,
+        0.5
+      ],
+      "relative_equilibrium_residual": 2.5376509263846743e-14,
+      "centre_displacement_m": 0.012228231029656299,
+      "linear_centre_compliance_m_Pa": 2.1835743514549217e-08,
+      "navier_compliance_m_Pa": 2.1835743514549214e-08
+    },
+    {
+      "modes_per_axis": 7,
+      "quadrature_per_axis": 42,
+      "quarter_plate_samples_per_axis": 97,
+      "surface_yield_Pa": 847734.5175025685,
+      "strength_Pa": 374200000.0,
+      "computed_mises_Pa": 374200000.0000589,
+      "peak_xy_m": [
+        1.0,
+        0.5
+      ],
+      "relative_equilibrium_residual": 3.275658977615099e-14,
+      "centre_displacement_m": 0.012265264428499373,
+      "linear_centre_compliance_m_Pa": 2.1832198520412933e-08,
+      "navier_compliance_m_Pa": 2.183219852041293e-08
+    },
+    {
+      "modes_per_axis": 8,
+      "quadrature_per_axis": 48,
+      "quarter_plate_samples_per_axis": 97,
+      "surface_yield_Pa": 849978.6865007234,
+      "strength_Pa": 374200000.0,
+      "computed_mises_Pa": 374200000.00006336,
+      "peak_xy_m": [
+        1.0,
+        0.5
+      ],
+      "relative_equilibrium_residual": 4.119342393580462e-14,
+      "centre_displacement_m": 0.012284186498277382,
+      "linear_centre_compliance_m_Pa": 2.183143125101657e-08,
+      "navier_compliance_m_Pa": 2.1831431251016573e-08
+    },
+    {
+      "modes_per_axis": 9,
+      "quadrature_per_axis": 54,
+      "quarter_plate_samples_per_axis": 97,
+      "surface_yield_Pa": 848510.2605832304,
+      "strength_Pa": 374200000.0,
+      "computed_mises_Pa": 374200000.00006104,
+      "peak_xy_m": [
+        1.0,
+        0.5
+      ],
+      "relative_equilibrium_residual": 4.3794452241512374e-14,
+      "centre_displacement_m": 0.0122717729629987,
+      "linear_centre_compliance_m_Pa": 2.1831842927713672e-08,
+      "navier_compliance_m_Pa": 2.1831842927713672e-08
+    },
+    {
+      "modes_per_axis": 10,
+      "quadrature_per_axis": 60,
+      "quarter_plate_samples_per_axis": 97,
+      "surface_yield_Pa": 847224.2523840795,
+      "strength_Pa": 374200000.0,
+      "computed_mises_Pa": 374200000.0000587,
+      "peak_xy_m": [
+        1.0,
+        0.5
+      ],
+      "relative_equilibrium_residual": 5.355621733310977e-14,
+      "centre_displacement_m": 0.012261030711548026,
+      "linear_centre_compliance_m_Pa": 2.1832382808977573e-08,
+      "navier_compliance_m_Pa": 2.183238280897757e-08
+    }
+  ],
+  "integration_and_sampling_check": [
+    {
+      "modes_per_axis": 10,
+      "quadrature_per_axis": 80,
+      "quarter_plate_samples_per_axis": 129,
+      "surface_yield_Pa": 847224.2523843189,
+      "strength_Pa": 374200000.0,
+      "computed_mises_Pa": 374200000.0000588,
+      "peak_xy_m": [
+        1.0,
+        0.5
+      ],
+      "relative_equilibrium_residual": 3.469766188538282e-14,
+      "centre_displacement_m": 0.012261030711549988,
+      "linear_centre_compliance_m_Pa": 2.1832382808977573e-08,
+      "navier_compliance_m_Pa": 2.183238280897757e-08
+    }
+  ],
+  "shell4_comparison": [
+    {
+      "nx": 8,
+      "ny": 4,
+      "pressure_Pa": 1024966.8420273259,
+      "relative_difference": 0.2097940293172571
+    },
+    {
+      "nx": 16,
+      "ny": 8,
+      "pressure_Pa": 873933.8413237667,
+      "relative_difference": 0.03152599664643674
+    },
+    {
+      "nx": 24,
+      "ny": 12,
+      "pressure_Pa": 859073.0591741459,
+      "relative_difference": 0.013985443353965898
+    },
+    {
+      "nx": 32,
+      "ny": 16,
+      "pressure_Pa": 853884.5315936969,
+      "relative_difference": 0.007861294327486723
+    }
+  ]
+}
