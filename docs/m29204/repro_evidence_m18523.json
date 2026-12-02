@@ -1,0 +1,619 @@
+{
+  "audit_mission": 29204,
+  "audited_mission": 18523,
+  "anchor": "XVAL-LBM-NOT-APPLICABLE-PHASE-FIELD-NOT-PSEUDOPOT",
+  "repo": "TensorFEM",
+  "delivery_commit": "b1977352",
+  "delivery": {
+    "harness": {
+      "result": {
+        "cmd": "/usr/bin/python3 examples/xval_not_applicable_phase_field.py --out /tmp/tmpf9i7412y/deliv_out",
+        "returncode": 0,
+        "stdout": "== screen ==\npairing: phase_field_at2 vs pseudopotential_lbm\nverdict: NOT_APPLICABLE  blocking failures: X1, X2, X3, X4, X5\n  [FAIL] X1 Do both candidates discretise the same governing PDE class?\n         pde_class phase_field_at2='variational_diffuse_interface' vs pseudopotential_lbm='kinetic_bgk_lattice' -- a variational energy minimisation and a discrete-velocity kinetic transport equation have no shared discrete limit, so a field-by-field difference has no interpretation\n  [FAIL] X2 Do both candidates carry the same state-variable semantics?\n         state_variable phase_field_at2='non_conserved_order_parameter' vs pseudopotential_lbm='density' -- a non-conserved order parameter (source-type evolution, irreversibility floor) cannot be mapped onto a conserved mass density; there is no common field to subtract\n  [FAIL] X3 Is the diffuse-interface width fixed by the same kind of control?\n         interface_width_control phase_field_at2='free_parameter' vs pseudopotential_lbm='emergent' -- one width is an explicit functional parameter, the other is an output of the coupling constant / EOS; comparing profiles would compare a knob with a consequence\n  [FAIL] X4 Is there a shared closed-form field-level reference to measure error against?\n         shared=none; phase_field_at2 field refs=2, pseudopotential_lbm field refs=0 -- without a common analytic reference any 'error' number would measure the difference between two models, not the error of either\n  [FAIL] X5 Are both candidates implemented in this platform (so the pair can be run)?\n         implemented=['phase_field_at2'] missing=['pseudopotential_lbm']; inventory modules_scanned=436 pseudopotential_hits=[] -- one side of the pair has no implementation here; the cross-validation cannot be executed, only claimed\n\n== substitute verification path: AT2 closed-form anchors ==\n| AT2 1-D profile, L2 relative error (n=160, h/l=0.125) | 4.597430e-04 | < 3% |\n| AT2 1-D profile, nodal max relative error | 1.295906e-02 | < 3% |\n| AT2 convergence order (L2 vs h) | 1.964 | ~2 |\n| AT2 homogeneous saturation d=2Hl/(Gc+2Hl), H=0.5 | 0.047619047619 vs 0.047619047619 (err 0.00e+00) | < 3% |\n| AT2 homogeneous saturation d=2Hl/(Gc+2Hl), H=2 | 0.166666666667 vs 0.166666666667 (err 1.67e-16) | < 3% |\n| AT2 homogeneous saturation d=2Hl/(Gc+2Hl), H=10 | 0.5 vs 0.5 (err 0.00e+00) | < 3% |\n\n== ladder ==\n  h/l=4       L2=3.592e-02 nodal=2.909e+03 iters=8\n  h/l=2       L2=9.015e-02 nodal=9.982e-01 iters=1\n  h/l=1       L2=2.724e-02 nodal=6.091e-01 iters=1\n  h/l=0.5     L2=7.214e-03 nodal=1.929e-01 iters=1\n  h/l=0.25    L2=1.832e-03 nodal=5.110e-02 iters=1\n  h/l=0.125   L2=4.597e-04 nodal=1.296e-02 iters=1\n\n== width control (x(d=1/e)/l) ==\n  l=0.05 l/L=0.050 -> 0.999388\n  l=0.1 l/L=0.050 -> 0.999388\n  l=0.2 l/L=0.050 -> 0.999388\n\n== acceptance ==\n  rel_tol: 0.03\n  at2_profile_l2_ok: True\n  at2_profile_nodal_ok: True\n  l2_order_ok: True\n  at2_homogeneous_ok: True\n  width_invariant_under_l_scaling: True\n  verdict_is_not_applicable: True\n\nwrote /tmp/tmpf9i7412y/deliv_out/xval_not_applicable_phase_field.json and /tmp/tmpf9i7412y/deliv_out/xval_not_applicable_phase_field.png\n\nelapsed 3.71 s\n",
+        "stderr": "",
+        "env_overrides": {
+          "PYTHONPATH": "/tmp/tmpf9i7412y/delivery/src",
+          "PYTHONDONTWRITEBYTECODE": "1"
+        }
+      },
+      "payload": {
+        "anchor": "XVAL-LBM-NOT-APPLICABLE-PHASE-FIELD-NOT-PSEUDOPOT",
+        "screen": {
+          "left": "phase_field_at2",
+          "right": "pseudopotential_lbm",
+          "verdict": "NOT_APPLICABLE",
+          "blocking_failures": [
+            "X1",
+            "X2",
+            "X3",
+            "X4",
+            "X5"
+          ],
+          "reasons": [
+            "X1: pde_class phase_field_at2='variational_diffuse_interface' vs pseudopotential_lbm='kinetic_bgk_lattice' -- a variational energy minimisation and a discrete-velocity kinetic transport equation have no shared discrete limit, so a field-by-field difference has no interpretation",
+            "X2: state_variable phase_field_at2='non_conserved_order_parameter' vs pseudopotential_lbm='density' -- a non-conserved order parameter (source-type evolution, irreversibility floor) cannot be mapped onto a conserved mass density; there is no common field to subtract",
+            "X3: interface_width_control phase_field_at2='free_parameter' vs pseudopotential_lbm='emergent' -- one width is an explicit functional parameter, the other is an output of the coupling constant / EOS; comparing profiles would compare a knob with a consequence",
+            "X4: shared=none; phase_field_at2 field refs=2, pseudopotential_lbm field refs=0 -- without a common analytic reference any 'error' number would measure the difference between two models, not the error of either",
+            "X5: implemented=['phase_field_at2'] missing=['pseudopotential_lbm']; inventory modules_scanned=436 pseudopotential_hits=[] -- one side of the pair has no implementation here; the cross-validation cannot be executed, only claimed"
+          ],
+          "predicates": [
+            {
+              "code": "X1",
+              "question": "Do both candidates discretise the same governing PDE class?",
+              "passed": false,
+              "blocking": true,
+              "evidence": "pde_class phase_field_at2='variational_diffuse_interface' vs pseudopotential_lbm='kinetic_bgk_lattice' -- a variational energy minimisation and a discrete-velocity kinetic transport equation have no shared discrete limit, so a field-by-field difference has no interpretation"
+            },
+            {
+              "code": "X2",
+              "question": "Do both candidates carry the same state-variable semantics?",
+              "passed": false,
+              "blocking": true,
+              "evidence": "state_variable phase_field_at2='non_conserved_order_parameter' vs pseudopotential_lbm='density' -- a non-conserved order parameter (source-type evolution, irreversibility floor) cannot be mapped onto a conserved mass density; there is no common field to subtract"
+            },
+            {
+              "code": "X3",
+              "question": "Is the diffuse-interface width fixed by the same kind of control?",
+              "passed": false,
+              "blocking": true,
+              "evidence": "interface_width_control phase_field_at2='free_parameter' vs pseudopotential_lbm='emergent' -- one width is an explicit functional parameter, the other is an output of the coupling constant / EOS; comparing profiles would compare a knob with a consequence"
+            },
+            {
+              "code": "X4",
+              "question": "Is there a shared closed-form field-level reference to measure error against?",
+              "passed": false,
+              "blocking": true,
+              "evidence": "shared=none; phase_field_at2 field refs=2, pseudopotential_lbm field refs=0 -- without a common analytic reference any 'error' number would measure the difference between two models, not the error of either"
+            },
+            {
+              "code": "X5",
+              "question": "Are both candidates implemented in this platform (so the pair can be run)?",
+              "passed": false,
+              "blocking": true,
+              "evidence": "implemented=['phase_field_at2'] missing=['pseudopotential_lbm']; inventory modules_scanned=436 pseudopotential_hits=[] -- one side of the pair has no implementation here; the cross-validation cannot be executed, only claimed"
+            }
+          ],
+          "substitute_path": [
+            "phase_field_at2: verify against its own closed-form references (1D AT2 equilibrium profile d(x)=cosh((L-x)/l)/cosh(L/l); 1D homogeneous damage d=2Hl/(Gc+2Hl) under uniform history H; AT2 critical stress sigma_c=sqrt(9EGc/(16l)) (uniaxial, plane strain))",
+            "pseudopotential_lbm: absent from this repository -- no verdict may be claimed here; re-open the XVAL only after an implementation lands",
+            "record the model-level distinction (different PDE class / state variable) as the deliverable instead of an error table"
+          ]
+        },
+        "inventory": {
+          "package_dir": "/tmp/tmpf9i7412y/delivery/src/tensorfem",
+          "modules_scanned": 436,
+          "pseudopotential_hits": [],
+          "tokens": [
+            "pseudopotential",
+            "shan_chen",
+            "shanchen",
+            "shan-chen",
+            "psi_coupling"
+          ]
+        },
+        "at2_convergence_ladder": [
+          {
+            "n_elem": 5,
+            "h_over_l": 4.0,
+            "l2_relative_error": 0.03591803002873482,
+            "nodal_max_relative_error": 2909.1950408703915,
+            "newton_iterations": 8,
+            "newton_converged": false
+          },
+          {
+            "n_elem": 10,
+            "h_over_l": 2.0,
+            "l2_relative_error": 0.09014737726921465,
+            "nodal_max_relative_error": 0.9982342114864908,
+            "newton_iterations": 1,
+            "newton_converged": true
+          },
+          {
+            "n_elem": 20,
+            "h_over_l": 1.0,
+            "l2_relative_error": 0.02724232741948505,
+            "nodal_max_relative_error": 0.609121418341101,
+            "newton_iterations": 1,
+            "newton_converged": true
+          },
+          {
+            "n_elem": 40,
+            "h_over_l": 0.5,
+            "l2_relative_error": 0.007213866242102564,
+            "nodal_max_relative_error": 0.19294601578273068,
+            "newton_iterations": 1,
+            "newton_converged": true
+          },
+          {
+            "n_elem": 80,
+            "h_over_l": 0.25,
+            "l2_relative_error": 0.0018316829964464903,
+            "nodal_max_relative_error": 0.05110028902429573,
+            "newton_iterations": 1,
+            "newton_converged": true
+          },
+          {
+            "n_elem": 160,
+            "h_over_l": 0.125,
+            "l2_relative_error": 0.00045974298829308985,
+            "nodal_max_relative_error": 0.012959061012598964,
+            "newton_iterations": 1,
+            "newton_converged": true
+          }
+        ],
+        "at2_observed_l2_order": 1.9644238576183835,
+        "at2_resolution_threshold": {
+          "h_over_l_max": 0.125,
+          "n_elem_min": 160
+        },
+        "at2_homogeneous_anchor": [
+          {
+            "H": 0.5,
+            "ell": 0.05,
+            "Gc": 1.0,
+            "d_numeric": 0.047619047619047616,
+            "d_reference": 0.047619047619047616,
+            "relative_error": 0.0,
+            "newton_converged": true,
+            "newton_iterations": 1
+          },
+          {
+            "H": 2.0,
+            "ell": 0.05,
+            "Gc": 1.0,
+            "d_numeric": 0.16666666666666666,
+            "d_reference": 0.16666666666666669,
+            "relative_error": 1.6653345369377346e-16,
+            "newton_converged": true,
+            "newton_iterations": 1
+          },
+          {
+            "H": 10.0,
+            "ell": 0.05,
+            "Gc": 1.0,
+            "d_numeric": 0.5,
+            "d_reference": 0.5,
+            "relative_error": 0.0,
+            "newton_converged": true,
+            "newton_iterations": 1
+          }
+        ],
+        "width_scaling": [
+          {
+            "ell": 0.05,
+            "l_over_L": 0.05,
+            "width_ratio": 0.9993879496188497
+          },
+          {
+            "ell": 0.1,
+            "l_over_L": 0.05,
+            "width_ratio": 0.9993879496188497
+          },
+          {
+            "ell": 0.2,
+            "l_over_L": 0.05,
+            "width_ratio": 0.9993879496188497
+          }
+        ],
+        "acceptance": {
+          "rel_tol": 0.03,
+          "at2_profile_l2_ok": true,
+          "at2_profile_nodal_ok": true,
+          "l2_order_ok": true,
+          "at2_homogeneous_ok": true,
+          "width_invariant_under_l_scaling": true,
+          "verdict_is_not_applicable": true
+        },
+        "at2_reference_run": {
+          "ell": 0.05,
+          "length": 1.0,
+          "n_elem": 160,
+          "h": 0.00625,
+          "h_over_l": 0.125,
+          "newton_iterations": 1,
+          "newton_converged": true,
+          "residual_norm": 1.1831396171416535e-19,
+          "l2_relative_error": 0.00045974298829308985,
+          "nodal_max_relative_error": 0.012959061012598964
+        }
+      },
+      "json_sha256": "0a3ad25afb512cdaef2ff07e480fca3b762b9295f191d1fcc92a085ee6f42f83",
+      "tensorfem_imported_from": "/tmp/tmpf9i7412y/delivery/src/tensorfem/__init__.py"
+    },
+    "pytest": {
+      "summary": "23 passed, 1 warning in 13.28s",
+      "failed": [],
+      "returncode": 0,
+      "stdout_tail": [
+        "23 passed, 1 warning in 13.28s"
+      ]
+    },
+    "tree": "/tmp/tmpf9i7412y/delivery"
+  },
+  "current": {
+    "harness": {
+      "result": {
+        "cmd": "/usr/bin/python3 examples/xval_not_applicable_phase_field.py --out /root/tp-agent/work/m29204/artifacts/audit_m29204",
+        "returncode": 0,
+        "stdout": "== screen ==\npairing: phase_field_at2 vs pseudopotential_lbm\nverdict: NOT_APPLICABLE  blocking failures: X1, X2, X3, X4, X5\n  [FAIL] X1 Do both candidates discretise the same governing PDE class?\n         pde_class phase_field_at2='variational_diffuse_interface' vs pseudopotential_lbm='kinetic_bgk_lattice' -- a variational energy minimisation and a discrete-velocity kinetic transport equation have no shared discrete limit, so a field-by-field difference has no interpretation\n  [FAIL] X2 Do both candidates carry the same state-variable semantics?\n         state_variable phase_field_at2='non_conserved_order_parameter' vs pseudopotential_lbm='density' -- a non-conserved order parameter (source-type evolution, irreversibility floor) cannot be mapped onto a conserved mass density; there is no common field to subtract\n  [FAIL] X3 Is the diffuse-interface width fixed by the same kind of control?\n         interface_width_control phase_field_at2='free_parameter' vs pseudopotential_lbm='emergent' -- one width is an explicit functional parameter, the other is an output of the coupling constant / EOS; comparing profiles would compare a knob with a consequence\n  [FAIL] X4 Is there a shared closed-form field-level reference to measure error against?\n         shared=none; phase_field_at2 field refs=2, pseudopotential_lbm field refs=0 -- without a common analytic reference any 'error' number would measure the difference between two models, not the error of either\n  [FAIL] X5 Are both candidates implemented in this platform (so the pair can be run)?\n         implemented=['phase_field_at2'] missing=['pseudopotential_lbm']; inventory modules_scanned=508 pseudopotential_hits=['benchmark_registry.py', 'lbm_lattice_tables.py', 'lbm_shan_chen_mcmp.py', 'registry_evidence_audit.py'] -- one side of the pair has no implementation here; the cross-validation cannot be executed, only claimed\n\n== substitute verification path: AT2 closed-form anchors ==\n| AT2 1-D profile, L2 relative error (n=160, h/l=0.125) | 4.597430e-04 | < 3% |\n| AT2 1-D profile, nodal max relative error | 1.295906e-02 | < 3% |\n| AT2 convergence order (L2 vs h) | 1.964 | ~2 |\n| AT2 homogeneous saturation d=2Hl/(Gc+2Hl), H=0.5 | 0.047619047619 vs 0.047619047619 (err 0.00e+00) | < 3% |\n| AT2 homogeneous saturation d=2Hl/(Gc+2Hl), H=2 | 0.166666666667 vs 0.166666666667 (err 1.67e-16) | < 3% |\n| AT2 homogeneous saturation d=2Hl/(Gc+2Hl), H=10 | 0.5 vs 0.5 (err 0.00e+00) | < 3% |\n\n== ladder ==\n  h/l=4       L2=3.592e-02 nodal=2.909e+03 iters=8\n  h/l=2       L2=9.015e-02 nodal=9.982e-01 iters=1\n  h/l=1       L2=2.724e-02 nodal=6.091e-01 iters=1\n  h/l=0.5     L2=7.214e-03 nodal=1.929e-01 iters=1\n  h/l=0.25    L2=1.832e-03 nodal=5.110e-02 iters=1\n  h/l=0.125   L2=4.597e-04 nodal=1.296e-02 iters=1\n\n== width control (x(d=1/e)/l) ==\n  l=0.05 l/L=0.050 -> 0.999388\n  l=0.1 l/L=0.050 -> 0.999388\n  l=0.2 l/L=0.050 -> 0.999388\n\n== acceptance ==\n  rel_tol: 0.03\n  at2_profile_l2_ok: True\n  at2_profile_nodal_ok: True\n  l2_order_ok: True\n  at2_homogeneous_ok: True\n  width_invariant_under_l_scaling: True\n  verdict_is_not_applicable: True\n\nwrote /root/tp-agent/work/m29204/artifacts/audit_m29204/xval_not_applicable_phase_field.json and /root/tp-agent/work/m29204/artifacts/audit_m29204/xval_not_applicable_phase_field.png\n\nelapsed 3.91 s\n",
+        "stderr": "",
+        "env_overrides": {
+          "PYTHONPATH": "/root/tp-agent/work/m29204/src",
+          "PYTHONDONTWRITEBYTECODE": "1"
+        }
+      },
+      "payload": {
+        "anchor": "XVAL-LBM-NOT-APPLICABLE-PHASE-FIELD-NOT-PSEUDOPOT",
+        "screen": {
+          "left": "phase_field_at2",
+          "right": "pseudopotential_lbm",
+          "verdict": "NOT_APPLICABLE",
+          "blocking_failures": [
+            "X1",
+            "X2",
+            "X3",
+            "X4",
+            "X5"
+          ],
+          "reasons": [
+            "X1: pde_class phase_field_at2='variational_diffuse_interface' vs pseudopotential_lbm='kinetic_bgk_lattice' -- a variational energy minimisation and a discrete-velocity kinetic transport equation have no shared discrete limit, so a field-by-field difference has no interpretation",
+            "X2: state_variable phase_field_at2='non_conserved_order_parameter' vs pseudopotential_lbm='density' -- a non-conserved order parameter (source-type evolution, irreversibility floor) cannot be mapped onto a conserved mass density; there is no common field to subtract",
+            "X3: interface_width_control phase_field_at2='free_parameter' vs pseudopotential_lbm='emergent' -- one width is an explicit functional parameter, the other is an output of the coupling constant / EOS; comparing profiles would compare a knob with a consequence",
+            "X4: shared=none; phase_field_at2 field refs=2, pseudopotential_lbm field refs=0 -- without a common analytic reference any 'error' number would measure the difference between two models, not the error of either",
+            "X5: implemented=['phase_field_at2'] missing=['pseudopotential_lbm']; inventory modules_scanned=508 pseudopotential_hits=['benchmark_registry.py', 'lbm_lattice_tables.py', 'lbm_shan_chen_mcmp.py', 'registry_evidence_audit.py'] -- one side of the pair has no implementation here; the cross-validation cannot be executed, only claimed"
+          ],
+          "predicates": [
+            {
+              "code": "X1",
+              "question": "Do both candidates discretise the same governing PDE class?",
+              "passed": false,
+              "blocking": true,
+              "evidence": "pde_class phase_field_at2='variational_diffuse_interface' vs pseudopotential_lbm='kinetic_bgk_lattice' -- a variational energy minimisation and a discrete-velocity kinetic transport equation have no shared discrete limit, so a field-by-field difference has no interpretation"
+            },
+            {
+              "code": "X2",
+              "question": "Do both candidates carry the same state-variable semantics?",
+              "passed": false,
+              "blocking": true,
+              "evidence": "state_variable phase_field_at2='non_conserved_order_parameter' vs pseudopotential_lbm='density' -- a non-conserved order parameter (source-type evolution, irreversibility floor) cannot be mapped onto a conserved mass density; there is no common field to subtract"
+            },
+            {
+              "code": "X3",
+              "question": "Is the diffuse-interface width fixed by the same kind of control?",
+              "passed": false,
+              "blocking": true,
+              "evidence": "interface_width_control phase_field_at2='free_parameter' vs pseudopotential_lbm='emergent' -- one width is an explicit functional parameter, the other is an output of the coupling constant / EOS; comparing profiles would compare a knob with a consequence"
+            },
+            {
+              "code": "X4",
+              "question": "Is there a shared closed-form field-level reference to measure error against?",
+              "passed": false,
+              "blocking": true,
+              "evidence": "shared=none; phase_field_at2 field refs=2, pseudopotential_lbm field refs=0 -- without a common analytic reference any 'error' number would measure the difference between two models, not the error of either"
+            },
+            {
+              "code": "X5",
+              "question": "Are both candidates implemented in this platform (so the pair can be run)?",
+              "passed": false,
+              "blocking": true,
+              "evidence": "implemented=['phase_field_at2'] missing=['pseudopotential_lbm']; inventory modules_scanned=508 pseudopotential_hits=['benchmark_registry.py', 'lbm_lattice_tables.py', 'lbm_shan_chen_mcmp.py', 'registry_evidence_audit.py'] -- one side of the pair has no implementation here; the cross-validation cannot be executed, only claimed"
+            }
+          ],
+          "substitute_path": [
+            "phase_field_at2: verify against its own closed-form references (1D AT2 equilibrium profile d(x)=cosh((L-x)/l)/cosh(L/l); 1D homogeneous damage d=2Hl/(Gc+2Hl) under uniform history H; AT2 critical stress sigma_c=sqrt(9EGc/(16l)) (uniaxial, plane strain))",
+            "pseudopotential_lbm: absent from this repository -- no verdict may be claimed here; re-open the XVAL only after an implementation lands",
+            "record the model-level distinction (different PDE class / state variable) as the deliverable instead of an error table"
+          ]
+        },
+        "inventory": {
+          "package_dir": "/root/tp-agent/work/m29204/src/tensorfem",
+          "modules_scanned": 508,
+          "pseudopotential_hits": [
+            "benchmark_registry.py",
+            "lbm_lattice_tables.py",
+            "lbm_shan_chen_mcmp.py",
+            "registry_evidence_audit.py"
+          ],
+          "tokens": [
+            "pseudopotential",
+            "shan_chen",
+            "shanchen",
+            "shan-chen",
+            "psi_coupling"
+          ]
+        },
+        "at2_convergence_ladder": [
+          {
+            "n_elem": 5,
+            "h_over_l": 4.0,
+            "l2_relative_error": 0.03591803002873482,
+            "nodal_max_relative_error": 2909.1950408703915,
+            "newton_iterations": 8,
+            "newton_converged": false
+          },
+          {
+            "n_elem": 10,
+            "h_over_l": 2.0,
+            "l2_relative_error": 0.09014737726921465,
+            "nodal_max_relative_error": 0.9982342114864908,
+            "newton_iterations": 1,
+            "newton_converged": true
+          },
+          {
+            "n_elem": 20,
+            "h_over_l": 1.0,
+            "l2_relative_error": 0.02724232741948505,
+            "nodal_max_relative_error": 0.609121418341101,
+            "newton_iterations": 1,
+            "newton_converged": true
+          },
+          {
+            "n_elem": 40,
+            "h_over_l": 0.5,
+            "l2_relative_error": 0.007213866242102564,
+            "nodal_max_relative_error": 0.19294601578273068,
+            "newton_iterations": 1,
+            "newton_converged": true
+          },
+          {
+            "n_elem": 80,
+            "h_over_l": 0.25,
+            "l2_relative_error": 0.0018316829964464903,
+            "nodal_max_relative_error": 0.05110028902429573,
+            "newton_iterations": 1,
+            "newton_converged": true
+          },
+          {
+            "n_elem": 160,
+            "h_over_l": 0.125,
+            "l2_relative_error": 0.00045974298829308985,
+            "nodal_max_relative_error": 0.012959061012598964,
+            "newton_iterations": 1,
+            "newton_converged": true
+          }
+        ],
+        "at2_observed_l2_order": 1.9644238576183835,
+        "at2_resolution_threshold": {
+          "h_over_l_max": 0.125,
+          "n_elem_min": 160
+        },
+        "at2_homogeneous_anchor": [
+          {
+            "H": 0.5,
+            "ell": 0.05,
+            "Gc": 1.0,
+            "d_numeric": 0.047619047619047616,
+            "d_reference": 0.047619047619047616,
+            "relative_error": 0.0,
+            "newton_converged": true,
+            "newton_iterations": 1
+          },
+          {
+            "H": 2.0,
+            "ell": 0.05,
+            "Gc": 1.0,
+            "d_numeric": 0.16666666666666666,
+            "d_reference": 0.16666666666666669,
+            "relative_error": 1.6653345369377346e-16,
+            "newton_converged": true,
+            "newton_iterations": 1
+          },
+          {
+            "H": 10.0,
+            "ell": 0.05,
+            "Gc": 1.0,
+            "d_numeric": 0.5,
+            "d_reference": 0.5,
+            "relative_error": 0.0,
+            "newton_converged": true,
+            "newton_iterations": 1
+          }
+        ],
+        "width_scaling": [
+          {
+            "ell": 0.05,
+            "l_over_L": 0.05,
+            "width_ratio": 0.9993879496188497
+          },
+          {
+            "ell": 0.1,
+            "l_over_L": 0.05,
+            "width_ratio": 0.9993879496188497
+          },
+          {
+            "ell": 0.2,
+            "l_over_L": 0.05,
+            "width_ratio": 0.9993879496188497
+          }
+        ],
+        "acceptance": {
+          "rel_tol": 0.03,
+          "at2_profile_l2_ok": true,
+          "at2_profile_nodal_ok": true,
+          "l2_order_ok": true,
+          "at2_homogeneous_ok": true,
+          "width_invariant_under_l_scaling": true,
+          "verdict_is_not_applicable": true
+        },
+        "at2_reference_run": {
+          "ell": 0.05,
+          "length": 1.0,
+          "n_elem": 160,
+          "h": 0.00625,
+          "h_over_l": 0.125,
+          "newton_iterations": 1,
+          "newton_converged": true,
+          "residual_norm": 1.1831396171416535e-19,
+          "l2_relative_error": 0.00045974298829308985,
+          "nodal_max_relative_error": 0.012959061012598964
+        }
+      },
+      "json_sha256": "9ef36ca2129f81162218ab204fc2dc0cf4d50712cd2cddfd268387f0b46ff164",
+      "tensorfem_imported_from": "/root/tp-agent/work/m29204/src/tensorfem/__init__.py"
+    },
+    "pytest": {
+      "summary": "2 failed, 21 passed, 1 warning in 13.99s",
+      "failed": [
+        "tests/test_xval_applicability_phase_field.py::test_positive_control_same_class_twin_is_applicable",
+        "tests/test_xval_applicability_phase_field.py::test_inventory_finds_no_pseudopotential_in_this_package"
+      ],
+      "returncode": 1,
+      "stdout_tail": [
+        "2 failed, 21 passed, 1 warning in 13.99s"
+      ]
+    },
+    "tree": "/root/tp-agent/work/m29204"
+  },
+  "doc_regen_delivery_payload": {
+    "regen_cmd_rc": 0,
+    "diff": "",
+    "changed_line_count": 0,
+    "changed_lines": [],
+    "doc_identical": true
+  },
+  "doc_regen_current_payload": {
+    "regen_cmd_rc": 0,
+    "diff": "--- committed\n+++ regenerated\n@@ -94,10 +94,10 @@\n | X2 | Do both candidates carry the same state-variable semantics? | 状态变量语义：同一物理量 → 才能逐点相减 | FAIL（阻断） | `state_variable phase_field_at2='non_conserved_order_parameter' vs pseudopotential_lbm='density' -- a non-conserved order parameter (source-type evolution, irreversibility floor) cannot be mapped onto a conserved mass density; there is no common field to subtract` |\n | X3 | Is the diffuse-interface width fixed by the same kind of control? | 界面宽度控制方式：同一类旋钮 → 剖面比较才有意义 | FAIL（阻断） | `interface_width_control phase_field_at2='free_parameter' vs pseudopotential_lbm='emergent' -- one width is an explicit functional parameter, the other is an output of the coupling constant / EOS; comparing profiles would compare a knob with a consequence` |\n | X4 | Is there a shared closed-form field-level reference to measure error against? | 共享闭式场级基准：有共同参考 → 误差数字才有分母 | FAIL（阻断） | `shared=none; phase_field_at2 field refs=2, pseudopotential_lbm field refs=0 -- without a common analytic reference any 'error' number would measure the difference between two models, not the error of either` |\n-| X5 | Are both candidates implemented in this platform (so the pair can be run)? | 本仓双实现：两侧可执行 → 横向才不是纸面声明 | FAIL（阻断） | `implemented=['phase_field_at2'] missing=['pseudopotential_lbm']; inventory modules_scanned=436 pseudopotential_hits=[] -- one side of the pair has no implementation here; the cross-validation cannot be executed, only claimed` |\n+| X5 | Are both candidates implemented in this platform (so the pair can be run)? | 本仓双实现：两侧可执行 → 横向才不是纸面声明 | FAIL（阻断） | `implemented=['phase_field_at2'] missing=['pseudopotential_lbm']; inventory modules_scanned=508 pseudopotential_hits=['benchmark_registry.py', 'lbm_lattice_tables.py', 'lbm_shan_chen_mcmp.py', 'registry_evidence_audit.py'] -- one side of the pair has no implementation here; the cross-validation cannot be executed, only claimed` |\n \n-清单扫描证据：`modules_scanned = 436`，\n-`pseudopotential_hits = []`（即本仓 436 个模块里\n+清单扫描证据：`modules_scanned = 508`，\n+`pseudopotential_hits = ['benchmark_registry.py', 'lbm_lattice_tables.py', 'lbm_shan_chen_mcmp.py', 'registry_evidence_audit.py']`（即本仓 508 个模块里\n 一个伪势多相实现都没有）。\n \n 替代路径（裁决要求的下一步，机器生成）：\n",
+    "changed_line_count": 6,
+    "changed_lines": [
+      "-| X5 | Are both candidates implemented in this platform (so the pair can be run)? | 本仓双实现：两侧可执行 → 横向才不是纸面声明 | FAIL（阻断） | `implemented=['phase_field_at2'] missing=['pseudopotential_lbm']; inventory modules_scanned=436 pseudopotential_hits=[] -- one side of the pair has no implementation here; the cross-validation cannot be executed, only claimed` |",
+      "+| X5 | Are both candidates implemented in this platform (so the pair can be run)? | 本仓双实现：两侧可执行 → 横向才不是纸面声明 | FAIL（阻断） | `implemented=['phase_field_at2'] missing=['pseudopotential_lbm']; inventory modules_scanned=508 pseudopotential_hits=['benchmark_registry.py', 'lbm_lattice_tables.py', 'lbm_shan_chen_mcmp.py', 'registry_evidence_audit.py'] -- one side of the pair has no implementation here; the cross-validation cannot be executed, only claimed` |",
+      "-清单扫描证据：`modules_scanned = 436`，",
+      "-`pseudopotential_hits = []`（即本仓 436 个模块里",
+      "+清单扫描证据：`modules_scanned = 508`，",
+      "+`pseudopotential_hits = ['benchmark_registry.py', 'lbm_lattice_tables.py', 'lbm_shan_chen_mcmp.py', 'registry_evidence_audit.py']`（即本仓 508 个模块里"
+    ],
+    "doc_identical": false
+  },
+  "git_lineage": {
+    "delivery_commit_stat": "b19773524b4f53670575f7006600a136476d0c7f\nFri Nov 13 15:18:29 2026 +0000\nXVAL screen: phase-field AT2 vs pseudopotential LBM is NOT_APPLICABLE, with analytic substitute anchor\n\n CHANGELOG.md                                       |  20 +\n artifacts/xval_not_applicable_phase_field.json     | 201 +++++++\n artifacts/xval_not_applicable_phase_field.png      | Bin 0 -> 159338 bytes\n ...OT-APPLICABLE-PHASE-FIELD-VS-PSEUDOPOTENTIAL.md | 195 +++++++\n examples/xval_not_applicable_phase_field.py        | 161 ++++++\n scripts/gen_xval_not_applicable_doc.py             | 284 ++++++++++\n src/tensorfem/xval_applicability.py                | 605 +++++++++++++++++++++\n tests/test_xval_applicability_phase_field.py       | 276 ++++++++++\n 8 files changed, 1742 insertions(+)\n",
+    "merge_commit_pr922": "b59c2521727497bd6864a1cc6fd4efe86749b530\nSat Nov 14 04:26:07 2026 +0800\nMerge #922 (m18523) via push-merge\n\n ...OT-APPLICABLE-PHASE-FIELD-VS-PSEUDOPOTENTIAL.md | 195 +++++++\n examples/xval_not_applicable_phase_field.py        | 161 ++++++\n scripts/gen_xval_not_applicable_doc.py             | 284 ++++++++++\n src/tensorfem/xval_applicability.py                | 605 +++++++++++++++++++++\n tests/test_xval_applicability_phase_field.py       | 276 ++++++++++\n 5 files changed, 1521 insertions(+)\n",
+    "artifacts_on_main_xval_paths": [
+      "docs/XVAL-NOT-APPLICABLE-PHASE-FIELD-VS-PSEUDOPOTENTIAL.md",
+      "examples/xval_not_applicable_phase_field.py",
+      "scripts/gen_xval_not_applicable_doc.py",
+      "src/tensorfem/xval_applicability.py",
+      "tests/test_xval_applicability_phase_field.py"
+    ],
+    "artifacts_present_on_main": [
+      "examples/xval_not_applicable_phase_field.py"
+    ],
+    "main_tree_total_files": 4789,
+    "feature_ledger_note": "see verdict evidence"
+  },
+  "upstream": {
+    "repo": "AminZar69/CudaPhaseField",
+    "checked_at_utc": "audit-time",
+    "api": {
+      "full_name": "AminZar69/CudaPhaseField",
+      "description": "Three-Phase Lattice Boltzmann Method  Solver Parallelised with CUDA Fortran",
+      "default_branch": "main",
+      "created_at": "2021-02-24T22:31:41Z",
+      "pushed_at": "2026-08-16T18:28:47Z",
+      "language": "Fortran",
+      "size": 3464,
+      "stargazers_count": 4
+    },
+    "tarball_sha256": "fe70511c087e37b5e54835915842c97a5de72e8198ecd30fab2aa7f0fcb81396",
+    "tarball_bytes": 2683258,
+    "file_count": 22,
+    "files": [
+      "CudaPhaseField-main/.github/ISSUE_TEMPLATE/bug_report.md",
+      "CudaPhaseField-main/.github/ISSUE_TEMPLATE/config.yml",
+      "CudaPhaseField-main/.github/ISSUE_TEMPLATE/feature_request.md",
+      "CudaPhaseField-main/.github/PULL_REQUEST_TEMPLATE.md",
+      "CudaPhaseField-main/.gitignore",
+      "CudaPhaseField-main/CONTRIBUTING.md",
+      "CudaPhaseField-main/LICENSE",
+      "CudaPhaseField-main/Makefile",
+      "CudaPhaseField-main/Makefile.local.example",
+      "CudaPhaseField-main/README.md",
+      "CudaPhaseField-main/assets/animation.gif",
+      "CudaPhaseField-main/assets/gpu_benchmark.png",
+      "CudaPhaseField-main/assets/gpu_benchmark_bar.png",
+      "CudaPhaseField-main/assets/palette.png",
+      "CudaPhaseField-main/bin/.gitkeep",
+      "CudaPhaseField-main/obj/.gitkeep",
+      "CudaPhaseField-main/src/device_var.f90",
+      "CudaPhaseField-main/src/global_subroutines.f90",
+      "CudaPhaseField-main/src/host_subroutines.f90",
+      "CudaPhaseField-main/src/host_var.f90",
+      "CudaPhaseField-main/src/main.f90",
+      "CudaPhaseField-main/src/precision_m.f90"
+    ],
+    "grep": {
+      "pseudopotential": [],
+      "not applicable": [],
+      "phase field": [],
+      "phase-field": [
+        "CudaPhaseField-main/README.md"
+      ],
+      "shan": [
+        "CudaPhaseField-main/assets/gpu_benchmark.png"
+      ]
+    }
+  },
+  "numeric_agreement": {
+    "l2_relative_error": {
+      "delivery": 0.00045974298829308985,
+      "audit_rerun": 0.00045974298829308985,
+      "identical": true
+    },
+    "nodal_max_relative_error": {
+      "delivery": 0.012959061012598964,
+      "audit_rerun": 0.012959061012598964,
+      "identical": true
+    },
+    "residual_norm": {
+      "delivery": 1.1831396171416535e-19,
+      "audit_rerun": 1.1831396171416535e-19,
+      "identical": true
+    },
+    "newton_iterations": {
+      "delivery": 1,
+      "audit_rerun": 1,
+      "identical": true
+    },
+    "observed_l2_order": {
+      "delivery": 1.9644238576183835,
+      "audit_rerun": 1.9644238576183835,
+      "identical": true
+    },
+    "acceptance_flags": {
+      "delivery": {
+        "rel_tol": 0.03,
+        "at2_profile_l2_ok": true,
+        "at2_profile_nodal_ok": true,
+        "l2_order_ok": true,
+        "at2_homogeneous_ok": true,
+        "width_invariant_under_l_scaling": true,
+        "verdict_is_not_applicable": true
+      },
+      "audit_rerun": {
+        "rel_tol": 0.03,
+        "at2_profile_l2_ok": true,
+        "at2_profile_nodal_ok": true,
+        "l2_order_ok": true,
+        "at2_homogeneous_ok": true,
+        "width_invariant_under_l_scaling": true,
+        "verdict_is_not_applicable": true
+      },
+      "identical": true
+    }
+  },
+  "inventory_drift": {
+    "delivery": {
+      "modules_scanned": 436,
+      "pseudopotential_hits": []
+    },
+    "current": {
+      "modules_scanned": 508,
+      "pseudopotential_hits": [
+        "benchmark_registry.py",
+        "lbm_lattice_tables.py",
+        "lbm_shan_chen_mcmp.py",
+        "registry_evidence_audit.py"
+      ]
+    }
+  }
+}
