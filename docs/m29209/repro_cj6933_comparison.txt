@@ -1,0 +1,13 @@
+m21532 repro audit — cj6933 (n330, 2026-12-02, rc=0) vs committed results.json
+keys only-committed: 0
+keys only-rerun:     0
+numeric diffs > 1e-9: 0
+committed: sigma=0.0366291986578344 R2=0.988115588539909 wall=76.7s
+rerun    : sigma=0.0366291986578344 R2=0.988115588539909 wall=76.7s
+per-radius laplace_error_pct (committed == rerun):
+  R=8  28.3961
+  R=12 37.0885
+  R=16 40.8232
+  R=20 51.5986
+  R=24 53.9357
+verdict: bit-identical reproduction; primary gate (<15%) FAIL 5/5; R2 gate (>=0.95) PASS
