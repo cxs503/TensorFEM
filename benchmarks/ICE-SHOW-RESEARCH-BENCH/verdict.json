@@ -1,0 +1,62 @@
+{
+  "mission_id": "m29555",
+  "anchor": "ICE-SHOW-RESEARCH-BENCH",
+  "check": {
+    "n_problems": 14,
+    "n_with_criterion": 14,
+    "n_with_reference": 14,
+    "unique_ids": true,
+    "passed": true
+  },
+  "demo1": {
+    "name": "ice_pressure_area",
+    "verdicts": [
+      {
+        "name": "route_agreement_logspace",
+        "value": 2.220446049250313e-16,
+        "reference": "machine zero (invariant)",
+        "rel_error": 2.220446049250313e-16,
+        "gate": 1e-09,
+        "passed": true
+      },
+      {
+        "name": "recovered_exponent",
+        "value": -0.3,
+        "reference": -0.3,
+        "rel_error": 0.0,
+        "gate": 1e-09,
+        "passed": true
+      }
+    ],
+    "all_passed": true
+  },
+  "demo2": {
+    "name": "ice_plate_flexural_limit",
+    "verdicts": [
+      {
+        "name": "fe_vs_kelvin",
+        "value": 28021.021192998935,
+        "reference": 27423.625474215485,
+        "rel_error": 0.021783980361937877,
+        "gate": 0.03,
+        "passed": true
+      },
+      {
+        "name": "fe_vs_nevel",
+        "value": 28021.021192998935,
+        "reference": 27429.005852079346,
+        "rel_error": 0.0215835507897093,
+        "gate": 0.03,
+        "passed": true
+      }
+    ],
+    "all_passed": true
+  },
+  "all_passed": true,
+  "repro_cmd": "python benchmarks/ICE-SHOW-RESEARCH-BENCH/run.py",
+  "artifacts": [
+    "benchmarks/ICE-SHOW-RESEARCH-BENCH/verdict.json",
+    "artifacts/ice_research_bench/pressure_area.png",
+    "artifacts/ice_research_bench/flexural_limit.png"
+  ]
+}

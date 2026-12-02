@@ -31,6 +31,7 @@ def main() -> None:
             "body-force-inversion",
             "lbm-ref-verify",
             "tk-ontology",
+            "ice-bench",
         ),
         help="run, validate, inspect, or verify TensorFEM projects and results",
     )
@@ -465,6 +466,43 @@ def main() -> None:
             args.output.write_text(payload + "\n", encoding="utf-8")
         print(payload)
         raise SystemExit(0 if report["passed"] else 1)
+    if args.command == "ice-bench":
+        """Run the ICE-SHOW-RESEARCH-BENCH bench: problem library + demos."""
+        from .ice_research_bench import (
+            demo_ice_pressure_area,
+            demo_ice_plate_flexural_limit,
+            check_problem_library,
+            ice_task_board,
+        )
+        import json
+        import os
+        
+        out_dir = Path("artifacts/ice_research_bench")
+        out_dir.mkdir(parents=True, exist_ok=True)
+        
+        # Problem library check
+        check = check_problem_library()
+        print("Problem library check:", json.dumps(check, indent=2))
+        
+        # Demo 1: pressure-area law
+        p1 = out_dir / "pressure_area.png"
+        d1 = demo_ice_pressure_area(out_png=str(p1))
+        print("Demo 1 (pressure-area):", json.dumps(d1, indent=2))
+        
+        # Demo 2: flexural limit
+        p2 = out_dir / "flexural_limit.png"
+        d2 = demo_ice_plate_flexural_limit(out_png=str(p2))
+        print("Demo 2 (flexural limit):", json.dumps(d2, indent=2))
+        
+        # Task board
+        board = ice_task_board()
+        print("Task board:", json.dumps(board["check"], indent=2))
+        
+        # Verdict
+        all_passed = check["passed"] and d1["all_passed"] and d2["all_passed"]
+        print(f"Overall verdict: {'PASS' if all_passed else 'FAIL'}")
+        raise SystemExit(0 if all_passed else 1)
+    
     if args.command == "benchmark":
         result = run_single_bar()
         print(json.dumps(result.__dict__, indent=2))

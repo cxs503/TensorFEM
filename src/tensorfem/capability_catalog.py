@@ -46,6 +46,7 @@ __all__ = [
     "update_node_facet_contact",
     "solve_hull_girder_uniform_load",
     "morison_base_actions",
+    "ice_research_bench",
 ]
 
 
@@ -243,3 +244,26 @@ def morison_base_actions(wave, member, x, time, **kwargs):
     return marine_hydrodynamics.morison_base_actions(
         wave, member, x, time, **kwargs
     )
+
+
+# --------------------------------------------------------------------------- #
+# ICE-SHOW-RESEARCH-BENCH capability (ice research bench)
+# --------------------------------------------------------------------------- #
+
+@capability(
+    "capability.ice_research_bench",
+    title="Ice Research Bench",
+    domain="marine / ice",
+    maturity="developing",
+    has_benchmark=True,
+    has_test=True,
+    in_public_api=True,
+)
+def ice_research_bench():
+    """Ice research bench — problem library + one-click demos + ICE-* task board.
+
+    Delegates to ``tensorfem.ice_research_bench.ice_task_board`` for the
+    curated problem library and task board view.
+    """
+    from . import ice_research_bench as _bench
+    return _bench.ice_task_board()

@@ -664,6 +664,71 @@ def run_registered_benchmarks():
     return tuple(out)
 
 
+# ---------------------------------------------------------------------------
+# ICE-SHOW-RESEARCH-BENCH benchmark evidence
+# ---------------------------------------------------------------------------
+
+def _ice_research_bench_evidence():
+    """Ice research bench: pressure-area law + flexural limit vs Kelvin/Nevel."""
+    from .ice_research_bench import (
+        demo_ice_pressure_area,
+        demo_ice_plate_flexural_limit,
+        check_problem_library,
+        ICE_PROBLEMS,
+    )
+    out = []
+    
+    # Problem library self-check
+    check = check_problem_library()
+    out.append(
+        _evidence(
+            "ice.library_check",
+            "ICE-SHOW-RESEARCH-BENCH",
+            "problem library self-check",
+            "dimensionless",
+            f"All {check['n_problems']} problems have criterion and reference",
+            1.0 if check["passed"] else 0.0,
+            1.0,
+            0.0,
+        )
+    )
+    
+    # Demo 1: pressure-area law
+    d1 = demo_ice_pressure_area()
+    for v in d1["verdicts"]:
+        out.append(
+            _evidence(
+                f"ice.pressure_area.{v['name']}",
+                "ICE-SHOW-RESEARCH-BENCH",
+                v["name"],
+                "dimensionless",
+                v["reference"],
+                v["value"],
+                float(v["reference"]) if isinstance(v["reference"], (int, float)) else v["value"],
+                v["gate"],
+            )
+        )
+    
+    # Demo 2: flexural limit
+    d2 = demo_ice_plate_flexural_limit()
+    for v in d2["verdicts"]:
+        out.append(
+            _evidence(
+                f"ice.flexural_limit.{v['name']}",
+                "ICE-SHOW-RESEARCH-BENCH",
+                v["name"],
+                "N",
+                v["reference"],
+                v["value"],
+                v["reference"],
+                v["gate"],
+            )
+        )
+    
+    return tuple(out)
+
+
+
 def inverse_identification_evidence():
     """``tensorfem.inverse`` recovery of Young's modulus (solver in the loop).
 
