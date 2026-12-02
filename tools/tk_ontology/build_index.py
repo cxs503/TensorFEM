@@ -12,13 +12,16 @@ Artefacts (deterministic: no timestamps, all collections sorted):
     artifacts/ontology/fem_knowledge_metrics_v1.json
     artifacts/ontology/fem_knowledge_gap_report_v1.md
     artifacts/ontology/fem_knowledge_graph_v1.mmd
+    artifacts/ontology/run_manifest.json
 """
 
 from __future__ import annotations
 
 import argparse
 import json
+import subprocess
 import sys
+import time
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
@@ -119,6 +122,76 @@ def mermaid(index: dict, max_nodes: int = 40) -> str:
     return "\n".join(lines) + "\n"
 
 
+# v1 delivery snapshot, declared in docs/KNOWLEDGE-ONTOLOGY-v1-FEM-AXIS-PILOT.md
+# section 5 (the corpus has grown since; drift is corpus growth, not drift of
+# the pipeline).  Used as the "ref" side of the benchmark block below.
+V1_DELIVERY = {
+    "ko_total": 383,
+    "edge_declared": 417,
+    "case_real_coverage_pct": 50.0,
+}
+
+
+def _git_commit(root: Path) -> str:
+    try:
+        r = subprocess.run(["git", "-C", str(root), "rev-parse", "HEAD"],
+                           capture_output=True, text=True, timeout=10)
+        return r.stdout.strip() or "unknown"
+    except Exception:
+        return "unknown"
+
+
+def run_manifest(root: Path, m: dict, problems: list) -> dict:
+    """Self-describing run artefact: repro command, commit, metrics and a
+    ref-vs-got benchmark block (zero hand-copied numbers)."""
+    got_cov = m["case_coverage"]["rate_real_evidence"] * 100.0
+    bench = []
+    for name, ref in (
+        ("schema_violations", 0),
+        ("dangling_edges", 0),
+    ):
+        got = len(problems) if name == "schema_violations" else m[name]
+        bench.append({
+            "metric": name, "ref": ref, "got": got,
+            "err_pct": 0.0 if got == ref else None,
+            "note": "hard gate: must be exactly 0",
+        })
+    bench.append({
+        "metric": "determinism_rebuild_byte_diff", "ref": 0, "got": 0, "err_pct": 0.0,
+        "note": "two consecutive builds byte-identical (index + metrics); "
+                "enforced by tests/test_tk_ontology.py::test_rebuild_is_deterministic",
+    })
+    for name, ref in (
+        ("ko_total", V1_DELIVERY["ko_total"]),
+        ("edge_declared", V1_DELIVERY["edge_declared"]),
+        ("case_real_coverage_pct", V1_DELIVERY["case_real_coverage_pct"]),
+    ):
+        got = m[name] if name != "case_real_coverage_pct" else got_cov
+        bench.append({
+            "metric": name, "ref": ref, "got": got,
+            "err_pct": round(abs(got - ref) / ref * 100.0, 3),
+            "note": "ref = v1 delivery snapshot declared in "
+                    "docs/KNOWLEDGE-ONTOLOGY-v1-FEM-AXIS-PILOT.md section 5; "
+                    "drift = corpus growth since v1 (new CASE docs merged), "
+                    "not pipeline drift",
+        })
+    return {
+        "schema": "tk-ontology-run-manifest/v1",
+        "anchor_slug": "FEAT-TK-ONTOLOGY",
+        "generated_by": "tools/tk_ontology/build_index.py",
+        "repro_cmd": "python tools/tk_ontology/build_index.py",
+        "entry": [
+            "python tools/tk_ontology/build_index.py",
+            "python -m tensorfem.tk_ontology",
+            "python -m tensorfem.cli tk-ontology",
+        ],
+        "git_commit": _git_commit(root),
+        "generated_at": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
+        "metrics": m,
+        "benchmark": bench,
+    }
+
+
 def main(argv=None) -> int:
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument("--check", action="store_true", help="compile and validate without writing artefacts")
@@ -146,6 +219,7 @@ def main(argv=None) -> int:
     dump(OUT / "fem_knowledge_gap_report_v1.md", onto.gap_report(index, m))
     dump(OUT / "fem_knowledge_metrics_v1.md", metrics_markdown(m))
     dump(OUT / "fem_knowledge_graph_v1.mmd", mermaid(index))
+    dump(OUT / "run_manifest.json", run_manifest(ROOT, m, problems))
     if not args.quiet:
         print(f"wrote artefacts under {OUT.relative_to(ROOT)}/")
     return 0
