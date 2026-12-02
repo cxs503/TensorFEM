@@ -1,0 +1,80 @@
+{
+  "demo1": {
+    "demo": "ice_pressure_area",
+    "n_points": 6,
+    "figure": null,
+    "verdicts": [
+      {
+        "name": "route_agreement_logspace",
+        "value": 4.440892098500626e-16,
+        "reference": "machine zero (invariant)",
+        "rel_error": 4.440892098500626e-16,
+        "gate": 1e-09,
+        "passed": true
+      },
+      {
+        "name": "recovered_exponent",
+        "value": -0.2999999999999997,
+        "reference": -0.3,
+        "rel_error": 9.251858538542972e-16,
+        "gate": 1e-09,
+        "passed": true
+      }
+    ],
+    "all_passed": true
+  },
+  "demo2": {
+    "demo": "ice_plate_flexural_limit",
+    "patch_radius": 0.5,
+    "figure": null,
+    "verdicts": [
+      {
+        "name": "fe_vs_kelvin",
+        "value": 28021.021192998935,
+        "reference": 27423.625474215485,
+        "rel_error": 0.021783980361937877,
+        "gate": 0.03,
+        "passed": true
+      },
+      {
+        "name": "fe_vs_nevel",
+        "value": 28021.021192998935,
+        "reference": 27429.005852079346,
+        "rel_error": 0.0215835507897093,
+        "gate": 0.03,
+        "passed": true
+      }
+    ],
+    "all_passed": true
+  },
+  "rows": [
+    {
+      "name": "ice_pressure_area: route_agreement_logspace",
+      "rel_error": 4.440892098500626e-16,
+      "gate": 1e-09,
+      "passed": true,
+      "lt_3pct": true
+    },
+    {
+      "name": "ice_pressure_area: recovered_exponent",
+      "rel_error": 9.251858538542972e-16,
+      "gate": 1e-09,
+      "passed": true,
+      "lt_3pct": true
+    },
+    {
+      "name": "ice_plate_flexural_limit: fe_vs_kelvin",
+      "rel_error": 0.021783980361937877,
+      "gate": 0.03,
+      "passed": true,
+      "lt_3pct": true
+    },
+    {
+      "name": "ice_plate_flexural_limit: fe_vs_nevel",
+      "rel_error": 0.0215835507897093,
+      "gate": 0.03,
+      "passed": true,
+      "lt_3pct": true
+    }
+  ]
+}
