@@ -1,0 +1,54 @@
+{
+  "mission_id": "m28948",
+  "round": 1,
+  "verdict": "PASS",
+  "ref": {
+    "first_crack_load_Pf": 66458.98765076486,
+    "centre_moment_at_Pf": 9000.0,
+    "moment_per_unit_load_mhat": 0.1354218641923057,
+    "source": "Nevel/Westergaard closed form, a=0.5l"
+  },
+  "got": {
+    "first_crack_load_Pf_fem": 65284.03848655426,
+    "centre_moment_at_Pf_fem": 9000.0,
+    "moment_per_unit_load_mhat_fem": 0.13785911853252794,
+    "mesh_cells": 160
+  },
+  "rel_error": {
+    "first_crack_load_Pf": 0.017679311794287892,
+    "centre_moment_at_Pf": 0.0,
+    "moment_per_unit_load_mhat": 0.01799749512206698
+  },
+  "tolerance": {
+    "rel_tol": 0.05,
+    "quantity": "first_crack_load_Pf"
+  },
+  "convergence": [
+    {
+      "cells": 20,
+      "P_fem": 65679.5239561043,
+      "rel_error": 0.011728491844572808
+    },
+    {
+      "cells": 40,
+      "P_fem": 65354.01498871743,
+      "rel_error": 0.016626384197333095
+    },
+    {
+      "cells": 80,
+      "P_fem": 65299.169938472434,
+      "rel_error": 0.017451630746877264
+    },
+    {
+      "cells": 160,
+      "P_fem": 65284.03848655426,
+      "rel_error": 0.017679311794287892
+    }
+  ],
+  "repro_cmd": "python benchmarks/FEM-ICE-PLATE-FLEXURAL/run.py",
+  "artifacts": [
+    "benchmarks/FEM-ICE-PLATE-FLEXURAL/verdict.json",
+    "benchmarks/FEM-ICE-PLATE-FLEXURAL/results.json"
+  ],
+  "notes": "Max relative error 1.77% vs 5% tolerance. PASS."
+}
