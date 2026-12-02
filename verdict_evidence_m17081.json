@@ -1,0 +1,41 @@
+{
+  "mission_id": "m17081",
+  "anchor": "H1-BROKEN-ICE-DEM",
+  "repo": "TensorFEM",
+  "level": 4,
+  "verdict": "confirmed",
+  "evidence": {
+    "impl_files": [
+      "src/tensorfem/broken_ice_floe_field.py:1-996"
+    ],
+    "entry": "tensorfem.broken_ice_floe_field.simulate_floe_field",
+    "run_artifacts": [
+      "artifacts/broken_ice_floe_field/study.json",
+      "artifacts/broken_ice_floe_field/canonical_field.pt"
+    ],
+    "tests": [
+      "tests/test_broken_ice_floe_field.py::test_archimedes_density_ratio_090",
+      "tests/test_broken_ice_floe_field.py::test_freeboard_matches_archimedes_within_5pct",
+      "tests/test_broken_ice_floe_field.py::test_heave_period_matches_analytic_within_2pct",
+      "tests/test_broken_ice_floe_field.py::test_pair_collision_momentum_and_restitution",
+      "tests/test_broken_ice_floe_field.py::test_wedge_steady_sideways_velocity_matches_analytic",
+      "tests/test_broken_ice_floe_field.py::test_canonical_field_clearing_report"
+    ],
+    "integration_callers": [
+      "scripts/broken_ice_floe_field_study.py"
+    ],
+    "benchmark": {
+      "floatation_rel_error_max": 1.67e-14,
+      "heave_period_rel_error_max": 1.55e-4,
+      "wedge_velocity_rel_error_max": 7.77e-16,
+      "clearing_rate_centroid_range": [0.857, 0.923],
+      "tolerance_floatation": 0.05,
+      "tolerance_heave": 0.02,
+      "tolerance_wedge": 0.05
+    },
+    "repro_cmd": "cd /root/tp-agent/work/m29439 && python scripts/broken_ice_floe_field_study.py",
+    "external_anchor": "H1-BROKEN-ICE-DEM"
+  },
+  "verdict_by": "board-audit",
+  "notes": "All 22 tests passed. Floatation, heave, and wedge contact errors are well within tolerances (<5%, <2%, <5% respectively). Channel clearing statistics are bounded and reproducible. No external benchmark data available for clearing rates, but monotonicity with speed is verified."
+}
