@@ -164,3 +164,5 @@ DH36 矩形板 8×4 网格、9 层、每层 2 点完成五个加载和三个卸�
 16×8 网格在同样的 5,000 Pa 试步限制下，以 871,716.51 Pa 和 875,056.42 Pa 两个已接受平衡状态夹住首次表面屈服。插值结果为 873,934.44 Pa，比同网格独立弹性平衡根高 0.60 Pa。原五步路径高估 144,755.05 Pa（16.56%）。细化后共接受 12 个加载点，三步卸载后的永久挠度从 2.468936 mm 变为 2.468925 mm。该载荷路径仍未检出极限压力。[细化加载与卸载记录](assets/gap_pp3_von_karman/plate-gauss-refined-16x8.json)
 
 可使用 `scripts/compare_patch_surface_yield.py` 复核以上数字。第一个参数为 `elastic_surface_yield.json`，后续参数为同一配置的一个或多个网格结果。脚本核对板尺寸、材料、面内约束和屈服强度，逐网格输出已接受加载点夹住的压力区间、对独立根的 Pa 偏差以及卸载残余挠度。[8×4 和 16×8 的复核结果](assets/gap_pp3_von_karman/bracketed_surface_yield_comparison.json)
+
+24×12 网格的 12 个加载点将首次表面屈服夹在 858356.87 至 861696.78 Pa。插值压力为 859073.53 Pa，比同网格的独立弹性平衡根高 0.47 Pa（0.0000544%）。三步卸载后的永久挠度为 2.565261 mm，比 16×8 网格高 3.90%。前者核对加载事件定位，后者显示残余挠度仍有空间离散误差。[24×12 加卸载路径](assets/gap_pp3_von_karman/plate-gauss-refined-24x12.json) · [三种网格逐项对照](assets/gap_pp3_von_karman/bracketed_surface_yield_comparison.json)
