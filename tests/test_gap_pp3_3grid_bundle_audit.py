@@ -364,3 +364,17 @@ def test_rebuild_measurements_from_accepted_path(corruption):
     findings = []
     audit_load_history(findings, "test", mesh, meta)
     assert all(f["ok"] for f in findings) == (corruption is None)
+
+
+def test_archived_accepted_path_reproduces_yield_and_final_unload():
+    from pathlib import Path
+    from audit_gap_pp3_3grid_bundle import audit_load_history
+
+    archives = sorted((Path(BUNDLE_PATH).parent / "gap_pp3_accepted_paths").glob("plate-*.json"))
+    assert archives
+    for archive in archives:
+        shard = json.loads(archive.read_text())
+        for name, mesh in shard["meshes"].items():
+            findings = []
+            audit_load_history(findings, name, mesh, shard)
+            assert all(f["ok"] for f in findings), findings

@@ -1,0 +1,68 @@
+{
+  "plate_m": [
+    2.0,
+    1.0,
+    0.02
+  ],
+  "patch_m": [
+    0.5,
+    0.5
+  ],
+  "young_Pa": 206000000000.0,
+  "poisson": 0.3,
+  "grade": "DH36",
+  "temperature_C": -20.0,
+  "layers": 9,
+  "geometric": false,
+  "inplane_restrained": false,
+  "rows": [
+    {
+      "nx": 8,
+      "ny": 4,
+      "pressure_Pa": 1000.0,
+      "terms": 61,
+      "navier_centre_deflection_m": 2.1832581866896717e-05,
+      "fe_centre_deflection_m": 2.0765966757033312e-05,
+      "navier_centre_mises_Pa": 525123.7833131219,
+      "navier_corner_mises_Pa": 182061.35457645098,
+      "navier_peak_sampled_mises_Pa": 511808.5279074299,
+      "fe_peak_sampled_mises_Pa": 443425.5554609628,
+      "sampling_bias_fraction": -0.025356412771257664,
+      "matched_peak_error_fraction": -0.1336104592200844,
+      "deflection_error_fraction": -0.04885428193358299,
+      "elastic_yield_estimate_Pa": 843884.6056380322
+    },
+    {
+      "nx": 16,
+      "ny": 8,
+      "pressure_Pa": 1000.0,
+      "terms": 61,
+      "navier_centre_deflection_m": 2.1832581866896717e-05,
+      "fe_centre_deflection_m": 2.1670339462867678e-05,
+      "navier_centre_mises_Pa": 525123.7833131219,
+      "navier_corner_mises_Pa": 182061.35457645098,
+      "navier_peak_sampled_mises_Pa": 521785.5439257178,
+      "fe_peak_sampled_mises_Pa": 508201.2410808443,
+      "sampling_bias_fraction": -0.0063570523626683695,
+      "matched_peak_error_fraction": -0.02603426446557011,
+      "deflection_error_fraction": -0.007431205572394406,
+      "elastic_yield_estimate_Pa": 736322.4835975411
+    },
+    {
+      "nx": 24,
+      "ny": 12,
+      "pressure_Pa": 1000.0,
+      "terms": 61,
+      "navier_centre_deflection_m": 2.1832581866896717e-05,
+      "fe_centre_deflection_m": 2.1842413877386527e-05,
+      "navier_centre_mises_Pa": 525123.7833131219,
+      "navier_corner_mises_Pa": 182061.35457645098,
+      "navier_peak_sampled_mises_Pa": 523641.7347301345,
+      "fe_peak_sampled_mises_Pa": 517959.14641682885,
+      "sampling_bias_fraction": -0.0028222842500806866,
+      "matched_peak_error_fraction": -0.010852053868919076,
+      "deflection_error_fraction": 0.00045033659096072043,
+      "elastic_yield_estimate_Pa": 722450.8005866194
+    }
+  ]
+}

@@ -52,3 +52,19 @@ done
 python scripts/gap_pp3_3grid_merge.py outputs/plate-8x4.json outputs/plate-16x8.json outputs/plate-24x12.json --out outputs/plate-history.json
 python scripts/audit_gap_pp3_3grid_bundle.py outputs/plate-history.json
 ```
+
+## 小挠度自由面内边界的独立弹性对照
+
+在相同尺寸、材料和压力斑上施加 1000 Pa，关闭几何非线性并允许面内自由变形。此载荷下三个网格均未出现塑性应变。Navier 解保留到两个方向的第 61 阶奇数谐波，在与壳单元相同的 2×2 面内高斯位置采样，同时记录板中心及角点。等效表面应力包括弯矩和扭矩产生的剪应力。对支承边上的点，挠度为零时扭矩仍可非零。
+
+| 网格 | 解析高斯点峰值相对解析中心 | FE 与同位置解析峰值的偏差 | 中心挠度偏差 | 由弹性应力线性推算的首次屈服压力 (MPa) |
+|---|---:|---:|---:|---:|
+| 8×4 | −2.536% | −13.361% | −4.885% | 0.843885 |
+| 16×8 | −0.636% | −2.603% | −0.743% | 0.736322 |
+| 24×12 | −0.282% | −1.085% | +0.045% | 0.722451 |
+
+最细网格上的 0.722451 MPa 是由未屈服弹性场推算的压力。它与上表采用面内约束、几何非线性的实际加载路径有不同的力学含义。运行 `PYTHONPATH=src python scripts/verify_patch_plate_elastic_sampling.py` 复现。[完整弹性场采样](assets/gap_pp3_elastic_sampling.json)
+
+## 带卸载原始步的重新计算
+
+8×4 网格的应力首次越过屈服阈值时，按相邻加载步插值得到 0.924096 MPa，与历史归档相符。此次计算接受了 6 个加载点，路径极限估计为 1.414530 MPa，3 个预定卸载步完成后，零压中心残余挠度为 24.314 mm。历史归档有 7 个加载点，给出的对应值为 1.424753 MPa 和 25.906 mm。相同的预定加载梯级产生了不同的接受路径，目前尚未确定差异来源。[包含应力、弯矩和挠度的本次原始记录](assets/gap_pp3_accepted_paths/plate-8x4.json)

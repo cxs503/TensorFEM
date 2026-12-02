@@ -199,9 +199,9 @@ def elastic_patch_plate(a: float, b: float, t: float, young: float, poisson: flo
                         points: Iterable[tuple[float, float]] | None = None) -> dict:
     """Navier double-series solution: simply supported plate under a patch load.
 
-    Returns lists of deflection and bending moments ``M_x``/``M_y`` (moment per
+    Returns lists of deflection and moments ``Mx``, ``My``, ``Mxy`` (moment per
     unit width) at the requested points (default: plate centre), plus the Mises
-    surface stress ``sigma_eq = 6 sqrt(Mx^2 - Mx My + My^2)/t^2``.
+    surface stress including twisting, with ``Mxy = -D(1-nu) w_xy``.
     """
     if a <= 0 or b <= 0 or t <= 0 or young <= 0:
         raise ValueError("geometry and modulus must be positive")
@@ -212,12 +212,12 @@ def elastic_patch_plate(a: float, b: float, t: float, young: float, poisson: flo
         raise ValueError("patch must lie inside the plate")
     points = [(0.5 * a, 0.5 * b)] if points is None else list(points)
     D = young * t ** 3 / (12.0 * (1.0 - poisson ** 2))
-    w_out, mx_out, my_out, sig_out = [], [], [], []
+    w_out, mx_out, my_out, mxy_out, sig_out = [], [], [], [], []
     for (x, y) in points:
-        w = mx = my = 0.0
+        w = mx = my = mxy = 0.0
         for m in range(1, terms + 1, 2):
             alpha = m * math.pi / a
-            sx = math.sin(alpha * x)
+            sx, cx = math.sin(alpha * x), math.cos(alpha * x)
             for n in range(1, terms + 1, 2):
                 beta = n * math.pi / b
                 q_mn = _patch_fourier_amplitudes(a, b, patch, pressure, m, n)
@@ -228,14 +228,17 @@ def elastic_patch_plate(a: float, b: float, t: float, young: float, poisson: flo
                 w += q_mn / (D * lam ** 2) * s
                 mx += q_mn * (alpha ** 2 + poisson * beta ** 2) / lam ** 2 * s
                 my += q_mn * (beta ** 2 + poisson * alpha ** 2) / lam ** 2 * s
+                mxy -= q_mn * (1.0 - poisson) * alpha * beta * cx * math.cos(beta * y) / lam ** 2
         sig_x = 6.0 * mx / t ** 2
         sig_y = 6.0 * my / t ** 2
-        sig = math.sqrt(max(sig_x ** 2 - sig_x * sig_y + sig_y ** 2, 0.0))
+        tau_xy = 6.0 * mxy / t ** 2
+        sig = math.sqrt(max(sig_x ** 2 - sig_x * sig_y + sig_y ** 2 + 3.0 * tau_xy ** 2, 0.0))
         w_out.append(w)
         mx_out.append(mx)
         my_out.append(my)
+        mxy_out.append(mxy)
         sig_out.append(sig)
-    return {"deflection": w_out, "Mx": mx_out, "My": my_out,
+    return {"deflection": w_out, "Mx": mx_out, "My": my_out, "Mxy": mxy_out,
             "sigma_eq": sig_out, "D": D, "terms": terms}
 
 
@@ -284,14 +287,15 @@ def analytic_first_yield_pressure(a: float, b: float, t: float, young: float,
                                   grid: int = 21, terms: int = 41) -> dict:
     """Pressure at which the elastic Mises surface stress first reaches yield.
 
-    The maximum of the Navier field is searched on a ``grid x grid`` lattice of
-    the plate (the patch-loaded plate peaks at the centre, but the lattice keeps
-    the statement honest for elongated plates).
+    Search the cell-centre lattice, both support edges of each axis, and
+    the plate centre. Twisting can control the equivalent stress at a corner.
     """
     if grid < 5:
         raise ValueError("grid must be >= 5")
-    points = [(a * (i + 0.5) / grid, b * (j + 0.5) / grid)
-              for i in range(grid) for j in range(grid)]
+    stations = [0.0, *((i + 0.5) / grid for i in range(grid)), 1.0]
+    points = [(a * xi, b * eta) for xi in stations for eta in stations]
+    if grid % 2 == 0:
+        points.append((a / 2, b / 2))
     unit = elastic_patch_plate(a, b, t, young, poisson, patch, 1.0,
                                terms=terms, points=points)
     idx = max(range(len(points)), key=lambda k: unit["sigma_eq"][k])

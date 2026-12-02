@@ -533,3 +533,27 @@ def test_mesh_levels_must_place_the_patch_edge_on_an_element_edge():
     with pytest.raises(ValueError):
         patch_plate_mesh(A, B, T, 6, 6, young=E, poisson=NU,  # the underlying guard
                          yield_stress=FY, hardening=2e10, patch=PATCH)
+
+
+def test_navier_twist_matches_mixed_derivative_and_corner_pure_shear():
+    x, y, h = .23 * A, .31 * B, 1.e-4 * B
+    pts = [(x, y), (A - x, y), (0., 0.)]
+    pts.extend((x + sx * h, y + sy * h) for sx, sy in [(1, 1), (1, -1), (-1, 1), (-1, -1)])
+    r = elastic_patch_plate(A, B, T, E, NU, PATCH, 1., points=pts)
+    pp, pm, mp, mm = r["deflection"][3:]
+    dxy = (pp - pm - mp + mm) / (4 * h * h)
+    assert r["Mxy"][0] == pytest.approx(-r["D"] * (1 - NU) * dxy, rel=2.e-6)
+    assert r["Mxy"][1] == pytest.approx(-r["Mxy"][0])
+    assert r["sigma_eq"][1] == pytest.approx(r["sigma_eq"][0])
+    tau = 6 * r["Mxy"][2] / T**2
+    assert abs(tau) > 0 and r["Mx"][2] == r["My"][2] == 0.
+    assert r["sigma_eq"][2] == pytest.approx(3**.5 * abs(tau))
+
+
+def test_first_harmonic_yield_at_supported_square_corner():
+    # For a uniform unit pressure, q11=16/pi². At nu=0 a unit square
+    # has |Mxy|=4/pi^4 at its corners and pure twisting gives sqrt(3)|tau|.
+    expected_stress = 6 * 3**.5 * 4 / (math.pi**4 * T**2)
+    r = analytic_first_yield_pressure(1., 1., T, E, 0., FY, (1., 1.), terms=1, grid=8)
+    assert all(x in (0., 1.) for x in r["location"])
+    assert r["pressure"] == pytest.approx(FY / expected_stress)
