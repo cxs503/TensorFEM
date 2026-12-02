@@ -10,12 +10,12 @@
   "task": "paper-exp-ship-hull-girder-structure-5"
  },
  "provenance": {
-  "git_commit": "baa89a45de2cbfeb846bc77c8fe82d715d7be747",
+  "git_commit": "1bc479121a97c686b1aae2ff508b679934ab3465",
   "python": "3.11.6",
   "platform": "Linux-6.6.52-1.7.lns23.loongarch64-loongarch64-with-glibc2.38",
   "numpy": "2.4.6",
   "script": "scripts/w53_hull_girder_ultimate_strength.py",
-  "elapsed_s": 17.9
+  "elapsed_s": 20.9
  },
  "anchors": {
   "A7": {
@@ -29,7 +29,7 @@
    "verification": "REAL（规则闭式本机复算；平台船体梁算例的复核对齐由 research task 判定）"
   },
   "provenance": {
-   "path": "/root/tp-agent/work/m28263/papers/data/w32-2026-11-16/anchors.json",
+   "path": "/root/tp-agent/work/m28002/papers/data/w32-2026-11-16/anchors.json",
    "sha256": "b6e616f8d83ecc236ca820d3ca22b8082a11ee14b370f4517d406619a46345da",
    "anchor_id": "A7"
   }
@@ -5581,11 +5581,11 @@
  },
  "honest_failures": [],
  "artifact_paths": {
-  "main": "/root/tp-agent/work/m28263/papers/data/w32-2026-11-16/structure/ultimate_strength.json",
+  "main": "/root/tp-agent/work/m28002/papers/data/w32-2026-11-16/structure/ultimate_strength.json",
   "figures": {
-   "fig_moment_curvature": "/root/tp-agent/work/m28263/artifacts/w53-hull-girder-ultimate/fig_moment_curvature.png",
-   "fig_panel_strength": "/root/tp-agent/work/m28263/artifacts/w53-hull-girder-ultimate/fig_panel_strength.png",
-   "fig_convergence": "/root/tp-agent/work/m28263/artifacts/w53-hull-girder-ultimate/fig_convergence.png"
+   "fig_moment_curvature": "/root/tp-agent/work/m28002/artifacts/w53-hull-girder-ultimate/fig_moment_curvature.png",
+   "fig_panel_strength": "/root/tp-agent/work/m28002/artifacts/w53-hull-girder-ultimate/fig_panel_strength.png",
+   "fig_convergence": "/root/tp-agent/work/m28002/artifacts/w53-hull-girder-ultimate/fig_convergence.png"
   }
  }
 }
