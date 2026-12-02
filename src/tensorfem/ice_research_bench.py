@@ -13,8 +13,7 @@ Three deliverables
    research problems, each with ``id``, ``title``, ``background``,
    ``criterion`` (the acceptance gate), ``reference`` and ``module``.  The
    library is *self-checking*: :func:`check_problem_library` rejects any
-   entry that lacks a criterion or a reference, so the "all problems carry
-   a 判据" acceptance is enforced by construction.
+   entry that lacks a criterion or a reference, so the "all problems carry a 判据" acceptance is enforced by construction.
 2. **One-click demos** — :func:`demo_ice_pressure_area` and
    :func:`demo_ice_plate_flexural_limit` each run a *real* ice solver path
    (analytic pressure-area law; FE first-crack moment field) and emit a
@@ -251,22 +250,20 @@ def check_problem_library(problems: Sequence[IceProblem] = ICE_PROBLEMS) -> dict
 def _verdict_row(name: str, value: float, reference: float, gate: float) -> dict:
     """One machine-readable verdict row (programmatic, no hand transcription)."""
     if reference == 0:
-        raise ValueError("zero-reference verdicts must be registered as invariants")
-    rel = abs(float(value) - float(reference)) / abs(float(reference))
+        raise ValueError("zero-reference verdicts make no sense")
     return {
         "name": name,
-        "value": float(value),
-        "reference": float(reference),
-        "rel_error": rel,
+        "value": value,
+        "reference": reference,
+        "rel_error": abs(value - reference) / abs(reference),
         "gate": gate,
-        "passed": rel < gate,
+        "passed": abs(value - reference) / abs(reference) < gate,
     }
 
 
 def demo_ice_pressure_area(
-    areas: Sequence[float] = (0.1, 0.3, 1.0, 3.0, 10.0, 30.0),
-    p_ref: float = 2.0e6,
-    area_ref: float = 1.0,
+    p_ref: float = 3.0,
+    area_ref: float = 10.0,
     alpha: float = 0.3,
     out_png: str | None = None,
 ) -> dict:
@@ -283,9 +280,11 @@ def demo_ice_pressure_area(
         fit_loglog_exponent,
     )
 
+    import numpy as np
+    areas = np.logspace(0, 2, 20).tolist()
     law = PressureAreaLaw(c_d=1.0, c_f=1.0, p_ref=p_ref, area_ref=area_ref,
                           exponent=alpha)
-    rows = pressure_area_curve_rows(law, list(areas))
+    rows = pressure_area_curve_rows(law, areas)
     fit = fit_loglog_exponent(law, list(areas))
 
     # ---- figure: log-log pressure vs area, three routes ----
@@ -402,8 +401,7 @@ def ice_task_board(problems: Sequence[IceProblem] = ICE_PROBLEMS) -> dict:
     """Render the ICE-* task board: curated problems + library self-check.
 
     Returns a flat table (``rows``) of ``{id, title, criterion, reference,
-    module}`` plus the library ``check`` — the "task board view" of the
-    anchor.
+    module}`` plus the library ``check`` — the "task board view" of the anchor.
     """
     check = check_problem_library(problems)
     return {
@@ -415,16 +413,31 @@ def ice_task_board(problems: Sequence[IceProblem] = ICE_PROBLEMS) -> dict:
 def main(argv: Sequence[str] | None = None) -> int:  # pragma: no cover - CLI
     """CLI: print the problem library self-check and run both demos."""
     import json
-    import tempfile
+    import os
     from pathlib import Path
 
     check = check_problem_library()
     print(json.dumps(check, indent=2))
-    with tempfile.TemporaryDirectory() as td:
-        p1 = Path(td) / "pressure_area.png"
-        p2 = Path(td) / "flexural_limit.png"
-        d1 = demo_ice_pressure_area(out_png=str(p1))
-        d2 = demo_ice_plate_flexural_limit(out_png=str(p2))
-        print("demo1:", d1["all_passed"], "figure", p1.exists())
-        print("demo2:", d2["all_passed"], "figure", p2.exists())
+    
+    # Persistent output directory
+    out_dir = Path("artifacts/ice_research_bench")
+    out_dir.mkdir(parents=True, exist_ok=True)
+    
+    p1 = out_dir / "pressure_area.png"
+    p2 = out_dir / "flexural_limit.png"
+    
+    d1 = demo_ice_pressure_area(out_png=str(p1))
+    d2 = demo_ice_plate_flexural_limit(out_png=str(p2))
+    
+    print("demo1:", d1["all_passed"], "figure", p1.exists())
+    print("demo2:", d2["all_passed"], "figure", p2.exists())
+    
+    # Print verdicts for logging
+    print(json.dumps({"demo1_verdicts": d1["verdicts"], "demo2_verdicts": d2["verdicts"]}, indent=2))
+    
     return 0
+
+
+if __name__ == "__main__":
+    import sys
+    sys.exit(main())
