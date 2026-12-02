@@ -186,3 +186,20 @@ python scripts/verify_patch_ritz_yield.py --orders 7 8 9 10 --samples 97
 python scripts/verify_patch_ritz_yield.py --orders 10 --quadrature-factor 8 --samples 129
 python -m pytest -q tests/test_patch_ritz_yield.py
 ```
+
+## 横向剪切与平面应力取样位置
+
+新增 Mindlin–von Kármán 独立 Ritz 解，按 Shell4 的剪切修正系数 5/6 计算横向剪切能，四边固定挠度和面内位移，边界转角自由。每个方向的转角使用独立基函数，边界切向转角由附加自由度表示。在线弹性截面上先求转角平衡并消去转角，再求非线性膜平衡。回归用未消元的完整能量核对方向导数，并与边界切向转角固定时的解析 Navier 刚度上界对照。
+
+在相同 12 阶、每轴 84 个积分点和四分之一板 129×129 个应力采样点下，Kirchhoff 解为 846.623 kPa，Mindlin 解为 846.310 kPa。计入剪切后压力降低 0.037%，屈服时中心挠度从 12.256 增至 12.280 mm。Mindlin 的 8、10、12 阶压力分别为 849.913、847.029、846.310 kPa。这批解仍可见模态截断误差。
+
+Shell4 在每个单元的四个平面 Gauss 点处外推上下表面应力。在相同位置观察独立 Mindlin 解，可以分开应力取样与其余差异。下表的取样偏移以 846.310 kPa 为基准，最后一列以同一组 Gauss 点的独立解为基准。
+
+| Shell4 网格 | 同点 Mindlin 屈服压力 (kPa) | 取样偏移 (kPa) | Shell4 相对同点 Mindlin 的偏差 |
+|---|---:|---:|---:|
+| 8×4 | 875.099 | +28.788 | +17.126% |
+| 16×8 | 853.140 | +6.830 | +2.437% |
+| 24×12 | 849.300 | +2.990 | +1.151% |
+| 32×16 | 847.982 | +1.672 | +0.696% |
+
+32×16 的 Shell4 压力为 853.885 kPa。按相同位置取样后，仍比独立解高 5.902 kPa。可用 `PYTHONPATH=src OPENBLAS_NUM_THREADS=1 python scripts/verify_patch_ritz_yield.py --plate-theory mindlin --orders 12 --quadrature-factor 7 --samples 129` 复算，在命令后加 `--shell-gauss-grid 32 16` 切换到同点取样。四个 Gauss 网格都使用同一阶数与积分规则。[压力、峰值坐标、中心挠度与平衡残差](assets/gap_pp3_von_karman/ritz_mindlin_yield.json)

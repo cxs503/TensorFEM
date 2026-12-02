@@ -1,4 +1,4 @@
-"""Independent restrained von Karman thin-plate solution for the centred DH36 pressure patch."""
+"""Independent restrained von Karman plate solutions for the centred DH36 pressure patch."""
 
 import argparse
 import json
@@ -46,8 +46,32 @@ def kinematics(fields, q):
     return strain, gx, gy
 
 
+def rotation_basis(x, y, order):
+    """Independent rotations, including tangential traces on simply supported edges."""
+    m, n = mode_numbers(order)
+    kx, ky = m * np.pi / A, n * np.pi / B
+    cx, sx = np.cos(x[:, None] * kx), np.sin(x[:, None] * kx)
+    cy, sy = np.cos(y[:, None] * ky), np.sin(y[:, None] * ky)
+    odd = np.arange(1, 2 * order, 2) * np.pi
+    edge_x, edge_y = odd / A, odd / B
+    # Constant-in-y and constant-in-x extensions release the tangential rotations.
+    bx = np.column_stack((cx * sy, np.cos(x[:, None] * edge_x)))
+    by = np.column_stack((sx * cy, np.cos(y[:, None] * edge_y)))
+    bx_x = np.column_stack((-kx * sx * sy, -np.sin(x[:, None] * edge_x) * edge_x))
+    by_y = np.column_stack((-ky * sx * sy, -np.sin(y[:, None] * edge_y) * edge_y))
+    zeros = np.zeros((len(x), order))
+    bx_y = np.column_stack((ky * cx * cy, zeros))
+    by_x = np.column_stack((kx * cx * cy, zeros))
+    curvature = np.zeros((len(x), 3, 2 * bx.shape[1]))
+    curvature[:, 0, : bx.shape[1]] = bx_x
+    curvature[:, 1, bx.shape[1] :] = by_y
+    curvature[:, 2, : bx.shape[1]] = bx_y
+    curvature[:, 2, bx.shape[1] :] = by_x
+    return bx, by, curvature
+
+
 class RitzPlate:
-    def __init__(self, order, quadrature):
+    def __init__(self, order, quadrature, plate_theory="kirchhoff"):
         if order < 1 or quadrature < 4 * order:
             raise ValueError(
                 "use positive order and at least four quadrature points per retained mode"
@@ -66,6 +90,12 @@ class RitzPlate:
         kx, ky = m * np.pi / A, n * np.pi / B
         # Orthogonality diagonalizes the Kirchhoff bending energy.
         self.bending = E_MOD * T**3 / (12 * (1 - NU**2)) * A * B / 4 * (kx**2 + ky**2) ** 2
+        self.bending = np.diag(self.bending)
+        self.rotation_map = None
+        if plate_theory == "mindlin":
+            self.condense_rotations(x.ravel(), y.ravel())
+        elif plate_theory != "kirchhoff":
+            raise ValueError("unknown plate theory")
         patch_integral = (
             2
             * np.sin(kx * PATCH[0] / 2)
@@ -78,12 +108,43 @@ class RitzPlate:
         )
         self.load = np.concatenate((np.zeros(2 * len(kx)), patch_integral))
 
+    def condense_rotations(self, x, y):
+        bx, by, curvature = rotation_basis(x, y, self.order)
+        wx, wy = self.fields[2]
+        shear_weights = self.weights * (5.0 / 6.0) * E_MOD * T / (2 * (1 + NU))
+        bend_weights = self.weights * T**3 / 12
+        bend = curvature.reshape(-1, curvature.shape[-1])
+        stiffness = bend.T @ ((self.elasticity @ curvature) * bend_weights[:, None, None]).reshape(
+            bend.shape
+        )
+        nrot = bx.shape[1]
+        stiffness[:nrot, :nrot] += bx.T @ (shear_weights[:, None] * bx)
+        stiffness[nrot:, nrot:] += by.T @ (shear_weights[:, None] * by)
+        coupling = np.vstack(
+            (bx.T @ (shear_weights[:, None] * wx), by.T @ (shear_weights[:, None] * wy))
+        )
+        self.rotation_map = np.linalg.solve(stiffness, coupling)
+        # Assemble the minimized energy directly to avoid cancellation in the Schur complement.
+        mapped = curvature @ self.rotation_map
+        mapped_flat = mapped.reshape(-1, self.order**2)
+        self.bending = mapped_flat.T @ (
+            (self.elasticity @ mapped) * bend_weights[:, None, None]
+        ).reshape(mapped_flat.shape)
+        for mismatch in (wx - bx @ self.rotation_map[:nrot], wy - by @ self.rotation_map[nrot:]):
+            self.bending += mismatch.T @ (shear_weights[:, None] * mismatch)
+
+    def observation_fields(self, x, y):
+        fields = basis(x, y, self.order)
+        if self.rotation_map is None:
+            return fields
+        return (*fields[:3], rotation_basis(x, y, self.order)[2] @ self.rotation_map)
+
     def equilibrium(self, pressure):
         modes = self.order**2
         q = np.zeros(3 * modes)
         if pressure == 0.0:
             return q, 0.0
-        q[2 * modes :] = pressure * self.load[2 * modes :] / self.bending
+        q[2 * modes :] = np.linalg.solve(self.bending, pressure * self.load[2 * modes :])
         _, (ux, uy, vx, vy), (wx, wy), _ = self.fields
         # Each row stores the three engineering membrane strains and their derivatives.
         deriv = np.zeros((len(self.weights), 3, len(q)))
@@ -97,7 +158,7 @@ class RitzPlate:
             weighted = self.weights[:, None] * T * (strain @ self.elasticity)
             dflat = deriv.reshape(-1, len(q))
             residual = dflat.T @ weighted.ravel() - pressure * self.load
-            residual[2 * modes :] += self.bending * q[2 * modes :]
+            residual[2 * modes :] += self.bending @ q[2 * modes :]
             residual_ratio = np.linalg.norm(residual) / np.linalg.norm(pressure * self.load)
             if residual_ratio < 1.0e-10:
                 return q, float(residual_ratio)
@@ -108,7 +169,7 @@ class RitzPlate:
             geometric = wx.T @ (nx[:, None] * wx + nxy[:, None] * wy) + wy.T @ (
                 nxy[:, None] * wx + ny[:, None] * wy
             )
-            tangent[2 * modes :, 2 * modes :] += geometric + np.diag(self.bending)
+            tangent[2 * modes :, 2 * modes :] += geometric + self.bending
             q -= np.linalg.solve(tangent, residual)
         raise RuntimeError("Ritz equilibrium did not converge")
 
@@ -124,15 +185,27 @@ def surface_peak(fields, q, elasticity):
     return float(mises.max()), int(np.argmax(mises) % len(strain))
 
 
-def study(order, quadrature, samples):
+def gauss_positions(span, cells):
+    if cells < 1:
+        raise ValueError("positive number of shell elements required")
+    offsets = 0.5 * (1 + np.array([-1.0, 1.0]) / np.sqrt(3))
+    return (span / cells * (np.arange(cells)[:, None] + offsets)).ravel()
+
+
+def study(order, quadrature, samples, plate_theory="kirchhoff", shell_grid=None):
     if samples < 2:
         raise ValueError("at least two stress sample positions per axis are required")
-    plate = RitzPlate(order, quadrature)
-    sample_x, sample_y = np.meshgrid(
-        np.linspace(0, A / 2, samples), np.linspace(0, B / 2, samples), indexing="ij"
-    )
+    plate = RitzPlate(order, quadrature, plate_theory)
+    if shell_grid is None:
+        xs, ys = np.linspace(0, A / 2, samples), np.linspace(0, B / 2, samples)
+        observation = {"quarter_plate_samples_per_axis": samples}
+    else:
+        nx, ny = shell_grid
+        xs, ys = gauss_positions(A, nx), gauss_positions(B, ny)
+        observation = {"shell_gauss_grid": [nx, ny]}
+    sample_x, sample_y = np.meshgrid(xs, ys, indexing="ij")
     x, y = sample_x.ravel(), sample_y.ravel()
-    observed = basis(x, y, order)
+    observed = plate.observation_fields(x, y)
     strength = low_temperature_flow_stress(GRADE, TEMPERATURE_C).yield_stress
 
     def event(p):
@@ -142,13 +215,14 @@ def study(order, quadrature, samples):
     pressure = brentq(event, 0.4e6, 1.6e6, xtol=0.05)
     q, residual = plate.equilibrium(pressure)
     peak, position = surface_peak(observed, q, plate.elasticity)
-    linear_q = plate.load[2 * order**2 :] / plate.bending
+    linear_q = np.linalg.solve(plate.bending, plate.load[2 * order**2 :])
     centre = basis(np.array([A / 2]), np.array([B / 2]), order)[0][0]
     navier = elastic_patch_plate(A, B, T, E_MOD, NU, PATCH, 1.0, terms=2 * order - 1)
     return dict(
+        plate_theory=plate_theory,
         modes_per_axis=order,
         quadrature_per_axis=quadrature,
-        quarter_plate_samples_per_axis=samples,
+        **observation,
         surface_yield_Pa=pressure,
         strength_Pa=strength,
         computed_mises_Pa=peak,
@@ -165,10 +239,27 @@ if __name__ == "__main__":
     parser.add_argument("--orders", type=int, nargs="+", default=[2, 3, 4, 5])
     parser.add_argument("--samples", type=int, default=65)
     parser.add_argument("--quadrature-factor", type=int, default=6)
+    parser.add_argument("--plate-theory", choices=["kirchhoff", "mindlin"], default="kirchhoff")
+    parser.add_argument(
+        "--shell-gauss-grid",
+        nargs=2,
+        type=int,
+        metavar=("NX", "NY"),
+        help="sample surface stress at four in-plane Gauss points of each shell element",
+    )
     args = parser.parse_args()
     print(
         json.dumps(
-            [study(n, args.quadrature_factor * n, args.samples) for n in args.orders],
+            [
+                study(
+                    n,
+                    args.quadrature_factor * n,
+                    args.samples,
+                    args.plate_theory,
+                    args.shell_gauss_grid,
+                )
+                for n in args.orders
+            ],
             indent=2,
             allow_nan=False,
         )
