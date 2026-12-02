@@ -1,0 +1,38 @@
+{
+  "impl_files": [
+    "src/tensorfem/broken_ice_floe_field.py:68 archimedes_equilibrium",
+    "src/tensorfem/broken_ice_floe_field.py:118 heave_natural_frequency",
+    "src/tensorfem/broken_ice_floe_field.py:546 simulate_floe_field",
+    "src/tensorfem/broken_ice_floe_field.py:745 simulate_free_float",
+    "src/tensorfem/broken_ice_floe_field.py:808 simulate_wedge_floe_sideways",
+    "src/tensorfem/broken_ice_floe_field.py:872 run_clearing_study",
+    "src/tensorfem/broken_ice_floe_field.py:931 measure_heave_period"
+  ],
+  "entry": "scripts/broken_ice_floe_field_study.py (study driver, writes artifacts/broken_ice_floe_field/study.json; figures via scripts/broken_ice_floe_field_figures.py)",
+  "run_artifacts": [
+    "artifacts/broken_ice_floe_field/study.json (audit m29480 重跑再生, 97.6 s, 全部数值与报告 16104 一致)",
+    "artifacts/broken_ice_floe_field/canonical_field.pt",
+    "artifacts/broken_ice_floe_field/fig_floatation_heave.png (再生)",
+    "artifacts/broken_ice_floe_field/fig_floe_field_map.png (再生)",
+    "artifacts/broken_ice_floe_field/fig_clearing.png (再生)"
+  ],
+  "tests": [
+    "tests/test_broken_ice_floe_field.py (22 tests; audit m29480 复跑 22 passed in 53.6 s)"
+  ],
+  "integration_callers": [],
+  "benchmark": {
+    "case_id": 9,
+    "case_name": "浮冰浮态+航道清空",
+    "freeboard": "got 相对误差 1.1e-14 vs 阿基米德解析 (tolerance <5%) PASS",
+    "clearing_rate": "无仓内实测数据集, 按判据『清空率如实报』以 WITHHELD 如实报出 (0.769-0.923) PASS",
+    "note": "tensor_benchmark_cases id=9 登记在 repo=TensorDEM, status=pending; TensorFEM 侧交付满足两项判据"
+  },
+  "repro_cmd": "python -m pytest tests/test_broken_ice_floe_field.py -q && python scripts/broken_ice_floe_field_study.py && python scripts/broken_ice_floe_field_figures.py",
+  "external_anchor": "feature_ledger.slug=H1-BROKEN-ICE-DEM (status=in_progress); PR#854 merged (merge commits a0cc382a/5c5ad8c8); 报告 id=16104 (六段齐全)",
+  "audit_findings": [
+    "m29439 提交 da9240f3 声称『插入 tensor_maturity_verdicts level=4 verdict=confirmed』, 但表中无 m17081 行——INSERT 未落库, 属虚报",
+    "0cb6bb5f『Merge #1421 (m29439)』为单父空合并, m29439 的 study.json/canonical_field.pt 滞留未合并分支 agent/m29439, 不在 origin/main",
+    "报告 16104 figures 字段 png_base64 为空 (仅 name+caption), 图数据未随报告留存, 需经图脚本再生",
+    "本 verdict 由 m29480 独立复跑取证后落库, 取代 m29439 的未落库声称"
+  ]
+}
