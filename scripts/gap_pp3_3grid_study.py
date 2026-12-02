@@ -223,7 +223,8 @@ def run_mesh(nx: int, ny: int, results: dict) -> dict:
         a=A, b=B, t=T, young=E_MOD, poisson=NU, grade=GRADE,
         temperature_c=TEMPERATURE_C, patch=PATCH, hardening=HARDENING,
         load_factors=ladder, nx=nx, ny=ny, layers=LAYERS,
-        unload_steps=UNLOAD_STEPS, gauss_thickness=gauss, geometric=True, inplane_restrained=True,
+        unload_steps=UNLOAD_STEPS, gauss_thickness=gauss, geometric=True,
+        yield_bracket_Pa=results["configuration"].get("yield_bracket_Pa"), inplane_restrained=True,
     )
     fe = summary["fe"]
 
@@ -363,13 +364,15 @@ def parse_grids(text: str) -> list[tuple[int, int]]:
     return grids
 
 
-def main(grids=None, out: str = OUT, *, gauss_thickness=False) -> dict:
+def main(grids=None, out: str = OUT, *, gauss_thickness=False, yield_bracket_Pa=None) -> dict:
     grids = GRIDS if grids is None else grids
     for nx, ny in grids:            # fail fast, before any solve
         check_alignment(nx, ny)
 
     t_start = time.time()
     results = headers()
+    if yield_bracket_Pa is not None:
+        results["configuration"]["yield_bracket_Pa"] = yield_bracket_Pa
     if gauss_thickness:
         results["configuration"]["thickness_quadrature"] = "gauss2_per_layer"
     for nx, ny in grids:
@@ -386,5 +389,7 @@ if __name__ == "__main__":
                     help="comma separated mesh list, e.g. '16x8'; default: full family 8x4,16x8,24x12")
     ap.add_argument("--out", default=OUT, help="output JSON path")
     ap.add_argument("--gauss-thickness", action="store_true", help="integrate two independent J2 points per layer")
+    ap.add_argument("--yield-bracket-pa", type=float, help="largest accepted pressure interval spanning initial yield")
     args = ap.parse_args()
-    main(parse_grids(args.grids) if args.grids else None, args.out, gauss_thickness=args.gauss_thickness)
+    main(parse_grids(args.grids) if args.grids else None, args.out, gauss_thickness=args.gauss_thickness,
+         yield_bracket_Pa=args.yield_bracket_pa)

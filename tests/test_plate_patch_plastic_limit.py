@@ -602,3 +602,17 @@ def test_single_layer_gauss_patch_reports_real_fiber_stress():
     assert path.loading[1].max_surface_mises == pytest.approx(2 * path.loading[0].max_surface_mises)
     assert path.loading[1].max_moment_ratio > 0
     assert path.permanent_deflection == pytest.approx(0., abs=1e-12)
+
+
+def test_first_yield_pressure_bracket_refines_a_large_requested_load_increment():
+    settings = dict(young=E, poisson=NU, yield_stress=FY, hardening=2e10, patch=(1., 1.),
+                    nx=2, ny=2, layers=3, gauss_thickness=True)
+    probe = run_patch_plastic_path(1., 1., T, load_factors=[1000.], **settings)
+    linear_surface_yield = 1000. * FY / probe.loading[0].max_surface_mises
+    requested = 1.4 * linear_surface_yield
+    width = linear_surface_yield / 128
+    path = run_patch_plastic_path(1., 1., T, load_factors=[requested], yield_bracket_Pa=width, **settings)
+    i = next(i for i, step in enumerate(path.loading) if step.max_surface_mises > FY)
+    assert i > 0 and path.loading[i].load_factor - path.loading[i-1].load_factor <= width
+    assert path.first_yield_factor == pytest.approx(linear_surface_yield, rel=1e-7)
+    assert path.loading[-1].load_factor == requested

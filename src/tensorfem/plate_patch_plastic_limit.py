@@ -1246,6 +1246,7 @@ def run_patch_plastic_path(a: float, b: float, t: float, *, young: float,
                            unload_steps: int = 0,
                            unload_to: float = 0.0,
                            exact_thickness: bool = True, gauss_thickness: bool = False,
+                           yield_bracket_Pa: float | None = None,
                            shear_correction: float = 5.0 / 6.0,
                            max_deflection_factor: float | None = None,
                            bisection_tolerance: float = 1e-3,
@@ -1268,6 +1269,8 @@ def run_patch_plastic_path(a: float, b: float, t: float, *, young: float,
     """
     if nx % 2 or ny % 2:
         raise ValueError("even element counts keep the plate centre a node")
+    if yield_bracket_Pa is not None and (not math.isfinite(yield_bracket_Pa) or yield_bracket_Pa <= 0):
+        raise ValueError("yield_bracket_Pa must be finite and positive")
     model, info = patch_plate_mesh(a, b, t, nx, ny, young=young, poisson=poisson,
                                    yield_stress=yield_stress, hardening=hardening,
                                    layers=layers, patch=patch,
@@ -1325,10 +1328,19 @@ def run_patch_plastic_path(a: float, b: float, t: float, *, young: float,
                 stack.append((middle, end))
                 stack.append((start, middle))
                 continue
+            surface = surface_extrapolated_mises(stress, model.thickness, gauss_thickness=model.gauss_thickness)
+            peak_alpha = float(torch.max(alpha))
+            # Refine the first surface event before committing its trial plastic history.
+            if (yield_bracket_Pa is not None and end - start > yield_bracket_Pa
+                    and (surface > model.yield_stress or peak_alpha > 1e-12)
+                    and path.first_yield_factor is None):
+                middle = 0.5 * (start + end)
+                if start < middle < end:
+                    stack.extend(((middle, end), (start, middle)))
+                    continue
             state, u = step.state, step.displacement
             history.append(PatchPathPoint(
-                end, w_new, float(torch.max(alpha)),
-                surface_extrapolated_mises(stress, model.thickness, gauss_thickness=model.gauss_thickness),
+                end, w_new, peak_alpha, surface,
                 moment_ratio, critical_moment_ratio=critical_ratio,
                 critical_capacity_ratio=capacity_ratio))
             current = end
@@ -1419,6 +1431,7 @@ def plate_capacity_summary(a: float, b: float, t: float, *, young: float,
                            load_factors: Sequence[float], nx: int, ny: int,
                            layers: int = 5, unload_steps: int = 0,
                            exact_thickness: bool = True, gauss_thickness: bool = False,
+                           yield_bracket_Pa: float | None = None,
                            geometric: bool = False,
                            inplane_restrained: bool = False,
                            max_deflection_factor: float | None = None) -> dict:
@@ -1463,6 +1476,7 @@ def plate_capacity_summary(a: float, b: float, t: float, *, young: float,
                                   hardening=hardening, patch=patch,
                                   load_factors=load_factors, nx=nx, ny=ny,
                                   layers=layers, unload_steps=unload_steps,
+                                  yield_bracket_Pa=yield_bracket_Pa,
                                   exact_thickness=exact_thickness, gauss_thickness=gauss_thickness,
                                   geometric=geometric,
                                   inplane_restrained=inplane_restrained,

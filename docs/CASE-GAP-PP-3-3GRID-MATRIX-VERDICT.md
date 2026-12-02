@@ -143,3 +143,18 @@ PYTHONPATH=src python -m pytest -q tests/test_plate_patch_plastic_limit.py -k 'h
 压力斑板的加载和卸载也可以显式选择每层两个材料点。调用 `plate_capacity_summary(..., gauss_thickness=True)` 或执行 `PYTHONPATH=src python scripts/gap_pp3_3grid_study.py --gauss-thickness --grids 8x4 --out /tmp/plate-gauss-8x4.json`。截面屈服判定、当前硬化容量、弯矩和表面应力外推均使用实际积分位置。积分点按厚度从下至上排序。对单层、厚度 2 的截面，两个采样位置为 ±1/√3；解析线性应力在表面达到 100 时，归一化弯矩为 2/3，离散理想塑性截面上限为 2/√3。
 
 DH36 矩形板 8×4 网格、9 层、每层 2 点完成五个加载和三个卸载步。首次屈服压力为 1.029239 MPa，零压残余挠度为 1.708902 mm。旧规则在相同网格和载荷下为 1.612805 mm，新结果高 5.96%。两条路径均未检出极限压力。这个对照衡量厚度积分对整板卸载的影响。[每个接受步的实测结果](assets/gap_pp3_von_karman/plate-gauss-8x4.json)
+
+## 屈服压力对加载步长的敏感性
+
+对相同面内约束和相同 von Kármán 膜应变，沿纯弹性平衡路径求解“最大表面等效应力 = 374.2 MPa”。均质截面的弹性应力沿厚度线性，用两层即可恢复表面应力。数值求根后在根两侧各 1 Pa 重新求平衡，确认应力从下方穿过目标。该方法独立于压力斑弹塑性路径的加载步长和已屈服材料点的应力外推，两者共享 Shell4 空间离散。
+
+| 网格 | 弹性平衡路径的表面屈服压力 (MPa) | 原五步加载、旧厚度规则的插值偏差 |
+|---|---:|---:|
+| 8×4 | 1.024967 | +0.42% |
+| 16×8 | 0.873934 | +7.53% |
+| 24×12 | 0.859073 | +8.85% |
+| 32×16 | 0.853885 | +9.14% |
+
+原加载序列从 0.641263 MPa 一步跳到 1.068771 MPa。在 16×8 双 Gauss 点计算中，该步已经发生层内塑性；按两个端点外推应力插值得到 1.018689 MPa，比相同网格的弹性屈服事件高 16.56%。16×8 网格卸载到零压的残余挠度为 2.468936 mm。[四网格逐次平衡应力](assets/gap_pp3_von_karman/elastic_surface_yield.json) · [16×8 双点载荷路径](assets/gap_pp3_von_karman/plate-gauss-16x8.json)
+
+用 `PYTHONPATH=src python scripts/verify_patch_surface_yield.py --grids 8x4,16x8,24x12,32x16` 复算。弹塑性求解器现支持 `yield_bracket_Pa`；超过指定压力区间宽度的首次屈服试步会先二分，只有接受的应力与塑性历史才进入下一步。用 `--gauss-thickness --yield-bracket-pa 5000` 控制压力斑网格研究的首次屈服区间。线性小板回归以一次低载弹性解独立预测屈服压力，检查事件区间宽度、屈服压力和最终载荷。
