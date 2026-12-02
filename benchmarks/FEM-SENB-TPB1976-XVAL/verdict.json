@@ -1,0 +1,41 @@
+{
+  "mission_id": "m28983",
+  "round": 2,
+  "verdict": "FAIL",
+  "ref": {
+    "K_Ic_Pa_sqrt": 1732050.8,
+    "P_LEFM_N": 70929.5,
+    "f_aW": 1.17488
+  },
+  "got": {
+    "K_Ic_Pa_sqrt": 1732050.8075688772,
+    "P_peak_N": 40445.65009183605,
+    "f_aW": 1.1748750000000001,
+    "Gf_backcalc_J_m2": 85.82777395436163,
+    "crack_area_m2": 0.07638736111875001,
+    "nodes_y": 48,
+    "n_active": 33,
+    "n_dof": 22638,
+    "reciprocity_error": 4.347068227966528e-15,
+    "l_ch_m": 0.3333333333333333,
+    "simulation_time_s": 13.903884172439575
+  },
+  "rel_error": {
+    "K_Ic": 4.369893302408616e-09,
+    "P_LEFM": 0.42977674885857015,
+    "f_aW": 4.255753778948243e-06,
+    "Gf": 0.14172226045638367
+  },
+  "tolerance": {
+    "rel_tol": 0.1,
+    "quantity": "LEFM_peak_load_P"
+  },
+  "repro_cmd": "cd /root/tp-agent/work/m28983/benchmarks/FEM-SENB-TPB1976-XVAL && python run.py",
+  "artifacts": [
+    "figures/load_cmod.png",
+    "figures/load_deflection.png",
+    "figures/process_zone.png",
+    "figures/energy_balance.png"
+  ],
+  "notes": "SENB three-point bend benchmark with a/W=0.20, S/W=4.0. Round 2 (m28983): fixed two real defects. (A) Geometry: half-model span was S-0.5W (full span 2S-W=7W) instead of S/2 (full span S=4W); LEFM peak load scales as 1/span so the simulated peak was biased low by S/(2S-W)=4/7. (B) Import: run.py sys.path pointed at nonexistent benchmarks/src, so the benchmark actually executed the pip editable install (previous round m28949 worktree) stale code, never the repo src solver. Post-fix peak load 40445.65 N vs LEFM reference 70929.5 N, relative error 42.98% (tolerance 10%). Still FAIL. got/ref=0.570 ~ 1/2 suggests a possible residual factor-2 class issue or a model-vs-reference caliber gap (l_ch=W, a0/W=0.2 is not the LEFM asymptotic regime). Regression test tests/test_senb_half_span_geometry.py: 3 failed pre-fix / 3 passed post-fix. Reciprocity error: 4.35e-15."
+}
