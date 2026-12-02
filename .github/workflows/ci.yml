@@ -20,12 +20,16 @@ env:
 jobs:
   test:
     name: test (py311)
-    runs-on: ci-loong64
+    runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
       - name: Install package with dev extras
         run: |
           python -m pip install --upgrade pip
+          python -m pip install torch --index-url https://download.pytorch.org/whl/cpu
           pip install -e ".[dev]"
       - name: Install the optional TensorLBM fixture dependency
         # tensorfem.fluid_rigid_feedback couples to the sibling TensorLBM
@@ -46,7 +50,7 @@ jobs:
 
   api-compat:
     name: public API compatibility
-    runs-on: ci-loong64
+    runs-on: ubuntu-24.04
     # The manifest promises ``stable = "semver compatibility"`` but the snapshot
     # checks only compare manifest against code *in the same tree*, so a deleted
     # or demoted stable name is invisible to them (measured: 0/2 such faults
@@ -90,7 +94,7 @@ jobs:
 
   lint:
     name: lint (advisory)
-    runs-on: ci-loong64
+    runs-on: ubuntu-24.04
     # Change-scoped gate.  The tree still carries a large pre-existing ruff
     # backlog (thousands of E701/E702 statements over hundreds of legacy
     # files), so a whole-tree run reports red on every commit -- including
@@ -112,6 +116,7 @@ jobs:
       - name: Install package with dev extras
         run: |
           python -m pip install --upgrade pip
+          python -m pip install torch --index-url https://download.pytorch.org/whl/cpu
           pip install -e ".[dev]"
       - name: Select lint scope (Python files changed by this change)
         id: scope
