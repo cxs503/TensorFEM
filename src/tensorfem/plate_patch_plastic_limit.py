@@ -1209,7 +1209,8 @@ def _step_rejection(w_new: float, moment_ratio: float, load_factor: float,
                 % (100.0 * share, previous.load_factor / 1e6, load_factor / 1e6,
                    previous.centre_deflection, w_new))
     if max_deflection_factor is not None:
-        elastic = load_factor * previous.centre_deflection / previous.load_factor
+        first = history[0]
+        elastic = load_factor * first.centre_deflection / first.load_factor
         if w_new > max_deflection_factor * elastic:
             return ("small-rotation guard: w = %.6g m exceeds %.3g x the elastic "
                     "prediction (%.6g m) at p = %.6g MPa"
@@ -1323,7 +1324,7 @@ def run_patch_plastic_path(a: float, b: float, t: float, *, young: float,
             continue
         reached = advance(target, previous, path.loading)
         if reached is None:
-            path.collapse_factor = previous
+            path.collapse_factor = path.loading[-1].load_factor if path.loading else None
             path.limit_point_searched = True
             break
         if path.ramp_truncated:
@@ -1331,12 +1332,6 @@ def run_patch_plastic_path(a: float, b: float, t: float, *, young: float,
             previous = reached
             break
         previous = reached
-        if max_deflection_factor is not None and len(path.loading) > 1:
-            first = path.loading[0]
-            elastic = previous * first.centre_deflection / first.load_factor
-            if path.loading[-1].centre_deflection > max_deflection_factor * elastic:
-                path.ramp_truncated = True
-                break
     else:
         path.ramp_completed = True
 

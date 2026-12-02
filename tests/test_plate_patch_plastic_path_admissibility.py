@@ -176,8 +176,27 @@ def test_integrator_refuses_to_commit_a_runaway_step():
     assert path.ramp_completed is False
     first = path.loading[0]
     k0 = first.centre_deflection / first.load_factor
-    last = path.loading[-1]
-    # every committed point respects the guard it was checked against
-    assert last.centre_deflection <= 1.05 * last.load_factor * k0 * (1.0 + 1e-9)
+    assert all(q.centre_deflection <= 1.05 * q.load_factor * k0 * (1.0 + 1e-9)
+               for q in path.loading)
     report = path_admissibility(path)
     assert report["admissible"] is True
+
+
+def test_exhausted_newton_bisection_reports_last_accepted_load(monkeypatch):
+    import tensorfem.plate_patch_plastic_limit as plate
+
+    solve = plate.solve_layered_shell4_increment
+
+    def limited_solve(model, load, end, *args, **kwargs):
+        if end > 3000.:
+            raise RuntimeError("forced Newton failure past 3000 Pa")
+        return solve(model, load, end, *args, **kwargs)
+
+    monkeypatch.setattr(plate, "solve_layered_shell4_increment", limited_solve)
+    path = run_patch_plastic_path(
+        A, B, T, young=E, poisson=NU, yield_stress=355e6, hardening=0.,
+        patch=(A, B), load_factors=[2000., 4000.], nx=2, ny=2, layers=3,
+        bisection_tolerance=0.02)
+    assert path.limit_point_searched
+    assert path.loading[-1].load_factor == 3000.
+    assert path.collapse_factor == path.loading[-1].load_factor
