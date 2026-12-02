@@ -1,0 +1,40 @@
+{
+  "code": "FEM-SENB-TPB1976-XVAL",
+  "title": "SENB three-point bend (a0/W=0.2, S=4W): LEFM peak load K_Ic=sqrt(E'*G_F) + ASTM E399 f(a/W), cross-solver",
+  "physics": "A single-edge-notched bend specimen under three-point bending; the LEFM peak load is fixed by K_Ic=sqrt(E'*G_F) (plane stress) with the Srawley-Gross / ASTM E399 shape factor, and the size-effect collapse is the Hillerborg (1976) virtual-crack signature.",
+  "params": {
+    "nu": 0.2,
+    "B_m": 0.33333,
+    "W_m": 0.33333,
+    "E_Pa": 30000000000.0,
+    "ft_Pa": 3000000.0,
+    "model": "Q4 plane-stress half-model, CMOD control, exponential/bilinear softening; W=l_ch=E*Gf/ft^2",
+    "Gf_J_m2": 100.0,
+    "S_over_W": 4.0,
+    "a0_over_W": 0.2
+  },
+  "ref": {
+    "K_Ic_Pa_sqrt": {
+      "value": 1732050.8,
+      "unit": "Pa^0.5",
+      "source": "K_Ic=sqrt(E'*G_F), plane stress E'=E (Hillerborg, Modeer & Petersson 1976 LEFM)",
+      "locator": "src/tensorfem/fictitious_crack.py:senb_lefm_peak_load"
+    },
+    "P_LEFM_N": {
+      "value": 70929.5,
+      "unit": "N",
+      "source": "P=K_Ic*B*W^1.5/(S*f(a/W)), W=l_ch=E*Gf/ft^2, a/W=0.2",
+      "locator": "src/tensorfem/fictitious_crack.py:senb_lefm_peak_load"
+    },
+    "f_aW": {
+      "value": 1.17488,
+      "unit": "dimensionless",
+      "source": "Srawley & Gross (1967) / ASTM E399-22 SENB closed form, a/W=0.2",
+      "locator": "src/tensorfem/fictitious_crack.py:senb_handbook_shape_factor"
+    }
+  },
+  "tolerance": {
+    "rel_tol": 0.1,
+    "quantity": "LEFM_peak_load_P"
+  }
+}

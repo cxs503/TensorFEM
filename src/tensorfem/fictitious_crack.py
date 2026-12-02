@@ -572,9 +572,13 @@ def build_influence_model(
     """
     W, S, B = geom.depth, geom.span, geom.thickness
     ny = int(nodes_y)
-    nx = max(4, int(round(2.4 * ny * (S - 0.5 * W) / W)))
+    # The half model runs from the symmetry plane (x = 0.5 W, a cosmetic offset)
+    # to the *support*, which sits a half-span S/2 away.  The full specimen is
+    # the mirror image, so its support-to-support distance is exactly S.
+    half_span = 0.5 * S
+    nx = max(4, int(round(2.4 * ny * half_span / W)))
     dy = W / ny
-    dx = (S - 0.5 * W) / nx
+    dx = half_span / nx
 
     xs = 0.5 * W + dx * np.arange(nx + 1)
     ys = dy * np.arange(ny + 1)
