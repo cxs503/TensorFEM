@@ -39,16 +39,18 @@ def test_inclined_plane_generates_membrane_stress_and_consistent_virtual_work(an
     torch.testing.assert_close(tangent @ direction, approx, rtol=1e-7, atol=0.02)
 
 
-def test_plastic_membrane_tangent_matches_a_perturbed_residual():
+@pytest.mark.parametrize("gauss_thickness", [False, True])
+def test_plastic_membrane_tangent_matches_a_perturbed_residual(gauss_thickness):
     nodes = torch.tensor([[0., 0., 0.], [1., 0., 0.], [1., 1., 0.], [0., 1., 0.]],
                          dtype=torch.float64)
     model = LayeredShell4Model(nodes=nodes, elements=torch.tensor([[0, 1, 2, 3]]),
                                young=210e9, poisson=.3, thickness=.02, yield_stress=355e6,
-                               hardening=2e9, layers=3)
+                               hardening=2e9, layers=3, gauss_thickness=gauss_thickness)
     state = LayeredShell4State.virgin(model).points[0]
     q = nodes.new_zeros(24)
     q[2::6] = .1 * nodes[:, 0] - .04 * nodes[:, 1]
     q[3::6], q[4::6] = -.04, -.1
+    q[4::6] += .05 * nodes[:, 0]
     _, tangent, _, updated = element_response(model, 0, q, state, geometric=True)
     assert min(point.alpha.item() for gauss in updated for point in gauss) > 0.
     direction = torch.linspace(-.3, .5, 24, dtype=nodes.dtype)

@@ -65,6 +65,14 @@ def layered_shell4_local_frame(
 
 @dataclass(frozen=True)
 class LayeredShell4Model:
+    """Flat shell with a midpoint stress output for every layer.
+
+    gauss_thickness integrates internal work with two J2 points per layer.
+    It takes precedence over the midpoint elastic correction (exact_thickness).
+    A midpoint-only initial state seeds both points with the same plastic strain
+    and hardening. Exact continuation of a Gauss run uses its full saved state.
+    """
+
     nodes: torch.Tensor
     elements: torch.Tensor
     young: float
@@ -77,6 +85,7 @@ class LayeredShell4Model:
     drilling_factor: float = 1e-6
     residual_stress: torch.Tensor | None = None
     exact_thickness: bool = False
+    gauss_thickness: bool = False  # two constitutive integration points per layer
 
     def validate(self) -> None:
         if self.nodes.ndim != 2 or self.nodes.shape[1] != 3:
@@ -101,6 +110,12 @@ class LayeredShell4Model:
     @property
     def n_dofs(self) -> int:
         return 6 * len(self.nodes)
+
+
+@dataclass(frozen=True)
+class _LayerState(J2State):
+    # The inherited fields retain the reported midpoint history.
+    quadrature_points: tuple[J2State, J2State]
 
 
 @dataclass(frozen=True)
@@ -290,30 +305,47 @@ def element_response(model: LayeredShell4Model, element: int, local_global: torc
             b[1, 2::6] = wy * grad[:, 1]
             b[2, 2::6] = wy * grad[:, 0] + wx * grad[:, 1]
         qstresses, qtrials = [], []
+        membrane_resultant = xy.new_zeros(3)
         for layer, z in enumerate(zvalues):
-            strain = generalized[:3] + z*generalized[3:]
+            previous = committed[q][layer]
             initial = None if residual is None else residual[element, q, layer]
+            strain = generalized[:3] + z * generalized[3:]
+            midpoint_tangent = (compute_tangent or model.exact_thickness) and not model.gauss_thickness
             stress, material, trial = plane_stress_j2_update(
-                strain, model, committed[q][layer], initial, tangent=compute_tangent or model.exact_thickness
-            )
-            bz = b[:3] + z*b[3:]
-            force += bz.T @ stress * det*dz
-            if model.exact_thickness:
-                # Mid-point rule in z is exact only for integrands linear in z:
-                # Int_layer z^2 dz = z_c^2 dz + dz^3/12.  Restoring the missing
-                # dz^3/12 term makes both the bending internal force and the
-                # bending stiffness independent of the layer count (exact in the
-                # elastic limit), instead of the (1 - 1/n^2) deficit of the
-                # mid-point rule.
-                force += b[3:].T @ (material @ generalized[3:]) * (det*dz**3/12.0)
-            if compute_tangent:
-                tangent += bz.T @ material @ bz * det*dz
+                strain, model, previous, initial, tangent=midpoint_tangent)
+            if model.gauss_thickness:
+                # Two Gauss points integrate elastic bending exactly. Separate
+                # committed histories give each fiber its own yielding/unloading.
+                # Midpoint history stays available to existing stress reporters.
+                offset = dz / (2 * math.sqrt(3))
+                histories = (previous.quadrature_points if isinstance(previous, _LayerState)
+                             else (previous, previous))
+                updated = []
+                for height, point in zip((z-offset, z+offset), histories):
+                    fiber_stress, fiber_tangent, fiber_state = plane_stress_j2_update(
+                        generalized[:3] + height * generalized[3:], model, point, initial,
+                        tangent=compute_tangent)
+                    bz = b[:3] + height * b[3:]
+                    force += bz.T @ fiber_stress * (det * dz / 2)
+                    if compute_tangent:
+                        tangent += bz.T @ fiber_tangent @ bz * (det * dz / 2)
+                        if geometric:
+                            membrane_resultant += fiber_stress * (dz / 2)
+                    updated.append(fiber_state)
+                trial = _LayerState(trial.plastic_strain, trial.alpha, (updated[0], updated[1]))
+            else:
+                bz = b[:3] + z*b[3:]
+                force += bz.T @ stress * det*dz
                 if model.exact_thickness:
-                    tangent += b[3:].T @ material @ b[3:] * (det*dz**3/12.0)
+                    force += b[3:].T @ (material @ generalized[3:]) * (det*dz**3/12.0)
+                if compute_tangent:
+                    tangent += bz.T @ material @ bz * det*dz
+                    if model.exact_thickness:
+                        tangent += b[3:].T @ material @ b[3:] * (det*dz**3/12.0)
             qstresses.append(stress); qtrials.append(trial)
         qstress = torch.stack(qstresses)
         if geometric and compute_tangent:
-            nx, ny, nxy = qstress.sum(dim=0) * dz
+            nx, ny, nxy = membrane_resultant if model.gauss_thickness else qstress.sum(dim=0) * dz
             membrane = torch.stack((torch.stack((nx, nxy)), torch.stack((nxy, ny))))
             tangent[2::6, 2::6] += grad @ membrane @ grad.T * det
         stresses.append(qstress); trial_points.append(tuple(qtrials))

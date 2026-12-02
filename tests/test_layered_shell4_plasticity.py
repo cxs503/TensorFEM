@@ -168,3 +168,17 @@ def test_exact_thickness_bending_is_independent_of_the_layer_count():
         deltas[layers] = float((f_exact - f_mid).abs().sum())
     assert deltas[3] > 0.0
     assert deltas[3] / deltas[9] == pytest.approx(9.0, rel=0.05)   # (1/3^2)/(1/9^2) = 9
+
+
+def test_gauss_thickness_committed_plastic_bending_replays_same_reaction():
+    from dataclasses import replace
+
+    model = replace(one_element(layers=4), gauss_thickness=True)
+    u = model.nodes.new_zeros((4, 6))
+    u[:, 4] = .08 * model.nodes[:, 0]
+    u[:, 3] = -.08 * model.nodes[:, 1]
+    state = LayeredShell4State.virgin(model)
+    force, _, _, state = assemble_layered_shell4(model, u.flatten(), state)
+    assert any(float(point.alpha) > 0 for point in state.points[0][0])
+    replay, _, _, _ = assemble_layered_shell4(model, u.flatten(), state)
+    torch.testing.assert_close(replay, force, atol=1e-9, rtol=1e-11)

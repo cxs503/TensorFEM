@@ -27,11 +27,12 @@ def reference(young, poisson, thickness, yield_stress, hardening, peak):
     return moment, residual
 
 
-def measure(layers, young, poisson, thickness, yield_stress, hardening, peak, exact_thickness):
+def measure(layers, young, poisson, thickness, yield_stress, hardening, peak, exact_thickness, gauss_thickness=False):
     xy = torch.tensor([[-.5, -.5], [.5, -.5], [.5, .5], [-.5, .5]], dtype=torch.float64)
     nodes = torch.cat((xy, xy.new_zeros(4, 1)), dim=1)
     model = LayeredShell4Model(nodes, torch.tensor([[0, 1, 2, 3]]), young, poisson,
-                               thickness, yield_stress, hardening, layers, exact_thickness=exact_thickness)
+                               thickness, yield_stress, hardening, layers, exact_thickness=exact_thickness,
+                               gauss_thickness=gauss_thickness)
     mode = xy.new_zeros(4, 6)
     mode[:, 3], mode[:, 4] = -xy[:, 1], xy[:, 0]
     direction = mode.flatten()
@@ -46,9 +47,14 @@ def measure(layers, young, poisson, thickness, yield_stress, hardening, peak, ex
     replay_moment, _ = evaluate(peak, history)
     residual = brentq(lambda curvature: evaluate(curvature, history)[0], 0, peak)
     zero_moment, unloaded = evaluate(residual, history)
-    max_alpha_change = max(abs(float(a.alpha - b.alpha)) for row, other in zip(history, unloaded)
-                           for a, b in zip(row, other))
-    return dict(layers=layers, exact_thickness=exact_thickness, peak_replay_delta_N=replay_moment-peak_moment,
+    alpha_changes = []
+    for row, other in zip(history, unloaded):
+        for a, b in zip(row, other):
+            for before, after in zip(getattr(a, "quadrature_points", (a,)),
+                                     getattr(b, "quadrature_points", (b,))):
+                alpha_changes.append(abs(float(before.alpha - after.alpha)))
+    max_alpha_change = max(alpha_changes)
+    return dict(layers=layers, exact_thickness=exact_thickness, gauss_thickness=gauss_thickness, peak_replay_delta_N=replay_moment-peak_moment,
                 peak_moment_N=peak_moment, residual_curvature_per_m=residual,
                 unloaded_moment_N=zero_moment, max_alpha_change_on_unload=max_alpha_change)
 
@@ -59,9 +65,9 @@ def study():
         parameters["young"] * parameters["thickness"] / 2)
     moment, residual = reference(**parameters, peak=peak)
     rows = []
-    for exact in (False, True):
+    for exact, gauss in ((False, False), (True, False), (False, True)):
         for layers in (4, 8, 9, 16, 32):
-            row = measure(layers, **parameters, peak=peak, exact_thickness=exact)
+            row = measure(layers, **parameters, peak=peak, exact_thickness=exact, gauss_thickness=gauss)
             row["relative_moment_error"] = row["peak_moment_N"] / moment - 1
             row["relative_residual_error"] = row["residual_curvature_per_m"] / residual - 1
             rows.append(row)
