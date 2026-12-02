@@ -388,8 +388,8 @@ def analyse() -> int:
             extrapolation["limit_infinity"] / bounds_free["yield_line"] - 1.0)
     if bounds_free:
         # The ledger acceptance is "limit load within 10 % of the Ilyushin/upper
-        # bound analysis".  No solver can satisfy that while the admissible
-        # bracket is wide, so the criterion itself is judged here.
+        # bound analysis".  A wide bracket leaves the upper-bound error
+        # unresolved even for an exact solver.
         # ``johansen_twist`` was added to the reference set after the first
         # artifacts were produced, so the analysis must not assume it: the
         # admissible upper bound is the tighter of the two when both exist and
@@ -409,8 +409,8 @@ def analyse() -> int:
                 gate["discriminative"]
         print(f"criterion gate: {gate['verdict']} "
               f"(bracket width {gate['bracket_width_ratio']:.2f}, needs "
-              f"<= {gate['required_width_ratio']:.3f}; best possible error "
-              f"{100 * gate['best_possible_relative_error']:.1f} %)")
+              f"< {gate['required_width_ratio']:.3f}; maximum bracket error "
+              f"{100 * gate['worst_possible_relative_error']:.1f} %)")
     (ART / "patch_plate_plastic_ladder_summary.json").write_text(
         json.dumps(summary, indent=2))
     for entry in summary["records"]:

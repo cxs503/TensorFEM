@@ -97,7 +97,8 @@ def test_discrimination_flags_a_bracket_too_wide_for_the_tolerance():
     gate = criterion_discrimination(upper=2.194, lower=0.6095, tolerance=0.10)
     assert gate["bracket_width_ratio"] == pytest.approx(2.194 / 0.6095)
     assert gate["required_width_ratio"] == pytest.approx(1.0 / 0.9)
-    assert gate["best_possible_relative_error"] == pytest.approx(
+    assert gate["best_possible_relative_error"] == 0.0
+    assert gate["worst_possible_relative_error"] == pytest.approx(
         1.0 - 0.6095 / 2.194)
     assert gate["discriminative"] is False
     assert gate["verdict"] == "not_discriminative"
@@ -121,10 +122,15 @@ def test_discrimination_rejects_inverted_or_degenerate_brackets():
 
 def test_anchor_bracket_is_not_discriminative_for_the_ledger_criterion():
     """GAP-PP-3 acceptance asks for <10 % against the upper bound; with the
-    admissible bracket of the anchor geometry no correct solver can satisfy it."""
+    admissible bracket of the anchor geometry the comparison is unresolved."""
     bracket = plastic_bound_bracket(A, B, T, SY, PATCH, terms=3)
     gate = criterion_discrimination(
         upper=bracket["tightest_admissible_upper"],
         lower=bracket["lower_strip"], tolerance=0.10)
     assert gate["verdict"] == "not_discriminative"
-    assert gate["best_possible_relative_error"] > 0.5
+    assert gate["worst_possible_relative_error"] > 0.5
+def test_exact_bracket_and_strict_tolerance_endpoint():
+    assert criterion_discrimination(1, 1, 0.1)["discriminative"]
+    boundary = criterion_discrimination(10, 9, 0.1)
+    assert not boundary["discriminative"]
+    assert boundary["worst_possible_relative_error"] == 0.1
