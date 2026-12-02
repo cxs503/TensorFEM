@@ -201,8 +201,9 @@ Shell4 在每个单元的四个平面 Gauss 点处外推上下表面应力。在
 | 16×8 | 853.140 | +6.830 | +2.437% |
 | 24×12 | 849.300 | +2.990 | +1.151% |
 | 32×16 | 847.982 | +1.672 | +0.696% |
+| 48×24 | 847.050 | +0.740 | +0.312% |
 
-32×16 的 Shell4 压力为 853.885 kPa。按相同位置取样后，仍比独立解高 5.902 kPa。可用 `PYTHONPATH=src OPENBLAS_NUM_THREADS=1 python scripts/verify_patch_ritz_yield.py --plate-theory mindlin --orders 12 --quadrature-factor 7 --samples 129` 复算，在命令后加 `--shell-gauss-grid 32 16` 切换到同点取样。四个 Gauss 网格都使用同一阶数与积分规则。[压力、峰值坐标、中心挠度与平衡残差](assets/gap_pp3_von_karman/ritz_mindlin_yield.json)
+32×16 的 Shell4 压力为 853.885 kPa。按相同位置取样后，仍比独立解高 5.902 kPa。可用 `PYTHONPATH=src OPENBLAS_NUM_THREADS=1 python scripts/verify_patch_ritz_yield.py --plate-theory mindlin --orders 12 --quadrature-factor 7 --samples 129` 复算，在命令后加 `--shell-gauss-grid 32 16` 切换到同点取样。48×24 的 Shell4 压力为 849.693 kPa，与同点参考相差 2.643 kPa。五个 Gauss 网格都使用同一阶数与积分规则。[压力、峰值坐标、中心挠度与平衡残差](assets/gap_pp3_von_karman/ritz_mindlin_yield.json)
 
 ## 稀疏切线矩阵与加卸载验证
 

@@ -252,6 +252,31 @@
       "shell4_pressure_Pa": 853884.5315936969,
       "sampling_shift_Pa": 1671.8057930257637,
       "shell4_minus_matched_reference_Pa": 5902.370292418054
+    },
+    {
+      "spectral_run": {
+        "plate_theory": "mindlin",
+        "modes_per_axis": 12,
+        "quadrature_per_axis": 84,
+        "shell_gauss_grid": [
+          48,
+          24
+        ],
+        "surface_yield_Pa": 847050.1189755176,
+        "strength_Pa": 374200000.0,
+        "computed_mises_Pa": 374200000.00005686,
+        "peak_xy_m": [
+          0.9911947972747838,
+          0.4911947972747839
+        ],
+        "relative_equilibrium_residual": 5.6685358292228605e-14,
+        "centre_displacement_m": 0.012286069373751244,
+        "linear_centre_compliance_m_Pa": 2.1951517314995044e-08,
+        "navier_compliance_m_Pa": 2.1832753574816604e-08
+      },
+      "shell4_pressure_Pa": 849693.163691602,
+      "sampling_shift_Pa": 739.7634672644781,
+      "shell4_minus_matched_reference_Pa": 2643.044716084376
     }
   ]
 }
