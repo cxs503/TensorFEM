@@ -1,0 +1,58 @@
+{
+  "mission_id": 29083,
+  "audited_mission": 25107,
+  "anchor_slug": "KBM-CLEAN-W1",
+  "repo": "TensorFEM",
+  "audited_commit": "9a541253 (m25107: matured mission deliverables) -> merge f7d8940d (PR #1375)",
+  "maturity_level": 0,
+  "disposition": "reopened: m25107 交付物为单篇设计文档 docs/kbm_clean_w1_report.md（119 行，PR #1375 仅此 1 文件）；无清洗管道实现代码/测试/运行工件/基准行/可复现命令；tensor_benchmark_cases 对 KBM-CLEAN-W1 为 0 行；锚件数据 papers/data/w32-2026-11-16/anchors.json 系 PR #1206(m23099) 先行合入非本单产物；原单未发布平台报告（report_id 空）；feature_ledger 验收（清洗规则可复跑+全量覆盖+剔除分类账数字可复算）未达成",
+  "evidence": {
+    "impl_files": [],
+    "entry": "",
+    "run_artifacts": [],
+    "tests": [],
+    "integration_callers": [],
+    "benchmark": {
+      "anchor_rows_in_tensor_benchmark_cases": 0,
+      "queried_by": "SELECT case_name,metric,tolerance FROM tensor_benchmark_cases WHERE anchor_slug='KBM-CLEAN-W1' -> (0 rows)",
+      "ref_vs_got": "n/a — 该锚无任何注册基准行；文档内 12/13、9/9、8/8 为自设目标，非外部基准",
+      "kb_entries_created": 0
+    },
+    "repro_cmd": "",
+    "external_anchor": [],
+    "impl_files_detail": [
+      "PR #1375 (f7d8940d) 仅合入 docs/kbm_clean_w1_report.md（119 行）——无任何 src/ 代码",
+      "文档声称 runner scripts/kbm_clean_w1_pipeline.py（本文件即产物）——该脚本不存在（find . -iname '*kbm_clean*' 仅命中文档自身）",
+      "papers/data/w32-2026-11-16/anchors.json 由 PR #1206 (m23099) 合入（git log --diff-filter=A 证实），非 m25107 产物"
+    ],
+    "run_artifacts_note": "m25107 无任何运行工件：无 runs/ 目录、无输出 JSON、无脚本；唯一交付物为设计文档",
+    "tests_note": "m25107 未新增任何测试；无 pytest 记录",
+    "integration_callers_note": "grep -rn 'kbm_clean' --include='*.py' 在 TensorFEM 仓内无任何引用（仅文档自身）",
+    "benchmark_note": "tensor_benchmark_cases 对 KBM-CLEAN-W1 为 0 行（唯一裁判）；tensor_kb_mining 该锚 kb_entries_created=0（无实际 KB 条目产出）",
+    "repro_cmd_note": "无可复现命令：文档自述的 pipeline 脚本不存在",
+    "external_anchor_note": "无文献/实验值/独立基准引用；锚件数值（如 ITTC-57）为闭式解但非本单复算",
+    "level_delta": "原单自述『清洗管道v1就绪』→ 机器可核实质 = L0（单篇设计文档）；无代码/测试/基准/复现",
+    "report_six_sections": {
+      "present": ["§0 结论摘要", "§1 案例介绍", "§2 清洗管道设计", "§3 计算结果", "§4 注意点", "§5 误差判定"],
+      "missing": ["结果图（无 png/figures 载荷，未写明纯文档无图理由）"],
+      "error_judgment_basis": "自设目标（13/13、9/9、8/8），非 tensor_benchmark_cases 外部基准"
+    },
+    "mission_meta": {
+      "report_id": "空（未发布平台报告）",
+      "acceptance_criteria": "[]（not_declared）",
+      "server_quality_audit": "gate_valid=false, key_present=false",
+      "feature_ledger_status": "KBM-CLEAN-W1 = open（未完成）"
+    },
+    "audit_artifacts": [
+      "docs/board_audit/m29083/AUDIT-m25107-KBM-CLEAN-W1.md",
+      "docs/board_audit/m29083/verdict_evidence_m25107.json"
+    ],
+    "notes": [
+      "BLOCKING: 三件套均不成立——run_artifacts 仅文档、benchmark 0 行、repro_cmd 脚本不存在",
+      "BLOCKING: 锚点总账验收未达成（feature_ledger status=open；tensor_kb_mining kb_entries_created=0）",
+      "MAJOR: 原单未发布平台报告（report_id 空），违反『报告未发=本单未完成』",
+      "MAJOR: 锚件数据 anchors.json 系 m23099 产物，本单仅引用不构成增量",
+      "INFO: 该锚在 TensorKnowledge 域（m15269 已判 L2 但 gate reopened），本单落 TensorFEM 仓为文档级"
+    ]
+  }
+}
