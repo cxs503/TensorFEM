@@ -1,0 +1,47 @@
+{
+  "impl_files": [
+    "src/tensorfem/lbm_shan_chen_mcmp.py"
+  ],
+  "impl_files_detail": "src/tensorfem/lbm_shan_chen_mcmp.py:217 class ShanChenMCMP (741 lines, D2Q9 NumPy float64, periodic); interaction_force:308, barycentric_velocity:335, step:356, run_reference_case:509, shan_chen_mcmp_evidence:695; REF_A/REF_B:98-118 (published lbmpy arrays), REFERENCE_PROVENANCE:120-135, THRESHOLD_REL_L2:549",
+  "entry": "examples/lbm_shan_chen_mcmp_barycentric_guo_xval_v2.py",
+  "entry_detail": "examples/lbm_shan_chen_mcmp_barycentric_guo_xval_v2.py:766 main() (1026 lines); tau_sensitivity_study:54, convergence_study:179, spurious_current_study:286",
+  "run_artifacts": [
+    "docs/assets/lbm_shan_chen_mcmp_barycentric_guo/results_v2.json",
+    "docs/assets/lbm_shan_chen_mcmp_barycentric_guo/fig5_tau_sensitivity.png",
+    "docs/assets/lbm_shan_chen_mcmp_barycentric_guo/fig6_convergence.png",
+    "docs/assets/lbm_shan_chen_mcmp_barycentric_guo/fig7_spurious_currents.png",
+    "docs/assets/lbm_shan_chen_mcmp_barycentric_guo/lbmpy_32x32_g6_400step.json",
+    "docs/assets/lbm_shan_chen_mcmp_barycentric_guo/lbm_refs/lbmpy_n32_g6.0_s400.json",
+    "docs/XVAL-LBM-SHAN-CHEN-MCMP-BARYCENTRIC-GUO.md"
+  ],
+  "tests": [
+    "tests/test_lbm_shan_chen_mcmp.py"
+  ],
+  "tests_detail": "35 tests (9 base + 6 symmetric-tau + 3 asymmetric-tau + 1 tau-independence + 5 spurious-current + 2 convergence + 9 mass/stability); auditor independent re-run on this machine: 35/35 PASSED in 68.04s (pytest 9.2.0, numpy 2.4.6)",
+  "integration_callers": [
+    "src/tensorfem/benchmark_registry.py:625"
+  ],
+  "integration_callers_detail": "src/tensorfem/benchmark_registry.py:625 'from .lbm_shan_chen_mcmp import shan_chen_mcmp_evidence'; :628 'out.extend(shan_chen_mcmp_evidence())' -- 3 registered evidence rows (lbm.mcmp_shan_chen.interface_density / dense_peak_density / total_mass_a) fed into the platform benchmark evidence registry",
+  "benchmark": {
+    "case": "64x64 D2Q9, g_ab=g_ba=6.0, tau=1.0, step IC rho_a=0.1/0.9, 1000 steps, periodic",
+    "ref": "published lbmpy arrays REF_A/REF_B (src/tensorfem/lbm_shan_chen_mcmp.py:98-118), origin lbm-principles-practice/code/chapter9/shanchen.cpp (nsteps=1000, nfluids=2, gA=0); sha256_ref_a=11456c100b457f82569d0d831866a5bf994333794dc156726a9b52b0586e7c53 (BIT-EXACT with OSS test literal per prior audit verdict 765)",
+    "got": "TensorFEM NumPy implementation (src/tensorfem/lbm_shan_chen_mcmp.py)",
+    "rel_l2_a": 8.069876684090547e-07,
+    "rel_l2_b": 8.069876684090549e-07,
+    "rel_linf_a": 2.5394360142218085e-06,
+    "mass_a_rel_drift": 5.707e-14,
+    "tolerance": 0.15,
+    "verdict": "PASS: rel_l2_a=8.07e-07 << 0.15 (1.9e5x margin); anchor_passed=True",
+    "auditor_independent_rerun": "cluster job cj6997 (node n330, rc=0, wall 176.7s): REPRO_ANCHOR_REL_L2_A=8.069876684090548e-07 (machine-precision match to committed 8.069876684090547e-07), REPRO_GOLDEN_N32=5.203188936262628e-14 (committed 5.203188936262728e-14); local pytest 35/35 pass 68s",
+    "error_analysis": "scheme ladder 6 arms (validated arm rel_l2=4.85e-02, defect D1 diverged@26, D2=4.68e-01, tau-shift=5.76e-01, self-vel=5.83e-02, no-Guo=3.24e-01); golden study 5 cases rel_l2~5e-14; tau sensitivity 15 cases stable mass-drift~1e-14; convergence n=32/48/64/96 rel_l2_vs_fine 1.86e-01/1.14e-01/4.65e-02; spurious currents 12 cases max|u|<0.01",
+    "benchmark_table_gap": "tensor_benchmark_cases WHERE anchor_slug='XVAL-LBM-SHAN-CHEN-MCMP-BARYCENTRIC-GUO' -> 0 rows (psql -d tensorplatform, 2026-12-02 by auditor): the sole-arbiter table has no row; benchmark verified via committed artifacts + auditor independent re-run instead. RECOMMEND: register the case to close the loop."
+  },
+  "repro_cmd": "PYTHONPATH=src python3 examples/lbm_shan_chen_mcmp_barycentric_guo_xval_v2.py",
+  "repro_cmd_verified": "auditor re-run cluster cj6997 rc=0, numbers reproduced to machine precision; unit tests: PYTHONPATH=src python3 -m pytest tests/test_lbm_shan_chen_mcmp.py -q (35/35 pass)",
+  "external_anchor": "lssfau/lbmpy tests/shan_chen/test_shan_chen_two_component.py (array origin lbm-principles-practice/code/chapter9/shanchen.cpp, nsteps=1000, noutput=1000, nfluids=2, gA=0); sha256_oss_test_file=7e88e89825a34a56e79723fa670a1114926d6282766bf98b918849577fa63415",
+  "pr": "TensorFEM PR #1319 (merged 2026-11-17, merge commit 455141a4)",
+  "level_rationale": "L4: real 741-line D2Q9 MCMP Shan-Chen kernel (input->compute->output, L2) + platform integration via benchmark_registry.py (L3) + complete benchmark case (64x64/1000-step anchor, rel_l2=8.07e-07 vs published C++ ref, 1.9e5x margin under the 15% gate) + thorough error analysis (ladder/golden/tau/convergence/spurious) + machine-precision reproducibility (auditor re-run cj6997 + 35/35 tests). NOT L5 (no external_anchor execution on this machine; the live-lbmpy check is a transcription self-consistency at 3e-15, and the OSS test itself still fails on lbmpy 2.0 per prior audit). Caveat: benchmark table (tensor_benchmark_cases) has 0 rows for this anchor -- the sole-arbiter table is empty, so L4 rests on committed artifacts + auditor independent re-run, not the table; registration recommended.",
+  "overstated_claims": [
+    "LOW: doc section 1 'The reference was re-executed live for this delivery' -- the live check runs tools/lbmpy_shan_chen_live_ref.py, a transcription of the OSS algorithm (only the get_weights API fix), not the OSS test itself; it is a self-consistency check (3.1e-15 vs stored golden), not an independent verification. The independent anchor is the published C++ array REF_A (8.07e-07 agreement), which is real."
+  ]
+}
