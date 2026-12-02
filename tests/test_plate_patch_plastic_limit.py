@@ -557,3 +557,18 @@ def test_first_harmonic_yield_at_supported_square_corner():
     r = analytic_first_yield_pressure(1., 1., T, E, 0., FY, (1., 1.), terms=1, grid=8)
     assert all(x in (0., 1.) for x in r["location"])
     assert r["pressure"] == pytest.approx(FY / expected_stress)
+
+
+def test_hardened_section_bound_uses_local_layer_flow_strength():
+    from types import SimpleNamespace
+    from tensorfem.plate_patch_plastic_limit import _section_capacity_check
+    model = SimpleNamespace(thickness=2., yield_stress=100., layers=2, hardening=20.)
+    # First section has both outer layers hardened to 120 Pa. The other is virgin.
+    alpha = torch.tensor([[[1., 1.], [0., 0.]]], dtype=torch.float64)
+    stress = torch.zeros((1, 2, 2, 3), dtype=alpha.dtype)
+    stress[0, 0, :, 0] = torch.tensor([-120., 120.])
+    stress[0, 1, :, 0] = torch.tensor([-105., 105.])
+    peak, critical, bound = _section_capacity_check(stress, alpha, model)
+    assert (peak, critical, bound) == pytest.approx((1.2, 1.05, 1.0))
+    stress[0, 1, :, 0] *= 0.
+    assert _section_capacity_check(stress, alpha, model) == pytest.approx((1.2, 1.2, 1.2))

@@ -335,10 +335,9 @@ def section_moment_capacity(thickness: float, yield_stress: float,
         m_p,n = sum_k sigma_y |z_k| (t/n) = m_p * rho(n),
         rho(n) = 1 - 1/n^2   (n odd),   rho(n) = 1   (n even)
 
-    (``n = 3`` gives the 8/9 = 0.889 that shows up as a saturation plateau in
-    :func:`max_section_moment_ratio`).  Every limit load computed on a layered
-    section is therefore multiplied by ``rho``; even layer counts remove the
-    deficit exactly, which is why the certification ladders use ``n = 4`` / 8.
+    Three layers give a capacity ratio of 8/9 for a perfectly plastic
+    section. Even layer counts integrate the initial plastic moment exactly.
+    Isotropic hardening changes the flow strength of each yielded layer.
     """
     if layers < 1:
         raise ValueError("layers must be >= 1")
@@ -366,16 +365,32 @@ def max_section_moment_ratio(stress: torch.Tensor, thickness: float,
         ``sqrt(Mx^2 - Mx My + My^2 + 3 Mxy^2) / m_p``
 
     i.e. the von Mises form of the moment tensor normalised by the *exact*
-    ``m_p = sigma_y t^2/4``.  A value of ``1`` means a fully plastic section.
+    ``m_p = sigma_y t^2/4``.  A value of ``1`` equals the continuum initial plastic moment.
     """
+    ratios, _ = _section_moment_ratios(stress, thickness, yield_stress, layers)
+    return float(ratios.max())
+
+
+def _section_moment_ratios(stress, thickness, yield_stress, layers):
+    """Local Mises moment ratios and normalized layer integration weights."""
     dz = thickness / layers
-    z = torch.tensor([-0.5 * thickness + (k + 0.5) * dz for k in range(layers)],
-                     dtype=stress.dtype, device=stress.device)
-    moment = (stress * z.view(1, 1, layers, 1)).sum(dim=2) * dz
-    mx, my, mxy = moment[..., 0], moment[..., 1], moment[..., 2]
-    invariant = torch.sqrt(torch.clamp(mx ** 2 - mx * my + my ** 2 + 3.0 * mxy ** 2,
-                                       min=0.0))
-    return float(invariant.max()) / plastic_moment(thickness, yield_stress)
+    z = (torch.arange(layers, device=stress.device, dtype=stress.dtype) + .5) * dz - thickness / 2
+    weights = z * (dz / plastic_moment(thickness, yield_stress))
+    moment = (stress * weights[:, None]).sum(dim=2)
+    mx, my, mxy = moment.unbind(-1)
+    ratios = (mx**2 - mx*my + my**2 + 3*mxy**2).clamp_min(0.).sqrt()
+    return ratios, weights
+
+
+def _section_capacity_check(stress, alpha, model):
+    """Return the peak ratio and the ratio/bound at the most critical in-plane point."""
+    ratios, weights = _section_moment_ratios(stress, model.thickness, model.yield_stress, model.layers)
+    # Triangle inequality for the von Mises norm of the weighted layer stresses.
+    # Each layer's current J2 radius includes its own accumulated hardening.
+    capacities = ((model.yield_stress + model.hardening * alpha) * weights.abs()).sum(dim=-1)
+    # With one mid-plane layer both the capacity and the bending moment vanish.
+    critical = (ratios / capacities.clamp_min(torch.finfo(ratios.dtype).tiny)).argmax()
+    return float(ratios.max()), float(ratios.flatten()[critical]), float(capacities.flatten()[critical])
 
 
 def _patch_mechanism_volume_ratio(a: float, b: float, patch: tuple[float, float]) -> float:
@@ -823,6 +838,8 @@ class PatchPathPoint:
     max_surface_mises: float = 0.0
     #: peak section-moment invariant ``|M|/m_p`` (1.0 = fully plastic section)
     max_moment_ratio: float = 0.0
+    critical_moment_ratio: float | None = None
+    critical_capacity_ratio: float | None = None
 
 
 @dataclass
@@ -968,26 +985,11 @@ def path_admissibility(path: "PatchPath", *,
                        tolerance: float = 1e-3) -> dict:
     """Physical-admissibility gate for a load-deflection path.
 
-    Why this exists
-    ---------------
-    :func:`limit_load_from_path` fits two tangent lines to *whatever* it is
-    given, including a path whose last step is not an equilibrium state of the
-    layer model at all.  Two such states were measured on the anchored
-    ice-structure ladder (``artifacts/patch_plate_plastic_ladder_nx12_free.json``,
-    queue job ``cj3424``):
-
-    * the peak section-moment invariant exceeded the section capacity
-      (``|M|/m_p = 1.077`` at ``n = 4`` layers, whose capacity ratio is exactly
-      ``1.0``) -- a converged return mapping cannot leave the section;
-    * the centre deflection amplified ``1.9e3`` times in one load step
-      (``0.0696 m -> 133.5 m`` on a 20 mm plate, ``max alpha = 35.4``), i.e. the
-      Newton solver "converged" onto a non-equilibrium branch.
-
-    On that path the two-line rule still returned ``1.825 MPa`` with a
-    plausible 6.8 % criteria spread; removing the bad point makes the same rule
-    return a *negative* limit load.  The reported number was therefore produced
-    entirely by the inadmissible point -- fail-open.  This gate lets the callers
-    (and :func:`limit_load_from_path`) withhold the number instead.
+    Compare the moment with the weighted layer flow strengths at the most
+    heavily utilized integration point. Legacy histories without that pair
+    use the initial section capacity. An explicit capacity_ratio applies a
+    fixed cap to the maximum moment in every step. Check the deflection and
+    finite path data before passing the history to the limit-load extractor.
 
     Returns ``{"admissible": bool, "violations": [str, ...],
     "capacity_ratio": float|None, "max_moment_ratio": float|None}``.
@@ -1003,11 +1005,13 @@ def path_admissibility(path: "PatchPath", *,
             violations.append(
                 f"non-finite step at p = {q.load_factor:.6g}")
             continue
-        if q.max_moment_ratio > (capacity if capacity is not None else 1.0) * (1.0 + tolerance):
-            violations.append(
-                f"section capacity exceeded: |M|/m_p = {q.max_moment_ratio:.6f} > "
-                f"capacity {capacity if capacity is not None else 1.0:.6f} "
-                f"at p = {q.load_factor:.6g}")
+        ratio = q.max_moment_ratio
+        bound = capacity if capacity is not None else 1.0
+        if capacity_ratio is None and q.critical_capacity_ratio is not None:
+            ratio, bound = q.critical_moment_ratio, q.critical_capacity_ratio
+        if ratio is None or not math.isfinite(ratio) or not math.isfinite(bound) or ratio > bound * (1.0 + tolerance):
+            violations.append(f"section capacity exceeded: moment ratio {ratio} vs "
+                              f"capacity {bound:.6f} at p = {q.load_factor:.6g}")
         peak_moment = (q.max_moment_ratio if peak_moment is None
                        else max(peak_moment, q.max_moment_ratio))
         if previous is not None:
@@ -1182,12 +1186,12 @@ def _step_rejection(w_new: float, moment_ratio: float, load_factor: float,
                     max_deflection_factor: float | None) -> str | None:
     """Reason to refuse committing a converged step, or ``None`` if it is sound.
 
-    The layer model cannot leave the section shell ``|M| <= m_p,layers`` and a
+    Each section must respect the bound from its current layer flow strengths, and a
     small-rotation plate cannot gain an order of magnitude of deflection in one
     load step, so either event means the Newton iterate is not an equilibrium
     state of this model.
     """
-    if not (math.isfinite(w_new) and math.isfinite(moment_ratio)):
+    if not all(math.isfinite(value) for value in (w_new, moment_ratio, capacity_ratio)):
         return "non-finite state in the increment"
     if moment_ratio > capacity_ratio * (1.0 + 1e-3):
         return (f"section capacity exceeded: |M|/m_p = {moment_ratio:.6f} > "
@@ -1256,8 +1260,6 @@ def run_patch_plastic_path(a: float, b: float, t: float, *, young: float,
     state = LayeredShell4State.virgin(model)
     u = torch.zeros(model.n_dofs, dtype=model.nodes.dtype)
     centre = _centre_node(info)
-    capacity_ratio = section_moment_capacity(
-        model.thickness, model.yield_stress, model.layers)["ratio"]
 
     def advance(target: float, current: float, history: list[PatchPathPoint]) -> float | None:
         nonlocal state, u
@@ -1284,9 +1286,9 @@ def run_patch_plastic_path(a: float, b: float, t: float, *, young: float,
             # anchored ladder: 0.0696 m -> 133.5 m, |M|/m_p = 1.077; the
             # committed point produced a +20.5 % "limit load").
             w_new = float(step.displacement[6 * centre + 2])
-            moment_ratio = max_section_moment_ratio(
-                step.stress, model.thickness, model.yield_stress, model.layers)
-            rejection = _step_rejection(w_new, moment_ratio, end, history,
+            moment_ratio, critical_ratio, capacity_ratio = _section_capacity_check(
+                step.stress, step.alpha, model)
+            rejection = _step_rejection(w_new, critical_ratio, end, history,
                                         capacity_ratio, max_deflection_factor)
             if rejection is not None:
                 # A rejected *state* is not a rejected *load level*: the
@@ -1309,7 +1311,8 @@ def run_patch_plastic_path(a: float, b: float, t: float, *, young: float,
             history.append(PatchPathPoint(
                 end, w_new, float(torch.max(step.alpha)),
                 surface_extrapolated_mises(step.stress, model.thickness),
-                moment_ratio))
+                moment_ratio, critical_moment_ratio=critical_ratio,
+                critical_capacity_ratio=capacity_ratio))
             current = end
         return current
 
@@ -1370,12 +1373,13 @@ def run_patch_plastic_path(a: float, b: float, t: float, *, young: float,
                     stack.append((seg_start, mid))
                     continue
                 state, u = step.state, step.displacement
+                peak_ratio, critical_ratio, capacity_ratio = _section_capacity_check(step.stress, step.alpha, model)
                 path.unloading.append(PatchPathPoint(
                     load_factor=seg_end, centre_deflection=float(u[6 * centre + 2]),
                     max_alpha=float(torch.max(step.alpha)),
                     max_surface_mises=surface_extrapolated_mises(step.stress, model.thickness),
-                    max_moment_ratio=max_section_moment_ratio(step.stress, model.thickness,
-                                                             model.yield_stress, model.layers)))
+                    max_moment_ratio=peak_ratio, critical_moment_ratio=critical_ratio,
+                    critical_capacity_ratio=capacity_ratio))
             return end
 
         for k in range(1, unload_steps + 1):
@@ -1472,7 +1476,9 @@ def plate_capacity_summary(a: float, b: float, t: float, *, young: float,
         phase: [
             {"pressure_Pa": step.load_factor, "centre_deflection_m": step.centre_deflection,
              "max_alpha": step.max_alpha, "extrapolated_surface_mises_Pa": step.max_surface_mises,
-             "max_moment_ratio": step.max_moment_ratio}
+             "max_moment_ratio": step.max_moment_ratio,
+             "critical_moment_ratio": step.critical_moment_ratio,
+             "critical_capacity_ratio": step.critical_capacity_ratio}
             for step in steps
         ]
         for phase, steps in (("loading", path.loading), ("unloading", path.unloading))

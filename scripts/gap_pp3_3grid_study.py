@@ -199,7 +199,8 @@ def headers() -> dict:
         # not by a discretisation error) -- recorded here, not re-derived by the
         # consumer.
         "configuration": {"geometric": True, "inplane_restrained": True,
-                          "first_yield_reference_comparable": False},
+                          "first_yield_reference_comparable": False,
+                          "section_admissibility": "local_layer_flow_strength"},
         "unload_steps_requested": UNLOAD_STEPS,
         "unload_target_Pa": 0.0,
         "load_ladder_Pa": ladder,
