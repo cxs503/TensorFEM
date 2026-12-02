@@ -88,6 +88,45 @@ def richardson_limit(errors: list[float], h: list[float]) -> float | None:
 # ---------------------------------------------------------------------------
 # the audit
 # ---------------------------------------------------------------------------
+def audit_load_history(findings, name, mesh, bundle):
+    """Independently compare reported measurements with accepted pressure steps."""
+    history = mesh.get("load_history")
+    if not isinstance(history, dict):
+        _finding(findings, f"H-history[{name}]", BLOCKING, False, "missing load/unload history")
+        return
+    try:
+        loading, unloading = history["loading"], history["unloading"]
+        legacy = [[p["pressure_Pa"], p["centre_deflection_m"], p["max_alpha"]] for p in loading]
+        rows_ok = all(math.isfinite(p[k]) for p in loading + unloading for k in
+                      ("pressure_Pa", "centre_deflection_m", "max_alpha",
+                       "extrapolated_surface_mises_Pa", "max_moment_ratio"))
+        _finding(findings, f"H-loading[{name}]", BLOCKING,
+                 bool(loading) and rows_ok and legacy == [list(p) for p in mesh["path"]],
+                 "compare accepted loading samples to the archived path")
+        strength = bundle["material"]["yield_stress_MPa"] * 1.e6
+        for i, point in enumerate(loading):
+            stress = point["extrapolated_surface_mises_Pa"]
+            if stress > strength:
+                pressure = point["pressure_Pa"]
+                if i:
+                    prev = loading[i-1]
+                    fraction = (strength - prev["extrapolated_surface_mises_Pa"]) / (stress - prev["extrapolated_surface_mises_Pa"])
+                    pressure = prev["pressure_Pa"] + fraction * (pressure - prev["pressure_Pa"])
+                _finding(findings, f"H-surface-yield[{name}]", BLOCKING,
+                         _close(pressure, mesh["first_yield_factor"], abs_tol=ABS_TOL_PRESSURE),
+                         f"interpolated surface-stress crossing at {pressure:.9g} Pa")
+                break
+        residual = unloading[-1]["centre_deflection_m"] if unloading else None
+        complete = (bool(unloading) and mesh["unload_failure"] is None
+                    and _close(unloading[-1]["pressure_Pa"], bundle["unload_target_Pa"], abs_tol=ABS_TOL_PRESSURE)
+                    and mesh["unload_converged_steps"] == bundle["unload_steps_requested"])
+        _finding(findings, f"H-unloading[{name}]", BLOCKING,
+                 _close(residual, mesh["permanent_deflection"]) and complete == mesh["permanent_set_valid"],
+                 f"last accepted deflection {residual} m, unload target reached {complete}")
+    except (KeyError, TypeError, ValueError, IndexError) as error:
+        _finding(findings, f"H-history[{name}]", BLOCKING, False, f"incomplete history: {error}")
+
+
 def audit_bundle(bundle: dict) -> dict:
     findings: list[dict] = []
     case = bundle.get("case")
@@ -112,6 +151,8 @@ def audit_bundle(bundle: dict) -> dict:
 
     # --- per mesh algebraic identities -----------------------------------
     for name, m in meshes.items():
+        if "unload_target_Pa" in bundle or "load_history" in m:
+            audit_load_history(findings, name, m, bundle)
         err = m.get("first_yield_error")
         fyf = m.get("first_yield_factor")
         if err is not None and fyf is not None and p_y:

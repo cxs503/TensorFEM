@@ -196,3 +196,14 @@ class TestMergeReproducesCriteria:
         # with a single mesh the mesh-limit claim must be None, not True
         assert merged["criteria"]["transition_lt_5pct"]["met_in_mesh_limit"] is False
         assert merged["criteria"]["transition_lt_5pct"]["extrapolated_error"] is None
+
+def test_merge_preserves_legacy_unloading_metadata_and_rejects_mixed_controls(tmp_path):
+    first, second = tmp_path / "first.json", tmp_path / "second.json"
+    legacy = headers()
+    del legacy["unload_target_Pa"], legacy["unload_steps_requested"]
+    first.write_text(json.dumps(legacy))
+    merged, _, _ = load_shards([str(first)])
+    assert "unload_target_Pa" not in merged
+    second.write_text(json.dumps(headers()))
+    with pytest.raises(ValueError, match="unload_target_Pa"):
+        load_shards([str(first), str(second)])

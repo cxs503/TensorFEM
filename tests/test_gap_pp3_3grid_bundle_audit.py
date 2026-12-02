@@ -338,3 +338,29 @@ def test_committed_limit_criteria_uses_the_measured_not_the_withheld_value(commi
     assert mesh["limit_load_measured"] is not None, "finest mesh limit must be measured"
     assert committed["criteria"]["limit_lt_10pct"]["limit_measured"] == \
         pytest.approx(mesh["limit_load_measured"], rel=1e-12)
+
+
+@pytest.mark.parametrize("corruption", [None, "yield", "residual", "target", "missing"])
+def test_rebuild_measurements_from_accepted_path(corruption):
+    from audit_gap_pp3_3grid_bundle import audit_load_history
+
+    def point(p, w, stress):
+        return dict(pressure_Pa=p, centre_deflection_m=w, max_alpha=0.,
+                    extrapolated_surface_mises_Pa=stress, max_moment_ratio=0.)
+    loading = [point(10, .1, 80.), point(20, .3, 130.)]
+    unloading = [point(0, .08, 30.)]
+    meta = dict(material={"yield_stress_MPa": .0001}, unload_target_Pa=0., unload_steps_requested=1)
+    mesh = dict(load_history=dict(loading=loading, unloading=unloading),
+                path=[[10, .1, 0.], [20, .3, 0.]], first_yield_factor=14., permanent_deflection=.08,
+                permanent_set_valid=True, unload_failure=None, unload_converged_steps=1)
+    if corruption == "yield":
+        mesh["first_yield_factor"] = 15.
+    elif corruption == "residual":
+        mesh["permanent_deflection"] = .07
+    elif corruption == "target":
+        unloading[-1]["pressure_Pa"] = 1.
+    elif corruption == "missing":
+        del mesh["load_history"]
+    findings = []
+    audit_load_history(findings, "test", mesh, meta)
+    assert all(f["ok"] for f in findings) == (corruption is None)

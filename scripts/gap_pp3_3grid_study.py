@@ -200,6 +200,8 @@ def headers() -> dict:
         # consumer.
         "configuration": {"geometric": True, "inplane_restrained": True,
                           "first_yield_reference_comparable": False},
+        "unload_steps_requested": UNLOAD_STEPS,
+        "unload_target_Pa": 0.0,
         "load_ladder_Pa": ladder,
         "meshes": {},
         "criteria": {},
@@ -250,6 +252,8 @@ def run_mesh(nx: int, ny: int, results: dict) -> dict:
         "permanent_deflection": summary["fe_permanent_deflection"],
         "permanent_set_valid": summary["fe_permanent_set_valid"],
         "unload_failure": fe["unload_failure"],
+        "load_history": fe["load_history"],
+        "unload_converged_steps": fe["unload_converged_steps"],
         "path_points": len(fe["path"]),
         "path": fe["path"],
         "seconds": round(time.time() - t0, 1),

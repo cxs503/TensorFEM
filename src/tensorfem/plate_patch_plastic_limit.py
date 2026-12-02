@@ -1367,9 +1367,11 @@ def run_patch_plastic_path(a: float, b: float, t: float, *, young: float,
                     continue
                 state, u = step.state, step.displacement
                 path.unloading.append(PatchPathPoint(
-                    seg_end, float(u[6 * centre + 2]), float(torch.max(step.alpha)),
-                    max_section_moment_ratio(step.stress, model.thickness,
-                                             model.yield_stress, model.layers)))
+                    load_factor=seg_end, centre_deflection=float(u[6 * centre + 2]),
+                    max_alpha=float(torch.max(step.alpha)),
+                    max_surface_mises=surface_extrapolated_mises(step.stress, model.thickness),
+                    max_moment_ratio=max_section_moment_ratio(step.stress, model.thickness,
+                                                             model.yield_stress, model.layers)))
             return end
 
         for k in range(1, unload_steps + 1):
@@ -1460,6 +1462,17 @@ def plate_capacity_summary(a: float, b: float, t: float, *, young: float,
                                    inplane_restrained=inplane_restrained)
     fe_sigma_per_pa = probe.loading[0].max_surface_mises / probe.loading[0].load_factor
     bias = fe_sigma_per_pa / elastic["sigma_eq_per_pa"] - 1.0
+    # Preserve both accepted branches and the surface-stress samples needed to
+    # reconstruct yield independently of the reported scalar measurements.
+    load_history = {
+        phase: [
+            {"pressure_Pa": step.load_factor, "centre_deflection_m": step.centre_deflection,
+             "max_alpha": step.max_alpha, "extrapolated_surface_mises_Pa": step.max_surface_mises,
+             "max_moment_ratio": step.max_moment_ratio}
+            for step in steps
+        ]
+        for phase, steps in (("loading", path.loading), ("unloading", path.unloading))
+    }
     fe = {
         "elastic_bias": bias,
         "fe_surface_mises_per_pa": fe_sigma_per_pa,
@@ -1471,6 +1484,7 @@ def plate_capacity_summary(a: float, b: float, t: float, *, young: float,
                             else path.loading[-1].load_factor),
         "collapse_is_limit_point": path.collapse_is_limit_point,
         "ramp_completed": path.ramp_completed,
+        "load_history": load_history,
         "unload_converged_steps": path.unload_converged_steps,
         "unload_failure": path.unload_failure,
         "peak_centre_deflection": path.loading[-1].centre_deflection,

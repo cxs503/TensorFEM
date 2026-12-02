@@ -172,3 +172,21 @@ class TestCapacitySummaryLimitReporting:
         if path.limit_point_searched:
             assert path.collapse_is_limit_point, (
                 "a searched limit point must be reported as a limit point")
+
+def test_elastic_unloading_recovers_same_stress_and_moment_at_same_pressure():
+    summary = plate_capacity_summary(
+        2., 1., .02, young=206e9, poisson=.3, grade="DH36", temperature_c=-20.,
+        patch=(2., 1.), hardening=1e9, load_factors=[100., 200.],
+        nx=4, ny=4, layers=3, unload_steps=2,
+    )
+    h = summary["fe"]["load_history"]
+    first, peak = h["loading"]
+    same, zero = h["unloading"]
+    for key in ("centre_deflection_m", "extrapolated_surface_mises_Pa", "max_moment_ratio"):
+        assert first[key] > 0.
+        assert peak[key] == pytest.approx(2 * first[key], rel=1.e-9)
+        assert same[key] == pytest.approx(first[key], rel=1.e-9)
+    assert same["pressure_Pa"] == first["pressure_Pa"] == 100.
+    assert zero["pressure_Pa"] == 0.
+    assert zero["centre_deflection_m"] == pytest.approx(0., abs=1.e-14)
+    assert summary["fe_permanent_set_valid"]

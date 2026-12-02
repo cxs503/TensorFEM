@@ -31,6 +31,9 @@ from gap_pp3_3grid_study import OUT, finalize, headers, write  # noqa: E402
 
 def load_shards(paths: list[str]) -> tuple[dict, list[str], list[str]]:
     merged = headers()
+    common = None
+    controls = ("case", "material", "analytic", "bounds", "configuration",
+                "load_ladder_Pa", "unload_target_Pa", "unload_steps_requested")
     used, missing = [], []
     for path in paths:
         if not os.path.exists(path):
@@ -38,11 +41,21 @@ def load_shards(paths: list[str]) -> tuple[dict, list[str], list[str]]:
             continue
         with open(path) as handle:
             shard = json.load(handle)
+        settings = {key: shard[key] for key in controls if key in shard}
+        if common is None:
+            common = settings
+            # In particular, older archives did not record the unloading target.
+            for key in controls:
+                merged.pop(key, None)
+            merged.update(common)
+        elif settings != common:
+            changed = [key for key in controls if (key in settings) != (key in common)
+                       or settings.get(key) != common.get(key)]
+            raise ValueError(f"{path}: incompatible shard controls {changed}")
         for name, entry in shard.get("meshes", {}).items():
+            if name in merged["meshes"] and merged["meshes"][name] != entry:
+                raise ValueError(f"{path}: conflicting results for mesh {name}")
             merged["meshes"][name] = entry
-        for key in ("case", "material", "analytic", "load_ladder_Pa"):
-            if key in shard:
-                merged[key] = shard[key]
         used.append(os.path.basename(path))
     return merged, used, missing
 
