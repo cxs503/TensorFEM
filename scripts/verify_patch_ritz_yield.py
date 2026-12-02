@@ -71,13 +71,20 @@ def rotation_basis(x, y, order):
 
 
 class RitzPlate:
-    def __init__(self, order, quadrature, plate_theory="kirchhoff"):
+    def __init__(self, order, quadrature, plate_theory="kirchhoff", fold_quadrature=False):
         if order < 1 or quadrature < 4 * order:
             raise ValueError(
                 "use positive order and at least four quadrature points per retained mode"
             )
         self.order = order
         z, weights = np.polynomial.legendre.leggauss(quadrature)
+        if fold_quadrature:
+            # Every energy product is even about each midline in this basis.
+            # Pair the original Gauss nodes; an odd rule has one unpaired centre.
+            pairs = quadrature // 2
+            weights = weights[:quadrature - pairs].copy()
+            weights[:pairs] *= 2.
+            z = z[:len(weights)]
         x, y = np.meshgrid((z + 1) * A / 2, (z + 1) * B / 2, indexing="ij")
         self.weights = (np.outer(weights, weights) * A * B / 4).ravel()
         self.fields = basis(x.ravel(), y.ravel(), order)
@@ -192,10 +199,10 @@ def gauss_positions(span, cells):
     return (span / cells * (np.arange(cells)[:, None] + offsets)).ravel()
 
 
-def study(order, quadrature, samples, plate_theory="kirchhoff", shell_grid=None):
+def study(order, quadrature, samples, plate_theory="kirchhoff", shell_grid=None, fold_quadrature=False):
     if samples < 2:
         raise ValueError("at least two stress sample positions per axis are required")
-    plate = RitzPlate(order, quadrature, plate_theory)
+    plate = RitzPlate(order, quadrature, plate_theory, fold_quadrature)
     if shell_grid is None:
         xs, ys = np.linspace(0, A / 2, samples), np.linspace(0, B / 2, samples)
         observation = {"quarter_plate_samples_per_axis": samples}
@@ -223,6 +230,7 @@ def study(order, quadrature, samples, plate_theory="kirchhoff", shell_grid=None)
         modes_per_axis=order,
         quadrature_per_axis=quadrature,
         **observation,
+        **({"integration_points": len(plate.weights), "fold_quadrature": True} if fold_quadrature else {}),
         surface_yield_Pa=pressure,
         strength_Pa=strength,
         computed_mises_Pa=peak,
@@ -237,6 +245,8 @@ def study(order, quadrature, samples, plate_theory="kirchhoff", shell_grid=None)
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--orders", type=int, nargs="+", default=[2, 3, 4, 5])
+    parser.add_argument("--fold-quadrature", action="store_true",
+                        help="pair reflected Gauss nodes in the symmetric centred-patch basis")
     parser.add_argument("--samples", type=int, default=65)
     parser.add_argument("--quadrature-factor", type=int, default=6)
     parser.add_argument("--plate-theory", choices=["kirchhoff", "mindlin"], default="kirchhoff")
@@ -257,6 +267,7 @@ if __name__ == "__main__":
                     args.samples,
                     args.plate_theory,
                     args.shell_gauss_grid,
+                    args.fold_quadrature,
                 )
                 for n in args.orders
             ],

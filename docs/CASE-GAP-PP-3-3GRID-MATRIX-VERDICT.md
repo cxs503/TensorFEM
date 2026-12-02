@@ -217,3 +217,29 @@ python scripts/verify_patch_surface_yield.py --grids 8x4,16x8,32x16,48x24 --stor
 python scripts/verify_patch_surface_yield.py --grids 8x4,16x8 --sparse-tangent
 python scripts/gap_pp3_3grid_study.py --grids 8x4 --gauss-thickness --yield-bracket-pa 5000 --sparse-tangent --out /tmp/plate-sparse-8x4.json
 ```
+
+## 48×24 网格的独立参考解阶数检查
+
+中心压力斑和所选位移、转角基函数关于板中线具有反射对称性。新增
+`--fold-quadrature` 选项将原 Gauss 规则的镜像节点成对计权，奇数规则
+的中心点保留一次。每轴 84 个节点时，实际计算的平面点由 7056 降为
+1764。12 阶首次屈服压力与完整积分相差小于 0.000001 Pa。回归同时覆盖
+奇数、偶数积分规则以及 Kirchhoff、Mindlin 两种理论。
+
+| 每轴模态数 | 每轴 Gauss 点数 | 同点 Mindlin 压力 (kPa) | Shell4 压力相对偏高 |
+|---:|---:|---:|---:|
+| 12 | 84 | 847.050 | 0.312% |
+| 14 | 98 | 847.223 | 0.292% |
+| 16 | 112 | 847.669 | 0.239% |
+| 18 | 126 | 847.274 | 0.286% |
+
+固定 16 阶，将每轴积分点从 112 增至 128，压力变化小于 0.000001 Pa。
+固定 48×24 的应力观测点，12 至 18 阶的压力跨度为 0.619 kPa，随阶数
+非单调。因此 0.312% 是相对 12 阶解的偏差，当前阶数扫描给出的范围是
+0.239% 至 0.312%。[各阶压力、峰值位置、挠度与残差](assets/gap_pp3_von_karman/mindlin_modal_refinement_48x24.json)
+
+```sh
+export PYTHONPATH=src OPENBLAS_NUM_THREADS=1
+python scripts/verify_patch_ritz_yield.py --plate-theory mindlin --orders 12 14 16 18 --quadrature-factor 7 --shell-gauss-grid 48 24 --fold-quadrature
+python scripts/verify_patch_ritz_yield.py --plate-theory mindlin --orders 16 --quadrature-factor 8 --shell-gauss-grid 48 24 --fold-quadrature
+```

@@ -1,0 +1,112 @@
+[
+  {
+    "plate_theory": "mindlin",
+    "modes_per_axis": 12,
+    "quadrature_per_axis": 84,
+    "shell_gauss_grid": [
+      48,
+      24
+    ],
+    "integration_points": 1764,
+    "fold_quadrature": true,
+    "surface_yield_Pa": 847050.1189755175,
+    "strength_Pa": 374200000.0,
+    "computed_mises_Pa": 374200000.000057,
+    "peak_xy_m": [
+      0.9911947972747838,
+      0.4911947972747839
+    ],
+    "relative_equilibrium_residual": 6.143157320004549e-14,
+    "centre_displacement_m": 0.012286069373751249,
+    "linear_centre_compliance_m_Pa": 2.1951517314995044e-08,
+    "navier_compliance_m_Pa": 2.1832753574816604e-08
+  },
+  {
+    "plate_theory": "mindlin",
+    "modes_per_axis": 14,
+    "quadrature_per_axis": 98,
+    "shell_gauss_grid": [
+      48,
+      24
+    ],
+    "integration_points": 2401,
+    "fold_quadrature": true,
+    "surface_yield_Pa": 847223.2301045278,
+    "strength_Pa": 374200000.0,
+    "computed_mises_Pa": 374200000.00005716,
+    "peak_xy_m": [
+      0.9911947972747838,
+      0.4911947972747839
+    ],
+    "relative_equilibrium_residual": 7.335156118045793e-14,
+    "centre_displacement_m": 0.012289146782790361,
+    "linear_centre_compliance_m_Pa": 2.1959960746687287e-08,
+    "navier_compliance_m_Pa": 2.1832620946770043e-08
+  },
+  {
+    "plate_theory": "mindlin",
+    "modes_per_axis": 16,
+    "quadrature_per_axis": 112,
+    "shell_gauss_grid": [
+      48,
+      24
+    ],
+    "integration_points": 3136,
+    "fold_quadrature": true,
+    "surface_yield_Pa": 847669.4346842925,
+    "strength_Pa": 374200000.0,
+    "computed_mises_Pa": 374200000.0000579,
+    "peak_xy_m": [
+      0.9911947972747838,
+      0.4911947972747839
+    ],
+    "relative_equilibrium_residual": 1.0218181862922074e-13,
+    "centre_displacement_m": 0.012294375067020859,
+    "linear_centre_compliance_m_Pa": 2.196715560296574e-08,
+    "navier_compliance_m_Pa": 2.1832534922331822e-08
+  },
+  {
+    "plate_theory": "mindlin",
+    "modes_per_axis": 16,
+    "quadrature_per_axis": 128,
+    "shell_gauss_grid": [
+      48,
+      24
+    ],
+    "integration_points": 4096,
+    "fold_quadrature": true,
+    "surface_yield_Pa": 847669.434684276,
+    "strength_Pa": 374200000.0,
+    "computed_mises_Pa": 374200000.000058,
+    "peak_xy_m": [
+      0.9911947972747838,
+      0.4911947972747839
+    ],
+    "relative_equilibrium_residual": 9.090499379538704e-14,
+    "centre_displacement_m": 0.012294375067020804,
+    "linear_centre_compliance_m_Pa": 2.1967155602966016e-08,
+    "navier_compliance_m_Pa": 2.1832534922331822e-08
+  },
+  {
+    "plate_theory": "mindlin",
+    "modes_per_axis": 18,
+    "quadrature_per_axis": 126,
+    "shell_gauss_grid": [
+      48,
+      24
+    ],
+    "integration_points": 3969,
+    "fold_quadrature": true,
+    "surface_yield_Pa": 847273.7075431973,
+    "strength_Pa": 374200000.0,
+    "computed_mises_Pa": 374200000.00005734,
+    "peak_xy_m": [
+      0.9911947972747838,
+      0.4911947972747839
+    ],
+    "relative_equilibrium_residual": 9.57450853625356e-14,
+    "centre_displacement_m": 0.012292179706115063,
+    "linear_centre_compliance_m_Pa": 2.1973387930085982e-08,
+    "navier_compliance_m_Pa": 2.1832575519061947e-08
+  }
+]

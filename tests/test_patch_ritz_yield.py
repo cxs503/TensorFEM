@@ -103,3 +103,17 @@ def test_shell_stress_sampling_uses_two_interior_gauss_points_per_axis():
     # Each cell integrates a cubic exactly at its two observation abscissae.
     edges = np.linspace(0, length, cells + 1)
     np.testing.assert_allclose(width * np.mean(xy**3, axis=1), np.diff(edges**4) / 4)
+
+
+@pytest.mark.parametrize("quad", [20, 21])
+@pytest.mark.parametrize("theory", ["kirchhoff", "mindlin"])
+def test_folded_quadrature_preserves_nonlinear_equilibrium(quad, theory):
+    full = RitzPlate(3, quad, theory)
+    folded = RitzPlate(3, quad, theory, fold_quadrature=True)
+    assert len(folded.weights) == ((quad + 1) // 2)**2
+    assert folded.weights.sum() == pytest.approx(A * B)
+    np.testing.assert_allclose(folded.bending, full.bending, rtol=1e-11, atol=1e-6)
+    state, _ = full.equilibrium(8.5e5)
+    reduced, residual = folded.equilibrium(8.5e5)
+    assert residual < 1e-10
+    np.testing.assert_allclose(reduced, state, rtol=1e-9, atol=1e-14)
