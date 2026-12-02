@@ -244,3 +244,10 @@ export PYTHONPATH=src OPENBLAS_NUM_THREADS=1
 python scripts/verify_patch_ritz_yield.py --plate-theory mindlin --orders 12 14 16 18 --quadrature-factor 7 --shell-gauss-grid 48 24 --fold-quadrature
 python scripts/verify_patch_ritz_yield.py --plate-theory mindlin --orders 16 --quadrature-factor 8 --shell-gauss-grid 48 24 --fold-quadrature
 ```
+
+64×32 壳网格给出的首次表面屈服压力为 848.134 kPa。按相同 Gauss 点观察
+12、14、16、18 阶 Mindlin 解，分别为 846.726、846.879、847.368、
+846.933 kPa。Shell4 相对偏差分别为 0.166%、0.148%、0.090%、0.142%。
+与 48×24 对照时，四个阶数均显示网格加密后偏差减小。两张壳网格都可见
+参考压力随模态阶数非单调变化。用上面的阶数扫描命令并指定
+`--shell-gauss-grid 64 32` 即可复算。[64×32 同点阶数扫描](assets/gap_pp3_von_karman/mindlin_modal_refinement_64x32.json)

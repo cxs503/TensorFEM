@@ -1,0 +1,88 @@
+[
+  {
+    "plate_theory": "mindlin",
+    "modes_per_axis": 12,
+    "quadrature_per_axis": 84,
+    "shell_gauss_grid": [
+      64,
+      32
+    ],
+    "surface_yield_Pa": 846725.8159560611,
+    "strength_Pa": 374200000.0,
+    "computed_mises_Pa": 374200000.00005716,
+    "peak_xy_m": [
+      0.9933960979560879,
+      0.4933960979560879
+    ],
+    "relative_equilibrium_residual": 7.165011515588754e-14,
+    "centre_displacement_m": 0.012283241600165798,
+    "linear_centre_compliance_m_Pa": 2.1951517314995044e-08,
+    "navier_compliance_m_Pa": 2.1832753574816604e-08
+  },
+  {
+    "plate_theory": "mindlin",
+    "modes_per_axis": 14,
+    "quadrature_per_axis": 98,
+    "shell_gauss_grid": [
+      64,
+      32
+    ],
+    "integration_points": 2401,
+    "fold_quadrature": true,
+    "surface_yield_Pa": 846878.6904128628,
+    "strength_Pa": 374200000.0,
+    "computed_mises_Pa": 374200000.0000571,
+    "peak_xy_m": [
+      0.9933960979560879,
+      0.4933960979560879
+    ],
+    "relative_equilibrium_residual": 7.215803731381197e-14,
+    "centre_displacement_m": 0.012286143160197641,
+    "linear_centre_compliance_m_Pa": 2.1959960746687287e-08,
+    "navier_compliance_m_Pa": 2.1832620946770043e-08
+  },
+  {
+    "plate_theory": "mindlin",
+    "modes_per_axis": 16,
+    "quadrature_per_axis": 112,
+    "shell_gauss_grid": [
+      64,
+      32
+    ],
+    "integration_points": 3136,
+    "fold_quadrature": true,
+    "surface_yield_Pa": 847367.7350087421,
+    "strength_Pa": 374200000.0,
+    "computed_mises_Pa": 374200000.0000579,
+    "peak_xy_m": [
+      1.0066039020439121,
+      0.5066039020439121
+    ],
+    "relative_equilibrium_residual": 1.0969067841228065e-13,
+    "centre_displacement_m": 0.012291746078892014,
+    "linear_centre_compliance_m_Pa": 2.196715560296574e-08,
+    "navier_compliance_m_Pa": 2.1832534922331822e-08
+  },
+  {
+    "plate_theory": "mindlin",
+    "modes_per_axis": 18,
+    "quadrature_per_axis": 126,
+    "shell_gauss_grid": [
+      64,
+      32
+    ],
+    "integration_points": 3969,
+    "fold_quadrature": true,
+    "surface_yield_Pa": 846933.4600847496,
+    "strength_Pa": 374200000.0,
+    "computed_mises_Pa": 374200000.0000574,
+    "peak_xy_m": [
+      1.0066039020439121,
+      0.4933960979560879
+    ],
+    "relative_equilibrium_residual": 1.0496555728723316e-13,
+    "centre_displacement_m": 0.012289213884786952,
+    "linear_centre_compliance_m_Pa": 2.1973387930085982e-08,
+    "navier_compliance_m_Pa": 2.1832575519061947e-08
+  }
+]
