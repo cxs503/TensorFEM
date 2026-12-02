@@ -1,0 +1,47 @@
+{
+  "impl_files": ["tools/audit_restat/restat_v3_survival.py"],
+  "entry": "tools/audit_restat/restat_v3_survival.py",
+  "entry_detail": "def main at tools/audit_restat/restat_v3_survival.py:1058; CLI: --snapshot/--repos-root/--out-json/--out-md/--no-figures/--history-probe/--full-detail; 1109 lines, merged via PR 1191 (commit a6659db8)",
+  "run_artifacts": [
+    "docs/audit_restat/restat_v3_survival.md",
+    "docs/audit_restat/restat_v3_findings.md",
+    "docs/audit_restat/fig_restat_v3_funnel.png",
+    "docs/audit_restat/fig_restat_v3_gate_heatmap.png",
+    "docs/audit_restat/fig_restat_v3_kind_survival.png",
+    "docs/audit_restat/fig_restat_v3_repo_mix.png"
+  ],
+  "tests": [
+    "tests/test_restat_survival.py::test_parse_manifest_merges_sources_and_dedups",
+    "tests/test_restat_survival.py::test_parse_manifest_tolerates_garbage",
+    "tests/test_restat_survival.py::test_parse_manifest_skips_non_strings_and_strips_quotes",
+    "tests/test_restat_survival.py::test_parse_manifest_handles_two_sources_of_same_file",
+    "tests/test_restat_survival.py::test_path_candidates_relative",
+    "tests/test_restat_survival.py::test_path_candidates_absolute_gives_two_ordered_options",
+    "tests/test_restat_survival.py::test_path_candidates_absolute_ambiguous_layer_keeps_both",
+    "tests/test_restat_survival.py::test_path_candidates_rejects_outside_repo_and_escaping",
+    "tests/test_restat_survival.py::test_normalize_path_provenance_levels",
+    "tests/test_restat_survival.py::test_classify_path",
+    "tests/test_restat_survival.py::test_classify_root_script_is_not_impl_core",
+    "tests/test_restat_survival.py::test_resolve_repo_exact_alias_case_and_missing",
+    "tests/test_restat_survival.py::test_survival_strict_basename_absent",
+    "tests/test_restat_survival.py::test_survival_absolute_path_hits_via_second_candidate",
+    "tests/test_restat_survival.py::test_survival_basename_fallback_can_be_disabled",
+    "tests/test_restat_survival.py::test_survival_absent_samples_capped",
+    "tests/test_restat_survival.py::test_persistence_class",
+    "tests/test_restat_survival.py::test_root_script_alone_is_not_impl",
+    "tests/test_restat_survival.py::test_ratio_and_inflation",
+    "tests/test_restat_survival.py::test_funnel_retention_chain",
+    "tests/test_restat_survival.py::test_render_md_on_synthetic_report",
+    "tests/test_restat_survival.py::test_artifact_accounting_identities_hold"
+  ],
+  "integration_callers": [],
+  "benchmark": "tensor_benchmark_cases WHERE anchor_slug='AUDIT-RESTAT' -> 0 rows (no benchmark case registered; L4 unreachable by definition). Report 20597 section-6 referee band: self-consistency only - byte-identical same-snapshot re-run (0.00% diff), ledger identity 254378=254378 (0 diff), conservation 14855=14855 (0 diff), independent-prototype cross-check 76.9% vs 75.8% = 1.4% (declared weak, different definitions); no external ref exists for audit-statistic quantities (declared in report).",
+  "repro_cmd": "python3 tools/audit_restat/restat_v3_survival.py --snapshot '2026-11-16 05:00:00+00' --repos-root /root/tensor-ecosystem --no-figures --history-probe 0: verified executable 2026-12-02 (exit 0; structurally valid JSON+MD; identity 89598+18296+140527=248421 holds). Caveats: default --repos-root /srv/tensor/workspace absent on this host (as-written cmd exits 2); live-DB drift vs report: succeeded 14855->14489 (-2.5%), strict survival 42.9%->36.1% (time-predicate snapshot, not data freeze).",
+  "external_anchor": "feature_ledger slug=AUDIT-RESTAT (status in_progress, not closed by m22932); report id=20597 (six sections complete); PR 1191 merged (commit a6659db8)",
+  "findings": {
+    "F1_medium_run_artifact_json_not_in_repo": "artifacts/audit_restat/restat_v3_2026-11-16T050000.json claimed in on_disk_changes but filtered by push gate (commit a6659db8 note '1 file filtered by gate'); NOT in repo HEAD. Invariant test tests/test_restat_survival.py:228 (test_artifact_accounting_identities_hold) honestly skips on its absence: re-run 2026-12-02 = 48 passed, 1 skipped (original claim 49 passed). The md/figures listed in run_artifacts are the tool's own committed outputs; the JSON is regenerable via repro_cmd.",
+    "F2_info_benchmark_not_registered": "no tensor_benchmark_cases row for anchor AUDIT-RESTAT; referee band is self-consistency + weak prototype cross-check (1.4%), as declared in report section-6.",
+    "F3_info_repro_drift": "re-run today drifts vs report numbers because the tool queries the live DB with a time predicate (snapshot is not a data freeze) and repo HEADs moved since 2026-11-16; direction and magnitude consistent with post-snapshot status changes (14855->14489) and HEAD movement (survival 42.9%->36.1%).",
+    "F4_info_level_rationale": "L2 = real code input->compute->output (DB+git manifests -> survival statistics -> JSON/MD/figures), 22 test functions (49 cases). Not L3: no integration callers (standalone audit tool, nothing in main solver/platform calls it). Not L4: no benchmark case registered, no ref-vs-got within tolerance."
+  }
+}
