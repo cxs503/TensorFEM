@@ -433,18 +433,26 @@ def _patch_mechanism_volume_ratio_quadrature(a: float, b: float,
 
 
 def yield_line_patch_upper_bound(a: float, b: float, t: float, yield_stress: float,
-                                 patch: tuple[float, float]) -> dict:
+                                 patch: tuple[float, float], *,
+                                 yield_criterion: str = "johansen") -> dict:
     """Yield-line (upper bound) collapse pressure for a patch-loaded plate.
 
     Mechanism: ``w = w0 (1 - 2 max(|x|/a, |y|/b))``, diagonals as yield lines;
-    internal work ``4 m_p w0 (a/b + b/a)``.
+    internal work ``4 m_h w0 (a/b + b/a)``. The hinge moment m_h is m_p
+    for Johansen and 2 m_p / sqrt(3) for perfectly plastic plane-stress J2.
+    For a unit cylindrical hinge, maximizing M_nn at fixed Mises invariant
+    gives M_tt = M_nn/2 and M_nt = 0. Both bounds assume infinitesimal bending.
     """
     m_p = plastic_moment(t, yield_stress)
     volume = _patch_mechanism_volume_ratio(a, b, patch)
     if volume <= 0.0:
         raise ValueError("patch lies outside the collapse mechanism")
-    internal = 4.0 * m_p * (a / b + b / a)
+    if yield_criterion not in ("johansen", "von_mises"):
+        raise ValueError("yield_criterion must be johansen or von_mises")
+    hinge = m_p if yield_criterion == "johansen" else 2.0 * m_p / math.sqrt(3.0)
+    internal = 4.0 * hinge * (a / b + b / a)
     return {"pressure": internal / volume, "m_p": m_p,
+            "yield_criterion": yield_criterion, "hinge_moment": hinge,
             "mechanism_volume": volume, "internal_work_per_w0": internal}
 
 
@@ -565,18 +573,15 @@ def johansen_twist_upper_bound(a: float, b: float, t: float, yield_stress: float
     ys = (torch.arange(quadrature, dtype=torch.float64) + 0.5) * step_y
     xx, yy = torch.meshgrid(xs, ys, indexing="ij")
     cell_area = step_x * step_y
-    x1, x2 = 0.5 * (a - u), 0.5 * (a + u)
-    y1, y2 = 0.5 * (b - v), 0.5 * (b + v)
-    inside = ((xx >= x1) & (xx <= x2) & (yy >= y1) & (yy <= y2)).to(torch.float64)
     best: float | None = None
     best_mode = None
     for m in range(1, 2 * terms, 2):
         for n in range(1, 2 * terms, 2):
             am, bn = m * math.pi / a, n * math.pi / b
-            w = torch.sin(am * xx) * torch.sin(bn * yy)
-            patch_w = w[inside > 0]
-            if patch_w.numel() == 0 or float(patch_w.min()) <= 0.0:
+            # A centred patch fits the central lobe in each direction.
+            if u > a / m or v > b / n or (m + n) % 4 != 2:
                 continue
+            w = torch.sin(am * xx) * torch.sin(bn * yy)
             k1 = am * am * w
             k2 = bn * bn * w
             kxy = am * bn * torch.cos(am * xx) * torch.cos(bn * yy)
@@ -584,7 +589,7 @@ def johansen_twist_upper_bound(a: float, b: float, t: float, yield_stress: float
             radius = torch.sqrt(0.25 * (k1 - k2) ** 2 + kxy * kxy)
             dissipation = m_p * (torch.abs(mean + radius) + torch.abs(mean - radius))
             internal = float(dissipation.sum()) * cell_area
-            external = float((w * inside).sum()) * cell_area
+            external = 4.0 * math.sin(am * u / 2) * math.sin(bn * v / 2) / (am * bn)
             if external <= 0.0:
                 continue
             pressure = internal / external
@@ -619,6 +624,8 @@ def plastic_bound_bracket(a: float, b: float, t: float, yield_stress: float,
     admissible = min(upper_yield_line, upper_twist)
     return {"lower_strip": lower,
             "upper_yield_line": upper_yield_line,
+            "upper_von_mises_yield_line": yield_line_patch_upper_bound(
+                a, b, t, yield_stress, patch, yield_criterion="von_mises")["pressure"],
             "upper_ilyushin_sine": upper_sine,
             "upper_johansen_twist": upper_twist,
             # ``tightest_upper`` keeps its historical (twist-neglecting)
@@ -1434,6 +1441,8 @@ def plate_capacity_summary(a: float, b: float, t: float, *, young: float,
         "flow_stress": flow.as_dict(),
         "elastic_first_yield": elastic,
         "yield_line_upper": upper,
+        "von_mises_yield_line_upper": yield_line_patch_upper_bound(
+            a, b, t, flow.yield_stress, patch, yield_criterion="von_mises"),
         "strip_lower": lower,
         "fe": None,
         "fe_permanent_deflection": None,

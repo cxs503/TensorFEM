@@ -211,3 +211,23 @@ def test_bracket_reports_an_admissible_tightest_upper_separately():
     assert bracket["tightest_admissible_upper"] > bracket["lower_strip"]
     assert bracket["admissible_bracket_width_ratio"] == pytest.approx(
         bracket["tightest_admissible_upper"] / bracket["lower_strip"])
+
+
+def test_plane_stress_hinge_maximum_matches_sampled_mises_ellipse():
+    bound = yield_line_patch_upper_bound(A, B, T, SY, PATCH, yield_criterion="von_mises")
+    mp = plastic_moment(T, SY)
+    # Transform a unit circle into the section yield ellipse:
+    # (Mx - My/2)^2 + 3 My^2/4 = mp^2.
+    angles = torch.linspace(0., 2 * math.pi, 2401, dtype=torch.float64)
+    my = 2 * mp * angles.sin() / math.sqrt(3.)
+    mx = mp * angles.cos() + my / 2
+    assert bound["hinge_moment"] == pytest.approx(float(mx.max()), rel=1e-9)
+    assert bound["pressure"] == pytest.approx(8 * float(mx.max()) / bound["mechanism_volume"])
+
+
+def test_sine_patch_work_resolves_subcell_and_off_grid_widths():
+    full = johansen_twist_upper_bound(A, B, T, SY, (A, B), quadrature=16)
+    for u, v in ((0.001, 0.003), (0.37, 0.29)):
+        patch = johansen_twist_upper_bound(A, B, T, SY, (u, v), quadrature=16)
+        ratio = math.sin(math.pi * u / 2) * math.sin(math.pi * v / 2)
+        assert patch["pressure"] * ratio == pytest.approx(full["pressure"])
