@@ -1,0 +1,53 @@
+{
+  "mission_id": "m28947",
+  "round": 1,
+  "verdict": "PASS",
+  "ref": {
+    "centre_deflection_w0": {
+      "unit": "m",
+      "value": 0.01294575488612523,
+      "source": "Hetenyi (1946) Beams on Elastic Foundation: w(0)=P/(8*sqrt(D*k))"
+    },
+    "characteristic_length_l": {
+      "unit": "m",
+      "value": 3.0988095105322975,
+      "source": "l=(D/k)^(1/4), D=E*h^3/(12*(1-nu^2))"
+    },
+    "flexural_rigidity_D": {
+      "unit": "N.m",
+      "value": 927197.802197802,
+      "source": "D=E*h^3/(12*(1-nu^2))"
+    }
+  },
+  "got": {
+    "centre_deflection_w0": {
+      "unit": "m",
+      "values": {
+        "20": 0.01291927499193735,
+        "30": 0.012962206979258789,
+        "40": 0.012979010003078736,
+        "60": 0.01299334565191302
+      }
+    }
+  },
+  "rel_error": {
+    "centre_deflection_w0": {
+      "unit": "ratio",
+      "values": {
+        "20": 0.0020454499888810087,
+        "30": 0.0012708484965361904,
+        "40": 0.002568804773922213,
+        "60": 0.0036761676863506193
+      }
+    }
+  },
+  "tolerance": {
+    "rel_tol": 0.05,
+    "quantity": "centre_deflection_w0"
+  },
+  "repro_cmd": "PYTHONPATH=src:benchmarks/verified python benchmarks/FEM-WINKLER-PLATE-KEI/run.py",
+  "artifacts": [
+    "results.json"
+  ],
+  "notes": "Quarter-symmetry Q4 Mindlin plate, mitc shear, graded mesh on [0,61.98]^2, domain = 20 characteristic lengths. Equilibrium error (finest): 8.36e-12."
+}

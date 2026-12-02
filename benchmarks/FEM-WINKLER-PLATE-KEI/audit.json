@@ -1,0 +1,58 @@
+{
+  "mission_id": 29431,
+  "benchmark_code": "FEM-WINKLER-PLATE-KEI",
+  "audited_mission": "m28947",
+  "audited_commit": "7ed1053f66e34790956b599e384f234cd9c337f7",
+  "audit_commit_cherry_picked_as": "b0ca9fc0",
+  "verdict": "PASS",
+  "rerun": {
+    "repro_cmd": "PYTHONPATH=src:benchmarks/verified python benchmarks/FEM-WINKLER-PLATE-KEI/run.py",
+    "config_changed": false,
+    "elapsed_s": 15.7,
+    "environment": {"python": "3.11.6", "torch": "2.7.1", "scipy": "1.16.0"},
+    "exit_code": 0,
+    "verdict_from_runner": "PASS"
+  },
+  "rerun_got": {
+    "centre_deflection_w0": {
+      "unit": "m",
+      "values": {
+        "20": 0.01291927499193735,
+        "30": 0.012962206979258789,
+        "40": 0.012979010003078736,
+        "60": 0.01299334565191302
+      }
+    }
+  },
+  "rel_error": {
+    "centre_deflection_w0": {
+      "unit": "ratio",
+      "values": {
+        "20": 0.0020454499888810087,
+        "30": 0.0012708484965361904,
+        "40": 0.002568804773922213,
+        "60": 0.0036761676863506193
+      },
+      "max": 0.0036761676863506193,
+      "tolerance": 0.05,
+      "all_within_tolerance": true
+    }
+  },
+  "rerun_vs_committed": {
+    "got_max_abs_diff": 0.0,
+    "bit_identical": true,
+    "rel_error_recomputed_match": true,
+    "note": "rerun values are bit-identical to committed results.json/verdict.json (maxdiff=0.000e+00); values are reproducible, not hardcoded"
+  },
+  "ref_check": "PASS. w0_ref=P/(8*sqrt(D*k))=0.01294575488612523 m, D=E*h^3/(12*(1-nu^2))=927197.802197802 N.m, l=(D/k)^(1/4)=3.0988095105322975 m, with E=3.0e9 Pa, nu=0.3, h=0.15 m, k=1025*9.81=10055.25 N/m^3, P=10000 N. Independently verified three ways: (1) first-principles recomputation outside repo code matches spec values exactly; (2) scipy.special.kei(0+)=-0.7853981633974483 = -pi/4 to machine precision, and w(0)=-(P/(2*pi*k*l^2))*kei(0) reproduces the closed form with rel_diff=2.68e-16; (3) in-repo independent source benchmarks/verified/fem_winkler_plate/result.json (mission GAP-FEM-WINKLER/H3-ICE-PLATE-FEM, generated 2026-11-13, different code path) records the identical D/l/w0 (12.945754886125231 mm) citing Hetenyi (1946) Beams on Elastic Foundation and Timoshenko & Woinowsky-Krieger Theory of Plates and Shells 2nd ed. sec.62 (Kelvin functions), as documented in src/tensorfem/hetenyi_reference.py. Sources agree.",
+  "tamper_check": "PASS. Audited commit 7ed1053f (cherry-picked as b0ca9fc0) adds exactly 7 files, all under benchmarks/FEM-WINKLER-PLATE-KEI/ (case.json, run.py, figures.py, verdict.json, results.json, 2 PNGs); git diff base..HEAD confirms no modification of src/, tests/, reference values, or tolerance. Tolerance rel_tol=0.05 matches the task spec. got is computed from the real solver output u[0] (no hardcoded result digits found in run.py); rerun reproduces committed values bit-identically. Equilibrium closure on finest mesh: foundation reaction vs applied quarter load, error 8.36e-12. Solver sanity: 37/37 existing repo tests pass (tests/test_winkler_foundation.py, tests/test_hetenyi_analytical_benchmark.py, tests/test_plate_winkler_hetenyi_verification.py, 6.4 s).",
+  "evidence": [
+    "benchmarks/FEM-WINKLER-PLATE-KEI/results.json (rerun output, bit-identical to committed)",
+    "benchmarks/FEM-WINKLER-PLATE-KEI/verdict.json (rerun output)",
+    "benchmarks/verified/fem_winkler_plate/result.json (independent in-repo reference source)",
+    "src/tensorfem/hetenyi_reference.py (literature citations: Hetenyi 1946; Timoshenko & Woinowsky-Krieger sec.62)",
+    "git show 7ed1053f (tamper check: 7 files, benchmark dir only)",
+    "git diff e2dd3f6e..HEAD (branch adds only the 7 benchmark files)"
+  ],
+  "notes": "Independent re-audit of m28947 PASS report. Rerun executed locally in 15.7 s (well under 10 min, no cluster needed). No configuration changes were required: case.json/run.py parameters match the task spec exactly (nu=0.3, P=10000 N, h=0.15 m, E=3.0e9 Pa, k=10055.25 N/m^3, domain=20l, meshes 20/30/40/60, beta=4.0, MITC shear). Max centre-deflection error 0.37% << 5% tolerance and << 3% headline threshold. Verdict: PASS confirmed."
+}

@@ -1,0 +1,40 @@
+{
+  "code": "FEM-WINKLER-PLATE-KEI",
+  "title": "Infinite Mindlin plate on a Winkler foundation, central point load vs Hetenyi kei closed form",
+  "physics": "A concentrated load P on an infinite Kirchhoff/Mindlin plate resting on a Winkler elastic foundation (k = rho_w g); the exact deflection field is the Kelvin kei function and the centre deflection has a closed form.",
+  "params": {
+    "nu": 0.3,
+    "P_N": 10000.0,
+    "h_m": 0.15,
+    "E_Pa": 3000000000.0,
+    "k_N_m3": 10055.25,
+    "D_N_m": 927197.8,
+    "l_m": 3.09881,
+    "w0_ref_m": 0.01294575,
+    "domain_in_lengths": 20,
+    "mesh_sizes": [20, 30, 40, 60],
+    "beta": 4.0,
+    "shear_treatment": "mitc"
+  },
+  "tolerance": {
+    "rel_tol": 0.05,
+    "quantity": "centre_deflection_w0"
+  },
+  "ref": {
+    "centre_deflection_w0": {
+      "unit": "m",
+      "value": 0.01294575,
+      "source": "Hetenyi (1946) Beams on Elastic Foundation: w(0)=P/(8*sqrt(D*k))"
+    },
+    "characteristic_length_l": {
+      "unit": "m",
+      "value": 3.09881,
+      "source": "l=(D/k)^(1/4), D=E*h^3/(12*(1-nu^2))"
+    },
+    "flexural_rigidity_D": {
+      "unit": "N.m",
+      "value": 927197.8,
+      "source": "D=E*h^3/(12*(1-nu^2))"
+    }
+  }
+}
