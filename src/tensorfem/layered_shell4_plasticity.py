@@ -13,6 +13,7 @@ import math
 import torch
 
 from .sparse_core import assemble_coo
+from .stress_recovery import plane_stress_matrix
 from .sparse_direct import factorize_sparse
 from .plasticity import (J2State, condense_plane_stress,
                          j2_consistent_tangent, update_j2)
@@ -202,12 +203,12 @@ def plane_stress_j2_update(strain: torch.Tensor, model: LayeredShell4Model,
             sigma, trial, dgamma = update_j2(
                 full, model.young, model.poisson, model.yield_stress,
                 model.hardening, committed)
-            material = j2_consistent_tangent(
-                full, model.young, model.poisson, model.hardening, committed, dgamma)
             residual = float(sigma[2, 2])
             stress_scale = max(scale, float(sigma.abs().max()))
             if abs(residual) <= accept * stress_scale:
                 break
+            material = j2_consistent_tangent(
+                full, model.young, model.poisson, model.hardening, committed, dgamma)
             slope = float(material[2, 2])
             if not math.isfinite(slope) or slope <= 0.:
                 raise RuntimeError(
@@ -220,18 +221,20 @@ def plane_stress_j2_update(strain: torch.Tensor, model: LayeredShell4Model,
                 sigma, trial, dgamma = update_j2(
                     full, model.young, model.poisson, model.yield_stress,
                     model.hardening, committed)
-                material = j2_consistent_tangent(
-                    full, model.young, model.poisson, model.hardening, committed, dgamma)
                 break
         else:
             raise RuntimeError("plane-stress local condensation did not converge")
         stress = torch.stack((sigma[0, 0], sigma[1, 1], sigma[0, 1]))
-        return stress, condense_plane_stress(material), trial
+        if not tangent:
+            return stress, None, trial
+        if float(dgamma) == 0.:
+            condensed = plane_stress_matrix(model.young, model.poisson, strain.dtype, strain.device)
+        else:
+            condensed = condense_plane_stress(j2_consistent_tangent(
+                full, model.young, model.poisson, model.hardening, committed, dgamma))
+        return stress, condensed, trial
 
-    stress, material, trial = response(strain)
-    if not tangent:
-        return stress, None, trial
-    return stress, material, trial
+    return response(strain)
 
 
 def _shape_derivatives(xy: torch.Tensor, xi: float, eta: float):

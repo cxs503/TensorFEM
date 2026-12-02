@@ -204,3 +204,19 @@ def test_sparse_tangent_matches_dense_assembly_and_plastic_unloading():
     for actual, expected in zip(sparse_path, dense_path):
         for name in ("displacement", "reaction", "stress", "alpha"):
             torch.testing.assert_close(getattr(actual, name), getattr(expected, name), atol=1.e-8, rtol=1.e-10)
+
+
+def test_plane_stress_elastic_reload_preserves_hardening_and_stress_only_result():
+    model = one_element()
+    initial = LayeredShell4State.virgin(model).points[0][0][0]
+    alpha = .015
+    peak = model.yield_stress + model.hardening * alpha
+    load = torch.tensor([peak/model.young + alpha, -model.poisson*peak/model.young - alpha/2, 0.], dtype=D)
+    _, _, plastic = plane_stress_j2_update(load, model, initial)
+    drop = torch.tensor([100./model.young, -100.*model.poisson/model.young, 0.], dtype=D)
+    stress, material, trial = plane_stress_j2_update(load-drop, model, plastic)
+    bare, no_tangent, other = plane_stress_j2_update(load-drop, model, plastic, tangent=False)
+    torch.testing.assert_close(stress, torch.tensor([peak-100., 0., 0.], dtype=D), atol=1e-7, rtol=1e-9)
+    torch.testing.assert_close(material @ drop, torch.tensor([100., 0., 0.], dtype=D))
+    torch.testing.assert_close(bare, stress)
+    assert no_tangent is None and trial is plastic and other is plastic
