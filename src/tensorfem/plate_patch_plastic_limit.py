@@ -1527,7 +1527,6 @@ def plate_capacity_summary(a: float, b: float, t: float, *, young: float,
     fe["first_yield_factor_elastic"] = elastic_factor
     fe["first_yield_error_elastic"] = \
         (elastic_factor - elastic["pressure"]) / elastic["pressure"]
-    fe["first_yield_error_path"] = fe.get("first_yield_error")
     fe["first_yield_basis"] = ("elastic-field" if fe["elastic_reference"]["comparable"]
                                else "path-crossing (reference not comparable)")
     if path.first_yield_factor is not None:
@@ -1538,6 +1537,7 @@ def plate_capacity_summary(a: float, b: float, t: float, *, young: float,
         fe["first_yield_error_bias_normalised"] = \
             (fe["first_yield_factor"] - corrected) / corrected
         fe["analytic_first_yield_same_mesh"] = corrected
+    fe["first_yield_error_path"] = fe.get("first_yield_error")
     fe["collapse_error_vs_upper"] = (fe["collapse_factor"] - upper["pressure"]) / upper["pressure"]
     # The limit load measured from the path itself.  Reported with its
     # admissibility gate and the spread of the three definitions: a number whose

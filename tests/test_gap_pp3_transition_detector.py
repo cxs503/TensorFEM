@@ -143,3 +143,14 @@ class TestSummaryApi:
         assert abs(fe["first_yield_error_elastic"]) > 0.05
         # ladder too short to bracket the crossing -> the path estimator is None
         assert fe["first_yield_error_path"] is None
+
+    def test_observed_path_error_is_reported_at_the_surface_crossing(self):
+        flow = low_temperature_flow_stress(GRADE, TEMPERATURE_C)
+        py = analytic_first_yield_pressure(A, B, T, E_MOD, NU, flow.yield_stress, PATCH)
+        summary = plate_capacity_summary(
+            A, B, T, young=E_MOD, poisson=NU, grade=GRADE, temperature_c=TEMPERATURE_C,
+            patch=PATCH, hardening=HARDENING, load_factors=[0.5 * py["pressure"], 1.3 * py["pressure"]],
+            nx=8, ny=4, layers=9)
+        fe = summary["fe"]
+        assert fe["first_yield_factor"] is not None
+        assert fe["first_yield_error_path"] == pytest.approx(fe["first_yield_factor"] / py["pressure"] - 1)
