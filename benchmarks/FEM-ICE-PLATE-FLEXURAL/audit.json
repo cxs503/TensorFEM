@@ -1,0 +1,61 @@
+{
+  "mission_id": "m28982",
+  "role": "independent_reviewer_R1",
+  "reviewed_mission": "m28948",
+  "anchor": "BENCH-FEM-ICE-PLATE-FLEXURAL",
+  "verdict": "PASS",
+  "repro_cmd": "python benchmarks/FEM-ICE-PLATE-FLEXURAL/run.py",
+  "rerun_got": {
+    "first_crack_load_Pf_fem": 65284.03848655426,
+    "moment_per_unit_load_mhat_fem": 0.13785911853252794,
+    "centre_moment_at_Pf_fem": 9000.0,
+    "mesh_cells": 160,
+    "convergence": [
+      {"cells": 20, "P_fem": 65679.5239561043, "rel_error": 0.011728491844572808},
+      {"cells": 40, "P_fem": 65354.01498871743, "rel_error": 0.016626384197333095},
+      {"cells": 80, "P_fem": 65299.169938472434, "rel_error": 0.017451630746877264},
+      {"cells": 160, "P_fem": 65284.03848655426, "rel_error": 0.017679311794287892}
+    ],
+    "load_error": -0.00022876611366740018,
+    "reaction_over_load": 0.9999999997027673,
+    "critical_fibre": "bottom",
+    "critical_radius_over_patch": 0.005035279691789372
+  },
+  "rel_error": {
+    "first_crack_load_Pf": 0.017679311794287892,
+    "moment_per_unit_load_mhat": 0.01799749512206698,
+    "centre_moment_at_Pf": 0.0,
+    "note": "centre_moment_at_Pf is 0.0 by construction: P_f is defined as the load producing M_max = sigma_f*h^2/6 = 9000 N.m. The meaningful comparisons are P_f and m_hat."
+  },
+  "tolerance": {
+    "rel_tol": 0.05,
+    "quantity": "first_crack_load_Pf",
+    "satisfied": true,
+    "margin": "1.77% < 5%"
+  },
+  "ref_check": "PASS. (1) Spec reference values reproduced exactly by independent recomputation: P_f=66458.9877 N (spec 66459.0), M_c=9000.0 N.m (spec 9000.0), m_hat=0.13542186 N.m/N (spec 0.13542). (2) Independent source #1 (in-repo doc): docs/levelset-ice-plate-fracture.md sec 3.3(a) states the exact Kelvin centre moment M_c=((1+nu)/2) p l^2 X kei'(X) is the exact form of the Westergaard/Nevel formula M_c=(1+nu)P/(4 pi)[ln(l/a)+0.6159], constant ln2-gamma+1/2=0.6159, with a numerical check (exact Kelvin 2577.55 N vs folklore 2577.05 N, -0.02% at small a/l). (3) Independent source #2 (numerical, scipy): kelvin_kei verified against scipy.special.kv(0, x*exp(i*pi/4)) to ~1e-16; the exact Kelvin first-crack load at a/l=0.5 is P=65273.83 N, so the Nevel reference (66458.99 N) is +1.82% above exact and the FE (65284.04 N) is +0.016% above exact. The 1.77% FE-vs-Nevel gap is entirely the Nevel closed form's own small-a/l approximation error at a/l=0.5, NOT an FE defect. Reference source matches; no FAIL trigger.",
+  "tamper_check": "PASS. git diff ac9806b2..bb928387 (the m28948 merge) shows ONLY 7 added files: benchmarks/FEM-ICE-PLATE-FLEXURAL/{run.py,verdict.json,results.json,report.json,gen_figures.py,fig_convergence.png} and submit_report.py. It did NOT modify: src/tensorfem/ice_plate_flexural_limit.py (last touched m14883), src/tensorfem/levelset/plate_crack.py (last touched m11321), benchmarks/ice_plate_flexural_limit.py (m14883), or tests/test_ice_plate_flexural_limit.py (m14883). run.py computes ref values from the closed-form formula (not hardcoded) and got values from the live FE solve first_crack_load() (not hardcoded); tolerance=0.05 matches the spec rel_tol. No ref change, no tolerance loosening, no test edit, no hardcoded got. Re-running repro_cmd reproduces the previous verdict bit-for-bit (all 4 meshes).",
+  "independent_recomputation": {
+    "method": "scipy.special.kv(0, x*exp(i*pi/4)) for kei; central-difference kei'; exact Kelvin P_f and m_hat; Nevel closed form; FE P_f from re-run",
+    "m_hat_exact_kelvin": 0.13788067927577022,
+    "m_hat_nevel": 0.1354218641923057,
+    "nevel_vs_exact_mhat": -0.017832915,
+    "P_exact_kelvin": 65273.82985979799,
+    "P_nevel": 66458.98765076486,
+    "P_fem": 65284.03848655426,
+    "fem_vs_nevel": -0.017679312,
+    "fem_vs_exact": 0.0001563926
+  },
+  "non_blocking_notes": [
+    "Pre-existing doc bug (NOT introduced by m28948): the docstring of patch_max_moment_nevel in src/tensorfem/levelset/plate_crack.py claims the prefactor is P/(2 pi) and that a P/(4 pi) prefactor 'is off by a factor two'. The code, docs/levelset-ice-plate-fracture.md, and the scipy-based numerical check all agree the correct prefactor is P/(4 pi). The docstring is inverted. Does not affect the reference value (code is correct) or this verdict.",
+    "The reported 1.77% error overstates the true FE error: the FE is 0.016% from the exact Kelvin solution. The gap is the Nevel reference's approximation error at a/l=0.5."
+  ],
+  "evidence": [
+    "benchmarks/FEM-ICE-PLATE-FLEXURAL/verdict.json",
+    "benchmarks/FEM-ICE-PLATE-FLEXURAL/results.json",
+    "benchmarks/FEM-ICE-PLATE-FLEXURAL/audit.json",
+    "docs/levelset-ice-plate-fracture.md",
+    "src/tensorfem/levelset/plate_crack.py:patch_max_moment_nevel",
+    "src/tensorfem/hetenyi_reference.py:kelvin_kei"
+  ]
+}
