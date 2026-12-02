@@ -906,20 +906,18 @@ class PatchPath:
 
     @property
     def first_yield_factor(self) -> float | None:
-        """Load factor at first yield, from the *surface* von Mises stress when it
-        is available (physically the right place), else from the plastic strain
-        of the outermost layer."""
+        """Interpolate surface yield or report the first accepted plastic load.
+
+        Accumulated plastic strain stays zero on the elastic branch. If the
+        surface stress crossing is unavailable, the first step with detectable
+        plastic strain supplies an upper bound on the onset load.
+        """
         crossing = self._interpolate_crossing("max_surface_mises", self.model.yield_stress)
         if crossing is not None:
             return crossing
-        previous: PatchPathPoint | None = None
         for step in self.loading:
             if step.max_alpha > 1e-12:
-                if previous is None or previous.max_alpha > 1e-12:
-                    return step.load_factor
-                frac = step.max_alpha / (step.max_alpha - previous.max_alpha)
-                return previous.load_factor + frac * (step.load_factor - previous.load_factor)
-            previous = step
+                return step.load_factor
         return None
 
     @property

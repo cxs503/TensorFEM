@@ -187,3 +187,10 @@ def test_patch_plate_mesh_accepts_a_shear_correction_and_rejects_a_bad_patch():
     with pytest.raises(ValueError):
         patch_plate_mesh(A, B, T, 6, 6, young=E, poisson=NU, yield_stress=FY,
                          hardening=1e6, layers=4, patch=PATCH)
+
+def test_first_detected_plastic_strain_bounds_the_onset_load():
+    model, info = patch_plate_mesh(A, B, T, 4, 4, young=E, poisson=NU,
+                                   yield_stress=FY, hardening=0., patch=PATCH)
+    path = PatchPath(model, info, loading=[PatchPathPoint(100., 0., 0.9e-12),
+                                          PatchPathPoint(200., 0., 1.1e-12)])
+    assert path.first_yield_factor == 200.
