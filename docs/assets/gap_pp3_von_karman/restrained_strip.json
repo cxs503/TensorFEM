@@ -1,0 +1,50 @@
+{
+  "span_m": 1.0,
+  "thickness_m": 0.01,
+  "width_m": 0.1,
+  "young_Pa": 210000000000.0,
+  "poisson": 0.0,
+  "yield_stress_Pa": 355000000.0,
+  "reference": {
+    "pressure": 30000.0,
+    "axial_force": 319985.26830219635,
+    "max_moment": 1259.172735140345,
+    "max_deflection": 0.007784193560146341,
+    "solver": "exact",
+    "converged": true
+  },
+  "meshes": [
+    {
+      "elements_along_span": 4,
+      "centre_deflection_m": 0.007810718944310469,
+      "membrane_force_N_m": 301491.7858800913,
+      "relative_deflection_error": 0.003407595656399476,
+      "relative_membrane_force_error": -0.05779479324229286,
+      "peak_plastic_strain": 0.0
+    },
+    {
+      "elements_along_span": 8,
+      "centre_deflection_m": 0.007793845762753033,
+      "membrane_force_N_m": 315583.8342471454,
+      "relative_deflection_error": 0.001239974639904995,
+      "relative_membrane_force_error": -0.01375511466013557,
+      "peak_plastic_strain": 0.0
+    },
+    {
+      "elements_along_span": 16,
+      "centre_deflection_m": 0.007786860602639603,
+      "membrane_force_N_m": 318911.5803479342,
+      "relative_deflection_error": 0.0003426228385323693,
+      "relative_membrane_force_error": -0.003355429329478188,
+      "peak_plastic_strain": 0.0
+    },
+    {
+      "elements_along_span": 32,
+      "centre_deflection_m": 0.007784974669249244,
+      "membrane_force_N_m": 319732.31912771944,
+      "relative_deflection_error": 0.00010034553956916881,
+      "relative_membrane_force_error": -0.0007905025622555462,
+      "peak_plastic_strain": 0.0
+    }
+  ]
+}
