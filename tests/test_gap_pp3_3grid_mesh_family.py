@@ -234,3 +234,10 @@ def test_plate_unload_refinement_matches_at_common_pressures(mesh):
         for coarse, fine in zip(baseline["load_history"]["unloading"], steps[count // 3 - 1::count // 3]):
             assert fine["pressure_Pa"] == pytest.approx(coarse["pressure_Pa"], abs=1e-8)
             assert fine["centre_deflection_m"] == pytest.approx(coarse["centre_deflection_m"], abs=1e-8, rel=0)
+
+
+@pytest.mark.parametrize("targets", [[float("nan")], [float("inf")], [1.e6], [3.e6, 3.e6]])
+def test_extended_pressure_targets_rejected_before_solving(tmp_path, targets):
+    with pytest.raises(ValueError, match="pressure targets"):
+        study_main([(8, 4)], str(tmp_path / "study.json"), additional_load_pa=targets)
+    assert not (tmp_path / "study.json").exists()

@@ -368,13 +368,18 @@ def parse_grids(text: str) -> list[tuple[int, int]]:
 
 
 def main(grids=None, out: str = OUT, *, gauss_thickness=False, yield_bracket_Pa=None, sparse_tangent=False,
-         unload_steps: int = UNLOAD_STEPS) -> dict:
+         unload_steps: int = UNLOAD_STEPS, additional_load_pa=()) -> dict:
     grids = GRIDS if grids is None else grids
     for nx, ny in grids:            # fail fast, before any solve
         check_alignment(nx, ny)
 
     t_start = time.time()
     results = headers(unload_steps)
+    ladder = results["load_ladder_Pa"]
+    for pressure in additional_load_pa:
+        if not math.isfinite(pressure) or pressure <= ladder[-1]:
+            raise ValueError("additional pressure targets must be finite and strictly above the preceding target")
+        ladder.append(pressure)
     if yield_bracket_Pa is not None:
         results["configuration"]["yield_bracket_Pa"] = yield_bracket_Pa
     if sparse_tangent:
@@ -399,6 +404,9 @@ if __name__ == "__main__":
     ap.add_argument("--sparse-tangent", action="store_true", help="use sparse SuperLU Newton increments")
     ap.add_argument("--unload-steps", type=int, default=UNLOAD_STEPS,
                     help="number of equal pressure decrements from peak load to zero (default: 3)")
+    ap.add_argument("--additional-load-pa", type=float, nargs="+", default=(),
+                    help="ascending pressure targets to append before unloading (Pa)")
     args = ap.parse_args()
     main(parse_grids(args.grids) if args.grids else None, args.out, gauss_thickness=args.gauss_thickness,
-         yield_bracket_Pa=args.yield_bracket_pa, sparse_tangent=args.sparse_tangent, unload_steps=args.unload_steps)
+         yield_bracket_Pa=args.yield_bracket_pa, sparse_tangent=args.sparse_tangent, unload_steps=args.unload_steps,
+         additional_load_pa=args.additional_load_pa)
