@@ -305,3 +305,17 @@ def test_zero_load_failure_withholds_the_permanent_set(monkeypatch):
     assert path.zero_load_residual_norm is None
     assert 'zero-load equilibrium failed' in path.unload_failure
     assert all(point.load_factor > 0. for point in path.unloading)
+
+
+def test_guard_after_accepted_bisection_keeps_loaded_state():
+    from scripts.verify_displacement_partial_loading import plate
+
+    path = plate((.5, 3.))
+    last = path.loading[-1]
+    assert len(path.loading) == 2
+    assert last.max_alpha > 0
+    assert any('small-rotation guard' in note for note in path.notes)
+    centre = 6 * (4 * 5 + 2) + 2
+    assert float(path.displacement[centre]) == pytest.approx(last.centre_deflection, abs=1e-13)
+    assert max(float(layer.alpha) for el in path.state.points for gp in el for layer in gp
+               ) == pytest.approx(last.max_alpha, abs=1e-13)
