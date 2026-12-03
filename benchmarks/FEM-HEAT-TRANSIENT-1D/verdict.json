@@ -1,6 +1,6 @@
 {
-  "mission_id": "m29916",
-  "round": 1,
+  "mission_id": "m29943",
+  "round": 2,
   "verdict": "PASS",
   "ref": {
     "value": 26.2756,
@@ -9,22 +9,27 @@
   },
   "got": {
     "T_numeric": 26.265157,
-    "T_exact": 26.272682,
+    "T_exact_full_series": 26.275627,
     "quantity": "T_mid_at_t"
   },
   "rel_error": {
-    "value": 0.000286,
+    "value": 0.000397,
     "tolerance": 0.02,
-    "unit": "relative"
+    "unit": "relative",
+    "basis": "|T_numeric - ref.value| / ref.value"
   },
-  "repro_cmd": "cd /root/tp-agent/work/m29916 && PYTHONPATH=$PWD/src python3 benchmarks/FEM-HEAT-TRANSIENT-1D/run.py",
+  "repro_cmd": "cd /root/tp-agent/work/m29943 && PYTHONPATH=$PWD/src python3 benchmarks/FEM-HEAT-TRANSIENT-1D/run.py",
   "artifacts": [
     "benchmarks/FEM-HEAT-TRANSIENT-1D/case.json",
     "benchmarks/FEM-HEAT-TRANSIENT-1D/run.py",
+    "benchmarks/FEM-HEAT-TRANSIENT-1D/gen_figures.py",
+    "benchmarks/FEM-HEAT-TRANSIENT-1D/convergence_study.py",
+    "tests/test_heat_transient_1d_reference.py",
     "artifacts/FEM-HEAT-TRANSIENT-1D/results.json",
     "artifacts/FEM-HEAT-TRANSIENT-1D/profile.json",
+    "artifacts/FEM-HEAT-TRANSIENT-1D/convergence.json",
     "artifacts/FEM-HEAT-TRANSIENT-1D/fig_profile.png",
     "artifacts/FEM-HEAT-TRANSIENT-1D/fig_error.png"
   ],
-  "notes": "PASS. The FEM solver reproduces the Carslaw & Jaeger closed form with a relative error of 0.0286%, well within the 2% tolerance. The 200-element LINE2 mesh with Backward Euler (dt=0.01) provides sufficient resolution for this problem."
+  "notes": "PASS. Root cause of the R1 'failure' was NOT the FEM solver: the benchmark's own Carslaw & Jaeger reference series was summed with a bare abs(term)<1e-12 break, and at the mid-length probe x=L/2 every even mode vanishes (sin(n*pi/2)=0), so the loop truncated at n=2 and skipped the significant n=3 odd mode, returning a wrong 'exact' 26.272682 K. The case.json ref 26.2756 K is the correct full-series value (26.275627 K). Fix: guard the break with n>2 and tighten to 1e-14 in run.py and gen_figures.py. The FEM solve (LINE2, 200 elements, Backward Euler dt=0.01) gives T_mid=26.265157 K = 0.0397% vs the true ref, well inside the 2% gate. Regression gate tests/test_heat_transient_1d_reference.py fails on the old truncation and passes on the fix."
 }
