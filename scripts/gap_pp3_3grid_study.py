@@ -270,7 +270,7 @@ def run_mesh(nx: int, ny: int, results: dict) -> dict:
     print(f"[{name}] {entry['seconds']:6.1f}s  bias={entry['elastic_bias']:+.4f}  "
           f"yield_err={entry['first_yield_error']:+.4f}  "
           f"limit={entry['limit_load_measured']}  "
-          f"perm={entry['permanent_deflection']}", flush=True)
+          f"perm={entry['permanent_deflection'] if entry['permanent_set_valid'] else None}", flush=True)
     return entry
 
 
@@ -342,7 +342,8 @@ def finalize(results: dict) -> dict:
                                    abs(results["meshes"][finest]["limit_load_error_vs_ub"]) < 0.10),
         },
         "permanent_deflection_reported": {
-            n: {"value": results["meshes"][n]["permanent_deflection"],
+            n: {"value": (results["meshes"][n]["permanent_deflection"]
+                          if results["meshes"][n]["permanent_set_valid"] else None),
                 "valid": results["meshes"][n]["permanent_set_valid"]} for n in names},
     }
     return results

@@ -1,0 +1,18 @@
+{
+  "mesh": "24x12",
+  "first_yield_pa": 859073.5265193537,
+  "elastic_root_pa": 859073.0591741459,
+  "original_loading_points": 12,
+  "accepted_loading_points": 16,
+  "peak_pa": 3000000.0,
+  "peak_deflection_m": 0.02722207790280567,
+  "accepted_unloading_points": 21,
+  "requested_targets": 3,
+  "completed_targets": 2,
+  "target_pa": 0.0,
+  "last_pressure_pa": 32.4249267578125,
+  "last_deflection_m": 0.009881629536401515,
+  "permanent_set_m": null,
+  "failure": "unloading step to 0 did not converge even at bisection tolerance",
+  "limit_pa": null
+}
