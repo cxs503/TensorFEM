@@ -148,6 +148,7 @@ class DisplacementPath:
     state: LayeredShell4State | None = None
     displacement: torch.Tensor | None = None
     notes: list[str] = field(default_factory=list)
+    zero_load_residual_norm: float | None = None
 
     # -- measured quantities -------------------------------------------------
     def _peak_point(self) -> DisplacementPathPoint | None:
@@ -252,6 +253,8 @@ class DisplacementPath:
             "unload_path": [[q.centre_deflection, q.load_factor]
                             for q in self.unloading],
             "notes": list(self.notes),
+            **({"zero_load_residual_norm": self.zero_load_residual_norm}
+               if self.zero_load_residual_norm is not None else {}),
         }
 
 
@@ -340,7 +343,8 @@ def run_patch_plastic_displacement_path(
         max_iterations: int = 25,
         control_bisection_limit: int = 8,
         plateau_stop_ratio: float = 0.9,
-        max_deflection_factor: float | None = None) -> DisplacementPath:
+        max_deflection_factor: float | None = None,
+        zero_load_residual_tolerance: float | None = None) -> DisplacementPath:
     """Integrate the patch-loading path with the centre deflection as control.
 
     Parameters
@@ -359,6 +363,11 @@ def run_patch_plastic_displacement_path(
         the analytic first-yield pressure.  They must be increasing.
     unload_steps : int
         Maximum control probes for resolving the zero-pressure state (the permanent set).
+    zero_load_residual_tolerance : float, optional
+        After bracketing, solve at exactly zero applied pressure. Stop when the
+        norm of the residual on free degrees of freedom is within this bound.
+        The assembled residual contains nodal forces and rotational moments
+        in the model's SI convention. A failed solve withholds the set.
     plateau_stop_ratio : float
         Stop early once the pressure has stayed below this fraction of its peak
         for two consecutive controlled states (the post-limit branch has been
@@ -367,6 +376,11 @@ def run_patch_plastic_displacement_path(
         Reject a controlled state whose deflection exceeds this multiple of the
         elastic prediction at the same pressure (small-rotation guard).
     """
+    if zero_load_residual_tolerance is not None:
+        if not math.isfinite(zero_load_residual_tolerance) or zero_load_residual_tolerance <= 0.:
+            raise ValueError("zero_load_residual_tolerance must be positive and finite")
+        if unload_steps <= 0:
+            raise ValueError("zero_load_residual_tolerance requires unloading")
     if not deflection_ratios:
         raise ValueError("deflection_ratios must not be empty")
     ratios = [float(r) for r in deflection_ratios]
@@ -458,13 +472,13 @@ def run_patch_plastic_displacement_path(
                                  u, lam, unload_steps=unload_steps,
                                  tolerance=max(tolerance, 1e-10),
                                  max_iterations=max_iterations,
-                                 geometric=geometric)
+                                 geometric=geometric, zero_load_residual_tolerance=zero_load_residual_tolerance)
     return path
 
 
 def _unload_to_zero_pressure(model, reference, fixed, centre_dof, path, u, lam,
                              *, unload_steps, tolerance, max_iterations,
-                             geometric):
+                             geometric, zero_load_residual_tolerance=None):
     """Bisect the control deflection for the state of zero patch pressure.
 
     Elastic unloading makes λ(w) monotone decreasing from λ_end at the peak
@@ -508,6 +522,23 @@ def _unload_to_zero_pressure(model, reference, fixed, centre_dof, path, u, lam,
             lo = mid
             mid = 0.5 * (lo + hi)
             continue
+        if at_root and zero_load_residual_tolerance is not None:
+            # The bracket may end at negative pressure. Use its displacement
+            # only as a Newton guess, retaining the last positive-load history.
+            try:
+                zero = solve_layered_shell4_increment(
+                    model, reference, 0., fixed, state, u_new, tolerance=zero_load_residual_tolerance,
+                    max_iterations=max_iterations, geometric=geometric,
+                )
+            except RuntimeError as error:
+                path.unload_failure = f"zero-load equilibrium failed: {error}"
+                path.notes.append("permanent set withheld: zero-load equilibrium unresolved")
+                return
+            trial, u_new, stress = zero.state, zero.displacement, zero.stress
+            mid, lam_new = float(u_new[centre_dof]), 0.
+            ratio = max_section_moment_ratio(stress, model.thickness, model.yield_stress, model.layers)
+            iterations = zero.iterations
+            path.zero_load_residual_norm = zero.residual_norm
         state, u, lam = trial, u_new, lam_new
         path.unloading.append(DisplacementPathPoint(
             centre_deflection=mid, load_factor=lam_new,

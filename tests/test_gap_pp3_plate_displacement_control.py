@@ -264,3 +264,44 @@ def test_reverse_or_failed_probe_does_not_change_unloading_history(max_increment
         assert row["reverse_yield_probes"] > 0
     else:
         assert row["failed_probes"] > 0
+
+
+def test_zero_load_equilibrium_releases_elastic_plate():
+    path = run_patch_plastic_displacement_path(
+        A, B, T, young=E, poisson=NU, yield_stress=SY, hardening=10e6, patch=PATCH,
+        nx=4, ny=4, layers=2, deflection_ratios=(.2,.4), unload_steps=16,
+        zero_load_residual_tolerance=1e-7)
+    assert path.unloading[-1].load_factor == 0.
+    assert abs(path.permanent_deflection) < 1e-12
+    assert path.as_dict()["zero_load_residual_norm"] <= 1e-7
+
+
+@pytest.mark.parametrize("value", [0., -1., math.inf, math.nan])
+def test_zero_load_residual_tolerance_must_be_positive(value):
+    with pytest.raises(ValueError, match="positive and finite"):
+        _elastic_only(zero_load_residual_tolerance=value)
+
+
+def test_zero_load_requires_unload_targets():
+    with pytest.raises(ValueError, match="requires unloading"):
+        _elastic_only(zero_load_residual_tolerance=1e-7)
+
+
+def test_zero_load_failure_withholds_the_permanent_set(monkeypatch):
+    from tensorfem import plate_patch_plastic_displacement as driver
+    original = driver.solve_layered_shell4_increment
+
+    def reject_zero(*args, **kwargs):
+        if args[2] == 0.:
+            raise RuntimeError("unresolved zero-load residual")
+        return original(*args, **kwargs)
+
+    monkeypatch.setattr(driver, "solve_layered_shell4_increment", reject_zero)
+    path = run_patch_plastic_displacement_path(
+        A, B, T, young=E, poisson=NU, yield_stress=SY, hardening=10e6, patch=PATCH,
+        nx=4, ny=4, layers=2, deflection_ratios=(.2,.4), unload_steps=16,
+        zero_load_residual_tolerance=1e-7)
+    assert path.permanent_deflection is None
+    assert path.zero_load_residual_norm is None
+    assert 'zero-load equilibrium failed' in path.unload_failure
+    assert all(point.load_factor > 0. for point in path.unloading)
