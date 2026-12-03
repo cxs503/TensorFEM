@@ -337,7 +337,12 @@ def element_response(model: LayeredShell4Model, element: int, local_global: torc
                      geometric: bool = False):
     conn = model.elements[element].long(); xyz = model.nodes[conn]
     xy, basis = layered_shell4_local_frame(xyz); transform = _transform(basis, dtype=xyz.dtype, device=xyz.device)
-    local = transform @ local_global
+    # All displacement terms enter through gradients. Remove the shared
+    # translation in global coordinates before rotating into the facet frame.
+    # Rotations themselves also contribute to transverse shear.
+    nodal = local_global.reshape(4, 6)
+    relative = torch.cat((nodal[:, :3] - nodal[:1, :3], nodal[:, 3:]), dim=1)
+    local = transform @ relative.flatten()
     force, tangent = _elastic_shear_drilling(xy, local, model)
     gp = 1/math.sqrt(3); points = ((-gp,-gp),(gp,-gp),(gp,gp),(-gp,gp))
     dz = model.thickness/model.layers
