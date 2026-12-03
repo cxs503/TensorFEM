@@ -32,6 +32,16 @@ def test_reduced_shear_invariant_to_normal_translation_on_skew_quad():
     torch.testing.assert_close(jacobian, tangent)
 
 
+def test_tilted_element_translation_preserves_all_force_and_stress_components():
+    from scripts.verify_shell4_rigid_translation import measure
+
+    rows = measure()
+    assert any(row["max_equivalent_plastic_strain"] > 0. for row in rows)
+    for row in rows:
+        assert row["force_abs_N"] == row["moment_abs_Nm"] == row["stress_abs_Pa"] == 0.
+        assert row["tangent_relative"] == 0.
+
+
 def test_plane_stress_material_point_matches_uniaxial_j2_oracle_and_tangent():
     model = one_element()
     state = LayeredShell4State.virgin(model).points[0][0][0]

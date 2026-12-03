@@ -1,0 +1,122 @@
+[
+  {
+    "amplitude": 1.9073486328125e-06,
+    "geometric": false,
+    "translation_scale_m": 1.0,
+    "force_abs_N": 0.0,
+    "moment_abs_Nm": 0.0,
+    "stress_abs_Pa": 0.0,
+    "tangent_relative": 0.0,
+    "max_equivalent_plastic_strain": 0.0
+  },
+  {
+    "amplitude": 1.9073486328125e-06,
+    "geometric": false,
+    "translation_scale_m": 1024.0,
+    "force_abs_N": 0.0,
+    "moment_abs_Nm": 0.0,
+    "stress_abs_Pa": 0.0,
+    "tangent_relative": 0.0,
+    "max_equivalent_plastic_strain": 0.0
+  },
+  {
+    "amplitude": 1.9073486328125e-06,
+    "geometric": false,
+    "translation_scale_m": 1048576.0,
+    "force_abs_N": 0.0,
+    "moment_abs_Nm": 0.0,
+    "stress_abs_Pa": 0.0,
+    "tangent_relative": 0.0,
+    "max_equivalent_plastic_strain": 0.0
+  },
+  {
+    "amplitude": 1.9073486328125e-06,
+    "geometric": true,
+    "translation_scale_m": 1.0,
+    "force_abs_N": 0.0,
+    "moment_abs_Nm": 0.0,
+    "stress_abs_Pa": 0.0,
+    "tangent_relative": 0.0,
+    "max_equivalent_plastic_strain": 0.0
+  },
+  {
+    "amplitude": 1.9073486328125e-06,
+    "geometric": true,
+    "translation_scale_m": 1024.0,
+    "force_abs_N": 0.0,
+    "moment_abs_Nm": 0.0,
+    "stress_abs_Pa": 0.0,
+    "tangent_relative": 0.0,
+    "max_equivalent_plastic_strain": 0.0
+  },
+  {
+    "amplitude": 1.9073486328125e-06,
+    "geometric": true,
+    "translation_scale_m": 1048576.0,
+    "force_abs_N": 0.0,
+    "moment_abs_Nm": 0.0,
+    "stress_abs_Pa": 0.0,
+    "tangent_relative": 0.0,
+    "max_equivalent_plastic_strain": 0.0
+  },
+  {
+    "amplitude": 0.000244140625,
+    "geometric": false,
+    "translation_scale_m": 1.0,
+    "force_abs_N": 0.0,
+    "moment_abs_Nm": 0.0,
+    "stress_abs_Pa": 0.0,
+    "tangent_relative": 0.0,
+    "max_equivalent_plastic_strain": 0.0035757456609409656
+  },
+  {
+    "amplitude": 0.000244140625,
+    "geometric": false,
+    "translation_scale_m": 1024.0,
+    "force_abs_N": 0.0,
+    "moment_abs_Nm": 0.0,
+    "stress_abs_Pa": 0.0,
+    "tangent_relative": 0.0,
+    "max_equivalent_plastic_strain": 0.0035757456609409656
+  },
+  {
+    "amplitude": 0.000244140625,
+    "geometric": false,
+    "translation_scale_m": 1048576.0,
+    "force_abs_N": 0.0,
+    "moment_abs_Nm": 0.0,
+    "stress_abs_Pa": 0.0,
+    "tangent_relative": 0.0,
+    "max_equivalent_plastic_strain": 0.0035757456609409656
+  },
+  {
+    "amplitude": 0.000244140625,
+    "geometric": true,
+    "translation_scale_m": 1.0,
+    "force_abs_N": 0.0,
+    "moment_abs_Nm": 0.0,
+    "stress_abs_Pa": 0.0,
+    "tangent_relative": 0.0,
+    "max_equivalent_plastic_strain": 0.003576603688063955
+  },
+  {
+    "amplitude": 0.000244140625,
+    "geometric": true,
+    "translation_scale_m": 1024.0,
+    "force_abs_N": 0.0,
+    "moment_abs_Nm": 0.0,
+    "stress_abs_Pa": 0.0,
+    "tangent_relative": 0.0,
+    "max_equivalent_plastic_strain": 0.003576603688063955
+  },
+  {
+    "amplitude": 0.000244140625,
+    "geometric": true,
+    "translation_scale_m": 1048576.0,
+    "force_abs_N": 0.0,
+    "moment_abs_Nm": 0.0,
+    "stress_abs_Pa": 0.0,
+    "tangent_relative": 0.0,
+    "max_equivalent_plastic_strain": 0.003576603688063955
+  }
+]
