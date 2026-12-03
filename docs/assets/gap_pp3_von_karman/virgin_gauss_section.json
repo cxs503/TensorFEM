@@ -1,0 +1,82 @@
+{
+  "section_controls": [
+    {
+      "layers": 1,
+      "thickness_m": 0.02,
+      "modulus_pa": 206000000000.0,
+      "membrane_strain": 0.0002,
+      "curvature_per_m": 0.031,
+      "max_midpoint_stress_error_pa": 1.4901161193847656e-08,
+      "membrane_N_m": 824000.0,
+      "reference_membrane_N_m": 824000.0,
+      "moment_N": 4257.333333333334,
+      "reference_moment_N": 4257.333333333334,
+      "force_relative_difference": 1.5599440424061308e-16,
+      "tangent_relative_difference": 1.3752520713143771e-16,
+      "median_element_cpu_seconds": {
+        "section": 0.0019258649999998045,
+        "fiber": 0.003291488999999981
+      }
+    },
+    {
+      "layers": 3,
+      "thickness_m": 0.02,
+      "modulus_pa": 206000000000.0,
+      "membrane_strain": 0.0002,
+      "curvature_per_m": 0.031,
+      "max_midpoint_stress_error_pa": 2.9802322387695312e-08,
+      "membrane_N_m": 824000.0,
+      "reference_membrane_N_m": 824000.0,
+      "moment_N": 4257.333333333334,
+      "reference_moment_N": 4257.333333333334,
+      "force_relative_difference": 1.558794788346345e-16,
+      "tangent_relative_difference": 2.907469846809858e-16,
+      "median_element_cpu_seconds": {
+        "section": 0.0019360699999999564,
+        "fiber": 0.006956450999999975
+      }
+    },
+    {
+      "layers": 9,
+      "thickness_m": 0.02,
+      "modulus_pa": 206000000000.0,
+      "membrane_strain": 0.0002,
+      "curvature_per_m": 0.031,
+      "max_midpoint_stress_error_pa": 2.9802322387695312e-08,
+      "membrane_N_m": 823999.9999999999,
+      "reference_membrane_N_m": 824000.0,
+      "moment_N": 4257.333333333333,
+      "reference_moment_N": 4257.333333333334,
+      "force_relative_difference": 3.118420716182807e-16,
+      "tangent_relative_difference": 1.0490698467799835e-15,
+      "median_element_cpu_seconds": {
+        "section": 0.0020938139999999716,
+        "fiber": 0.016105182999999856
+      }
+    }
+  ],
+  "plate_comparisons": [
+    {
+      "grid": "8x4",
+      "reference_path": "docs/assets/gap_pp3_von_karman/plate-gauss-refined-8x4.json",
+      "section_path": "docs/assets/gap_pp3_von_karman/plate-gauss-elastic-section-8x4.json",
+      "loading": 12,
+      "unloading": 3,
+      "peak_deflection_difference_m": 3.619066851756614e-16,
+      "first_yield_difference_pa": 1.0826624929904938e-08,
+      "residual_deflection_m": 0.0017089020032918783,
+      "residual_difference_m": 3.619066851756614e-16
+    },
+    {
+      "grid": "16x8",
+      "reference_path": "docs/assets/gap_pp3_von_karman/plate-gauss-refined-16x8.json",
+      "section_path": "docs/assets/gap_pp3_von_karman/plate-gauss-elastic-section-16x8.json",
+      "loading": 12,
+      "unloading": 3,
+      "peak_deflection_difference_m": 1.2112186253965262e-13,
+      "first_yield_difference_pa": 1.1059455573558807e-08,
+      "residual_deflection_m": 0.002468924684224195,
+      "residual_difference_m": 9.118487215298288e-14
+    }
+  ]
+}

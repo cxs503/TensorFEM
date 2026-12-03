@@ -241,3 +241,34 @@ def test_elastic_unload_after_yield_satisfies_plane_stress_in_one_trial(monkeypa
     torch.testing.assert_close(after, before + stiffness @ delta)
     torch.testing.assert_close(released.plastic_strain, loaded.plastic_strain)
     torch.testing.assert_close(released.alpha, loaded.alpha)
+
+
+@pytest.mark.parametrize("geometric", [False, True])
+def test_virgin_gauss_resultants_reproduce_every_fiber_and_tangent(monkeypatch, geometric):
+    from dataclasses import replace
+    import tensorfem.layered_shell4_plasticity as shell
+
+    model = replace(one_element(layers=3), gauss_thickness=True)
+    state = LayeredShell4State.virgin(model)
+    u = torch.linspace(-2e-5, 3e-5, model.n_dofs, dtype=D)
+    fast = shell.element_response(model, 0, u, state.points[0], geometric=geometric)
+    monkeypatch.setattr(shell, "_virgin_gauss_resultants", lambda *_: None)
+    full = shell.element_response(model, 0, u, state.points[0], geometric=geometric)
+    for calculated, expected in zip(fast[:3], full[:3]):
+        torch.testing.assert_close(calculated, expected, rtol=1e-12, atol=1e-10)
+    for actual_gp, expected_gp in zip(fast[3], full[3]):
+        for actual_state, expected_state in zip(actual_gp, expected_gp):
+            torch.testing.assert_close(actual_state.quadrature_stress, expected_state.quadrature_stress)
+            assert all(float(v.alpha) == 0. for v in actual_state.quadrature_points)
+
+
+def test_virgin_gauss_resultants_defer_to_individual_plastic_fiber_history():
+    from dataclasses import replace
+    import tensorfem.layered_shell4_plasticity as shell
+
+    model = replace(one_element(layers=1), gauss_thickness=True)
+    mid = LayeredShell4State.virgin(model).points[0][0][0]
+    changed = shell.J2State(mid.plastic_strain, mid.alpha.new_tensor(.001))
+    point = shell._LayerState(mid.plastic_strain, mid.alpha, (mid, changed), torch.zeros((2,3),dtype=D))
+    assert shell._virgin_gauss_resultants(
+        model, torch.zeros(6, dtype=D), (point,), [0.], model.thickness) is None
