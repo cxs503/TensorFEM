@@ -207,3 +207,30 @@ def test_merge_preserves_legacy_unloading_metadata_and_rejects_mixed_controls(tm
     second.write_text(json.dumps(headers()))
     with pytest.raises(ValueError, match="unload_target_Pa"):
         load_shards([str(first), str(second)])
+
+
+def test_zero_unloading_steps_rejected_before_solving(tmp_path):
+    with pytest.raises(ValueError, match="unload_steps must be positive"):
+        study_main([(8, 4)], str(tmp_path / "out.json"), unload_steps=0)
+
+
+@pytest.mark.parametrize("mesh", ["8x4", "16x8"])
+def test_plate_unload_refinement_matches_at_common_pressures(mesh):
+    from pathlib import Path
+
+    assets = Path(__file__).resolve().parents[1] / "docs/assets/gap_pp3_von_karman"
+    base = json.loads((assets / f"plate-gauss-elastic-section-{mesh}.json").read_text())
+    baseline = base["meshes"][mesh]
+    for count in (6, 12):
+        refined = json.loads((assets / f"plate-unload-{count}.json").read_text())
+        for key in ("case", "configuration", "load_ladder_Pa", "unload_target_Pa"):
+            assert refined[key] == base[key]
+        assert refined["unload_steps_requested"] == count
+        run = refined["meshes"][mesh]
+        assert run["permanent_set_valid"] and run["unload_converged_steps"] == count
+        assert run["load_history"]["loading"] == baseline["load_history"]["loading"]
+        steps = run["load_history"]["unloading"]
+        assert len(steps) == count and steps[-1]["pressure_Pa"] == 0
+        for coarse, fine in zip(baseline["load_history"]["unloading"], steps[count // 3 - 1::count // 3]):
+            assert fine["pressure_Pa"] == pytest.approx(coarse["pressure_Pa"], abs=1e-8)
+            assert fine["centre_deflection_m"] == pytest.approx(coarse["centre_deflection_m"], abs=1e-8, rel=0)

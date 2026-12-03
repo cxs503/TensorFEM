@@ -396,3 +396,31 @@ done
 ```
 
 [解析截面与逐步对照](assets/gap_pp3_von_karman/virgin_gauss_section.json) · [8×4 整板历史](assets/gap_pp3_von_karman/plate-gauss-elastic-section-8x4.json) · [16×8 整板历史](assets/gap_pp3_von_karman/plate-gauss-elastic-section-16x8.json)
+
+## Unloading increment refinement
+
+The 2 m × 1 m × 0.020 m DH36 plate at −20 °C carries a central 0.5 m square patch. Each run uses nine layers with two Gauss points per layer and the same loading history to 1,923,788.169 Pa. Compare unloading from that state in 3, 6 and 12 equal pressure decrements to zero. The last column compares the centre deflection at the three common pressures (two thirds of peak, one third of peak and zero) against the archived three-step path on the same mesh.
+
+| Mesh | Decrements | Permanent deflection (mm) | Largest difference at shared pressures (m) |
+|---|---:|---:|---:|
+| 8x4 | 3 | 1.7089020033 | 0.000e+00 |
+| 8x4 | 6 | 1.7089020033 | 2.184e-12 |
+| 8x4 | 12 | 1.7089020033 | 2.184e-12 |
+| 16x8 | 3 | 2.4689246842 | 0.000e+00 |
+| 16x8 | 6 | 2.4689246842 | 1.879e-12 |
+| 16x8 | 12 | 2.4689246842 | 1.879e-12 |
+
+This measures pressure-increment sensitivity for these two meshes and this peak load. The three-step path is a numerical baseline. Independent elastic first-yield comparisons elsewhere in this report do not supply an experimental permanent deflection.
+
+Reproduce from the repository root with NumPy and SciPy installed:
+
+```sh
+export PYTHONPATH=.:src:scripts OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1
+for count in 3 6 12; do
+  python scripts/gap_pp3_3grid_study.py --grids 8x4,16x8 --gauss-thickness \
+    --yield-bracket-pa 5000 --sparse-tangent --unload-steps "$count" --out "/tmp/plate-unload-$count.json"
+done
+python -m pytest -q tests/test_gap_pp3_3grid_mesh_family.py
+```
+
+The [six-step](assets/gap_pp3_von_karman/plate-unload-6.json) and [twelve-step](assets/gap_pp3_von_karman/plate-unload-12.json) archives include all accepted load and unload samples and solver controls.
