@@ -289,8 +289,16 @@ def _elastic_shear_drilling(xy: torch.Tensor, local: torch.Tensor,
     rz = 6*torch.arange(4, device=xy.device)+5
     lap = xy.new_tensor([[2.,-1.,0.,-1.],[-1.,2.,-1.,0.],
                          [0.,-1.,2.,-1.],[-1.,0.,-1.,2.]])
-    k[rz[:, None], rz] += model.drilling_factor*model.young*model.thickness*area*lap
-    return k @ local, k
+    drilling = model.drilling_factor*model.young*model.thickness*area*lap
+    k[rz[:, None], rz] += drilling
+    # A constant normal displacement has zero gradient. Remove it before
+    # forming the shear strain to limit cancellation near unloaded equilibrium.
+    relative = local.clone()
+    relative[2::6] -= local[2]
+    shear_strain = bs @ relative
+    force = bs.T @ (shear_strain * (shear*area))
+    force[rz] += drilling @ local[rz]
+    return force, k
 
 
 def _virgin_gauss_resultants(model, generalized, history, heights, dz):

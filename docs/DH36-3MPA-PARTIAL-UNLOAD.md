@@ -15,6 +15,7 @@ All twelve previously archived loading points reproduced. The first-yield pressu
 The raw historical record retains its original candidate displacement and invalidity flag. The matrix summary now presents a null permanent-set value for an incomplete unload, including when rebuilding the summary from previously written records. The curve remains available for investigating the Newton residual at small external pressure.
 
 ```bash
+git checkout dbd78c2bafc1288177397d0c0dfff3c77d41ad63
 export PYTHONPATH=.:src:scripts OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1
 d=docs/assets/gap_pp3_von_karman
 python scripts/check_patch_plate_unload_endpoint.py "$d/plate-3mpa-24x12-coarse.json" "$d/unload-24x12-3.json" "$d/elastic_surface_yield.json" --mesh 24x12 --check-against "$d/plate-3mpa-24x12-coarse-endpoint.json"
@@ -23,3 +24,5 @@ python scripts/check_patch_plate_unload_endpoint.py /tmp/plate-24x12-3mpa.json "
 ```
 
 [Original load and unload trajectory](assets/gap_pp3_von_karman/plate-3mpa-24x12-coarse.json) · [Endpoint audit](assets/gap_pp3_von_karman/plate-3mpa-24x12-coarse-endpoint.json) · [Independent first-yield calculation](assets/gap_pp3_von_karman/elastic_surface_yield.json)
+
+[Zero-pressure follow-up with relative shear strain](DH36-3MPA-ZERO-EQUILIBRIUM.md)
