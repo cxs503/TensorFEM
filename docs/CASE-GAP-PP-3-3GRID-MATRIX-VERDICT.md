@@ -445,3 +445,25 @@ python scripts/gap_pp3_3grid_study.py --grids 64x32 --gauss-thickness --yield-br
 python scripts/check_patch_plate_64_path.py /tmp/plate64.json
 python scripts/compare_patch_surface_yield.py docs/assets/gap_pp3_von_karman/elastic_surface_yield.json /tmp/plate64.json
 ```
+
+### 24×12 整板按压力对齐的卸载增量检验
+
+保持上一节的板尺寸、材料、面内约束和最高压力，使用相同的稀疏切线。每条路径均从零载开始重新加载。逐个对照载入压力、中心挠度、表面 von Mises 应力和最大硬化变量后，再比较三档卸载步数。用压力值查找共有点，自适应二分可在规定目标之间插入额外接受点。
+
+| 规定卸载目标数 | 实际接受点数 | 零载中心挠度 (mm) | 共有压力点最大挠度差 (m) |
+|---:|---:|---:|---:|
+| 3 | 3 | 2.5652612941 | 0.000e+00 |
+| 6 | 6 | 2.5652612941 | 1.814e-12 |
+| 12 | 12 | 2.5652612941 | 1.814e-12 |
+
+独立同网格弹性根位于已接受的首次屈服区间内，与压力路径的屈服定位相差 +0.467 Pa。另用已归档的稠密切线三目标计算复核零载残余挠度，两者相差 2.436e-15 m。上述卸载结果衡量数值敏感性，试验残余挠度仍缺独立物理参考。
+
+[压力对齐结果及两项独立对照](assets/gap_pp3_von_karman/unload-24x12-comparison.json) · [3 个目标](assets/gap_pp3_von_karman/unload-24x12-3.json) · [6 个目标](assets/gap_pp3_von_karman/unload-24x12-6.json) · [12 个目标](assets/gap_pp3_von_karman/unload-24x12-12.json)
+
+```sh
+export PYTHONPATH=.:src:scripts OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1
+for count in 3 6 12; do
+  python scripts/gap_pp3_3grid_study.py --grids 24x12 --gauss-thickness --yield-bracket-pa 5000 --sparse-tangent --unload-steps "$count" --out "/tmp/unload-24x12-$count.json" || exit 1
+done
+python scripts/check_patch_plate_unload_refinement.py /tmp/unload-24x12-{3,6,12}.json
+```
