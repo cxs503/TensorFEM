@@ -1,0 +1,84 @@
+{
+  "repo": "TensorFEM",
+  "scope": "m22319 GAP-ICE-GATE-POWER",
+  "mission_id": 29637,
+  "maturity_level": 3,
+  "anchor_slug": "GAP-ICE-GATE-POWER",
+  "verdict_by": "m29637-audit",
+  "evidence": {
+    "impl_files": [
+      "/root/tensor-ecosystem/TensorFEM/src/tensorfem/ice_gate_power.py"
+    ],
+    "entry": "/root/tensor-ecosystem/TensorFEM/benchmarks/ice_gate_power/run_gate_evidence.py",
+    "run_artifacts": [
+      "/root/tensor-ecosystem/TensorFEM/benchmarks/ice_gate_power/gate_evidence.json"
+    ],
+    "tests": [
+      "tests/test_ice_gate_power.py::test_declared_value_is_read_from_the_chain",
+      "tests/test_ice_gate_power.py::test_chain_geometry_is_the_audited_one",
+      "tests/test_ice_gate_power.py::test_judged_quantity_is_two_dimensional",
+      "tests/test_ice_gate_power.py::test_deep_cylinder_recovers_rho_pi_a_squared",
+      "tests/test_ice_gate_power.py::test_two_routes_bracket_the_independent_anchor",
+      "tests/test_ice_gate_power.py::test_convergence_order_is_measured_and_positive",
+      "tests/test_ice_gate_power.py::test_guard_band_arithmetic",
+      "tests/test_ice_gate_power.py::test_power_at_audited_deviation_is_near_one",
+      "tests/test_ice_gate_power.py::test_monte_carlo_matches_normal_approximation",
+      "tests/test_ice_gate_power.py::test_guard_band_is_more_informative_than_the_naive_rule",
+      "tests/test_ice_gate_power.py::test_critical_deviation_exceeds_the_tolerance",
+      "tests/test_ice_gate_power.py::test_all_controls_behave_as_predeclared",
+      "tests/test_ice_gate_power.py::test_negative_controls_are_real_numbers_not_scaled_synthetics",
+      "tests/test_ice_gate_power.py::test_heave_declaration_is_rejected",
+      "tests/test_ice_gate_power.py::test_degenerate_gates_are_rejected",
+      "tests/test_ice_gate_power.py::test_reference_disagreeing_with_the_anchor_cannot_be_decided",
+      "tests/test_ice_gate_power.py::test_coherent_mutation_makes_the_gate_accept"
+    ],
+    "integration_callers": [
+      "tensorfem.ice_gate_power"
+    ],
+    "integration_callers_detail": "src/tensorfem/ice_research_bench.py:149 ICE-P07 'Ice-coupled 6-DOF added-mass information gate' module=tensorfem.ice_gate_power (added by m23052, merged #1204); package export src/tensorfem/__init__.py:474 (added by m22371 rework, merged #1128); bench exposed via src/tensorfem/capability_catalog.py and src/tensorfem/cli.py:471. Integration postdates m22319's own commit ee385cf3 (which was L2 at first audit, verdict#901).",
+    "benchmark": {
+      "judged_quantity": "2-D infinite/low-frequency heave added mass per unit length, chain mid-section L=100 m B=20 m T=6 m Cb=0.70 rho=1025",
+      "declared_t_per_m": 86.1,
+      "reference_t_per_m": 229.619569379078,
+      "reference_routes_t_per_m": {
+        "omega0_even_mirror": 225.19745140795887,
+        "omega_inf_odd_mirror": 234.0416873501971
+      },
+      "independent_anchor_t_per_m": 228.6,
+      "independent_anchor_deviation": -0.004440254730182812,
+      "deviation": -0.6250319594587433,
+      "decision": "reject",
+      "deep_cylinder_selfcheck_vs_exact_rho_pi_a2_at_8a": {
+        "even_mirror": -0.0059,
+        "odd_mirror": 0.0098
+      },
+      "convergence_observed_order": {
+        "omega0": 0.4527542152640717,
+        "omega_inf": 0.6685859643403346
+      },
+      "detection_power_at_audited_deviation": 1.0,
+      "critical_deviation_95": 0.255700755181806,
+      "negative_controls": "N1-N5 real numerical controls (chain heave declared, chain surge channel, sign-flipped heave, lock dead zero, rejected m22156 reference) all rejected by the gate; controls_ok=true",
+      "registered_referee_rows": "SELECT case_name,metric,tolerance FROM tensor_benchmark_cases WHERE anchor_slug='GAP-ICE-GATE-POWER' -> 0 rows (registered referee rows missing; mission's docs/oss/GAP-ICE-GATE-POWER-oss_solutions.sql was never applied by the platform; this audit applied it, oss_solutions id=800)"
+    },
+    "repro_cmd": "python benchmarks/ice_gate_power/run_gate_evidence.py && python -m pytest tests/test_ice_gate_power.py -q",
+    "external_anchor": "in-ecosystem only: tensor_reports#19234 (mission 21257) section Q5 = 228.6 t/m (two independent potential-flow routes, mutual 3.8%, deep-cylinder self-check -0.32%..+2.90%); Vugts 1968 literature table value not obtained (no external network) -> L5 not claimed",
+    "audited_commit": "ee385cf336b96c7cb9f64f9d7186455fdd327750 (branch agent/m22319); byte-identical in main via merge #1128 (m22371) except fig1-3 PNGs removed from main (frozen copies in docs/board_audit/m22346/verified/)",
+    "level_rationale": {
+      "L2_met": "real 616-line module (input chain module -> compute -> structured verdict), executable entry, bit-identical artifact regeneration (auditor sha256 check), 19 real tests incl. mutation non-tautology",
+      "L3_met": "platform-side integration in main: ICE-P07 in ice_research_bench (module=tensorfem.ice_gate_power), package export __init__.py:474, capability_catalog registration, CLI exposure",
+      "L4_not_met": "tensor_benchmark_cases has 0 rows for anchor_slug='GAP-ICE-GATE-POWER' -> no registered referee row; per task referee clause (benchmark table is the sole referee) and prior audit verdict#901 L4_not_met finding, L4 not claimed",
+      "L5_not_met": "no external literature/experimental anchor (Vugts 1968 not obtained); reference is in-ecosystem tensor_reports#19234"
+    },
+    "checks_run": [
+      "pytest tests/test_ice_gate_power.py -q (auditor rerun in m29637 tree) -> 19 passed, 21.37 s",
+      "python benchmarks/ice_gate_power/run_gate_evidence.py (auditor rerun) -> exit 0, gate_evidence.json sha256 bit-identical to committed",
+      "psql tensor_benchmark_cases WHERE anchor_slug='GAP-ICE-GATE-POWER' -> 0 rows",
+      "psql tensor_reports id=20090 -> six sections (1-6) present, 3 figures embedded",
+      "git diff ee385cf3..HEAD -- ice_gate_power paths -> only fig1-3 PNGs removed from main; code+JSON identical",
+      "grep -rl --include=*.py -F tensorfem.ice_gate_power /root/tensor-ecosystem/TensorFEM -> src/tensorfem/ice_research_bench.py hit",
+      "psql apply docs/oss/GAP-ICE-GATE-POWER-oss_solutions.sql (idempotent ON CONFLICT DO NOTHING) -> oss_solutions id=800"
+    ],
+    "report": "tensor_reports id=20090 (mission 22319, six sections) + this audit report (mission 29637)"
+  }
+}
