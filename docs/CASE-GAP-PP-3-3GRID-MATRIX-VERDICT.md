@@ -264,3 +264,8 @@ Shell4 每层使用两个独立 J2 点。4、9、16、32 层的残余曲率相�
 这项验证覆盖反向塑性累积与零弯矩释放；整板卸载后的永久挠度需用整板网格研究评定。
 用 `PYTHONPATH=src python scripts/verify_layered_shell_reverse_bending.py` 复算。
 [材料参数、各层数的弯矩和残余曲率](assets/gap_pp3_von_karman/reverse_bending_section.json)
+
+逐纤维检查采用各自的实际 Gauss 位置和对应网格的释放曲率。覆盖全部四种层数、
+四个面内积分点以及正向、反向和释放三个状态。相对独立标量纤维解，最大应力分量
+绝对偏差为 5.22×10⁻⁷ Pa，最大等效塑性应变绝对偏差为 9.55×10⁻¹⁸。
+这将厚度积分导致的截面曲率偏差与材料点应力更新误差区分开来。

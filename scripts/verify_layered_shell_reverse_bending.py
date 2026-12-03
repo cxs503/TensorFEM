@@ -52,9 +52,24 @@ def study(layer_counts=(4, 9, 16, 32)):
         peak_m, loaded = evaluate(path[0], virgin)
         reverse_m, reversed_state = evaluate(path[1], loaded)
         residual = release(lambda k: evaluate(k, reversed_state)[0])
-        zero_m, _ = evaluate(residual, reversed_state)
+        zero_m, released = evaluate(residual, reversed_state)
+        errors = {}
+        dz = parameters["thickness"]/layers
+        for label, curvatures, history in (("forward", path[:1], loaded),
+                                           ("reversal", path, reversed_state),
+                                           ("release", path+[residual], released)):
+            stress_error = alpha_error = 0.
+            for gauss_row in history:
+                for layer, state in enumerate(gauss_row):
+                    for j, point in enumerate(state.quadrature_points):
+                        z = -half + (layer+.5+(2*j-1)/(2*math.sqrt(3)))*dz
+                        stress, alpha = fiber_response([k*z for k in curvatures], modulus, strength, hardening)
+                        sx, sy, tau = state.quadrature_stress[j].tolist()
+                        stress_error = max(stress_error, abs(sx-stress), abs(sy-stress), abs(tau))
+                        alpha_error = max(alpha_error, abs(float(point.alpha)-alpha))
+            errors[label] = dict(max_stress_error_Pa=stress_error, max_equivalent_plastic_strain_error=alpha_error)
         row = dict(layers=layers, peak_moment_N=peak_m, reverse_moment_N=reverse_m,
-                   residual_curvature_per_m=residual, release_moment_N=zero_m)
+                   residual_curvature_per_m=residual, release_moment_N=zero_m, fiber_errors=errors)
         row["relative_errors"] = {key: row[key]/reference[key]-1 for key in
                                   ("peak_moment_N", "reverse_moment_N", "residual_curvature_per_m")}
         results.append(row)

@@ -23,3 +23,6 @@ def test_cyclic_section_matches_closed_form_forward_moment_and_zero_moment_relea
     assert row["residual_curvature_per_m"] < 0.
     assert abs(row["release_moment_N"]) < 1e-6
     assert abs(row["relative_errors"]["residual_curvature_per_m"]) < .02
+    for errors in row["fiber_errors"].values():
+        assert errors["max_equivalent_plastic_strain_error"] < 1e-12
+        assert errors["max_stress_error_Pa"] < .1

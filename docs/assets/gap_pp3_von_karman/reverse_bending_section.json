@@ -23,6 +23,20 @@
       "reverse_moment_N": -34762.34018896459,
       "residual_curvature_per_m": -0.07712399418246205,
       "release_moment_N": -3.2223113066720543e-12,
+      "fiber_errors": {
+        "forward": {
+          "max_stress_error_Pa": 1.1920928955078125e-07,
+          "max_equivalent_plastic_strain_error": 1.734723475976807e-18
+        },
+        "reversal": {
+          "max_stress_error_Pa": 1.7881393432617188e-07,
+          "max_equivalent_plastic_strain_error": 5.204170427930421e-18
+        },
+        "release": {
+          "max_stress_error_Pa": 2.5331974029541016e-07,
+          "max_equivalent_plastic_strain_error": 5.204170427930421e-18
+        }
+      },
       "relative_errors": {
         "peak_moment_N": 0.012178231200594247,
         "reverse_moment_N": -0.00543180310388236,
@@ -35,6 +49,20 @@
       "reverse_moment_N": -34819.306976491134,
       "residual_curvature_per_m": -0.0768336294887588,
       "release_moment_N": -3.7694292132073315e-12,
+      "fiber_errors": {
+        "forward": {
+          "max_stress_error_Pa": 1.7881393432617188e-07,
+          "max_equivalent_plastic_strain_error": 1.734723475976807e-18
+        },
+        "reversal": {
+          "max_stress_error_Pa": 2.980232238769531e-07,
+          "max_equivalent_plastic_strain_error": 3.469446951953614e-18
+        },
+        "release": {
+          "max_stress_error_Pa": 2.384185791015625e-07,
+          "max_equivalent_plastic_strain_error": 3.469446951953614e-18
+        }
+      },
       "relative_errors": {
         "peak_moment_N": -0.000221999282623786,
         "reverse_moment_N": -0.0038019543984944004,
@@ -47,6 +75,20 @@
       "reverse_moment_N": -34890.64594757091,
       "residual_curvature_per_m": -0.07647000851966272,
       "release_moment_N": -2.9203306439740118e-12,
+      "fiber_errors": {
+        "forward": {
+          "max_stress_error_Pa": 1.7881393432617188e-07,
+          "max_equivalent_plastic_strain_error": 1.734723475976807e-18
+        },
+        "reversal": {
+          "max_stress_error_Pa": 2.980232238769531e-07,
+          "max_equivalent_plastic_strain_error": 6.071532165918825e-18
+        },
+        "release": {
+          "max_stress_error_Pa": 4.246830940246582e-07,
+          "max_equivalent_plastic_strain_error": 6.071532165918825e-18
+        }
+      },
       "relative_errors": {
         "peak_moment_N": 0.0006252216911020181,
         "reverse_moment_N": -0.0017609102268547616,
@@ -59,6 +101,20 @@
       "reverse_moment_N": -34960.38783519105,
       "residual_curvature_per_m": -0.07611452802451169,
       "release_moment_N": 3.855582519918244e-12,
+      "fiber_errors": {
+        "forward": {
+          "max_stress_error_Pa": 2.384185791015625e-07,
+          "max_equivalent_plastic_strain_error": 3.0357660829594124e-18
+        },
+        "reversal": {
+          "max_stress_error_Pa": 3.5762786865234375e-07,
+          "max_equivalent_plastic_strain_error": 9.540979117872439e-18
+        },
+        "release": {
+          "max_stress_error_Pa": 5.21540641784668e-07,
+          "max_equivalent_plastic_strain_error": 9.540979117872439e-18
+        }
+      },
       "relative_errors": {
         "peak_moment_N": -0.00012142715571139551,
         "reverse_moment_N": 0.0002344405763834434,
