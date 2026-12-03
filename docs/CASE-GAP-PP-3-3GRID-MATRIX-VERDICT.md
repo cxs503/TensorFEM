@@ -348,3 +348,31 @@ PYTHONPATH=.:src python -m pytest -q tests/test_shell_cross_loading.py
 带非零面内残余应力的回归可用
 `PYTHONPATH=.:src:scripts python -m pytest -q tests/test_layered_shell4_plasticity.py -k elastic_unload_after_yield`。
 [逐步应变、应力、参考及迭代计数](assets/gap_pp3_von_karman/shell_unload_predictor.json)
+
+## 48×24 整板首次屈服与三步卸载
+
+保持 32×16 工况的 DH36 板厚、材料、面内约束、中心压力区域和加载阶梯，
+将空间网格加密到 48×24。12 个接受的加载点将首次表面屈服括在
+848337.144–851677.054 Pa。路径插值为 849693.878 Pa，独立求解同一网格的
+弹性平衡得到 849693.164 Pa，根的压力区间宽度为 2 Pa。两种方法的估计值
+相差 0.714 Pa。这项数值比较适用于首次表面屈服。
+
+| 网格 | 首次表面屈服压力 (Pa) | 峰值中心挠度 (mm) | 自由卸载至零压力后的中心挠度 (mm) |
+|---|---:|---:|---:|
+| 32×16 | 853885.183 | 20.383295 | 2.595806 |
+| 48×24 | 849693.878 | 20.384238 | 2.620694 |
+
+两张网格的峰值压力均为 1.923788 MPa。细网格经三步卸载，残余挠度增加
+0.024888 mm。极限载荷判据未触发，残余挠度的物理误差仍需独立试验或解法评估。
+
+48×24 长算例从提交 `0219e47c3fea98768cec6c2f208dc6814b1630bb` 启动。
+在该版本运行下列第一条求解命令，再在含归档文件的版本执行第二条命令，可复核压力区间与误差。
+
+```sh
+export PYTHONPATH=src:scripts OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1
+python scripts/gap_pp3_3grid_study.py --grids 48x24 --gauss-thickness --yield-bracket-pa 5000 --sparse-tangent --out /tmp/plate48.json
+python scripts/compare_patch_surface_yield.py docs/assets/gap_pp3_von_karman/elastic_surface_yield.json /tmp/plate48.json
+```
+
+[48×24 接受步与材料状态摘要](assets/gap_pp3_von_karman/plate-gauss-refined-48x24.json) ·
+[独立根与误差对照](assets/gap_pp3_von_karman/bracketed_surface_yield_sparse_48x24.json)
