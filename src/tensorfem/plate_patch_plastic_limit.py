@@ -370,7 +370,7 @@ def section_moment_capacity(thickness: float, yield_stress: float,
 
 
 def max_section_moment_ratio(stress: torch.Tensor, thickness: float,
-                             yield_stress: float, layers: int) -> float:
+                             yield_stress: float, layers: int, *, gauss_thickness=False) -> float:
     """Peak quadratic sectional-moment invariant over all Gauss points.
 
     ``stress`` is the layered Gauss-point history ``[element, 4, layer, 3]``.
@@ -382,7 +382,7 @@ def max_section_moment_ratio(stress: torch.Tensor, thickness: float,
     i.e. the von Mises form of the moment tensor normalised by the *exact*
     ``m_p = sigma_y t^2/4``.  A value of ``1`` equals the continuum initial plastic moment.
     """
-    ratios, _ = _section_moment_ratios(stress, thickness, yield_stress, layers)
+    ratios, _ = _section_moment_ratios(stress, thickness, yield_stress, layers, gauss_thickness)
     return float(ratios.max())
 
 
@@ -411,8 +411,13 @@ def _section_capacity_check(stress, alpha, model):
 def _section_samples(step, model):
     if not model.gauss_thickness:
         return step.stress, step.alpha
+    return _gauss_section_samples(step.state)
+
+
+def _gauss_section_samples(state):
+    """Return both force-carrying Gauss fibers of every layer in height order."""
     stresses, alphas = [], []
-    for element in step.state.points:
+    for element in state.points:
         stresses.append(torch.stack([torch.cat([p.quadrature_stress for p in row]) for row in element]))
         alphas.append(torch.stack([torch.stack([fiber.alpha for p in row for fiber in p.quadrature_points])
                                    for row in element]))

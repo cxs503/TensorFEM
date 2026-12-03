@@ -10,22 +10,31 @@ from tensorfem.layered_shell4_plasticity import LayeredShell4State, solve_layere
 from tensorfem.plate_patch_plastic_displacement import run_patch_plastic_displacement_path
 
 
-def load_plate(hardening, refine=False):
+def load_plate(hardening, refine=False, *, integration="corrected_midpoint", unload_steps=0):
+    if integration not in ("corrected_midpoint", "midpoint", "gauss"):
+        raise ValueError("unknown layer integration rule")
     return run_patch_plastic_displacement_path(
         2., 1., .020, young=206e9, poisson=.3, yield_stress=374.2e6,
         hardening=hardening, nx=8, ny=4, layers=4, patch=(.5, .5),
         geometric=False, deflection_ratios=(.5, 1., 2., 3., 4., 5., 6.) if refine else (.5, 1., 2., 3., 4., 6.),
-        control_bisection_limit=3, unload_steps=0)
+        control_bisection_limit=3, unload_steps=unload_steps,
+        exact_thickness=integration != "midpoint", gauss_thickness=integration == "gauss",
+        zero_load_residual_tolerance=1e-7 if unload_steps else None)
 
 
-def compare_controls(hardening, refine=False):
-    path = load_plate(hardening, refine)
+def compare_controls(hardening, refine=False, integration="corrected_midpoint"):
+    path = load_plate(hardening, refine, integration=integration)
     model = path.model
     state = LayeredShell4State.virgin(model)
     u = torch.zeros_like(path.displacement)
     thickness = model.thickness
     dz = thickness/model.layers
     heights = np.linspace((-thickness+dz)/2, (thickness-dz)/2, model.layers)
+    weight = dz
+    if integration == "gauss":
+        offsets = np.array([-1., 1.])*dz/(2*np.sqrt(3))
+        heights = (heights[:, None] + offsets).ravel()
+        weight = dz/2
     initial_capacity = model.yield_stress * thickness**2 / 4
     rows = []
     for point in path.loading:
@@ -33,11 +42,18 @@ def compare_controls(hardening, refine=False):
             model, path.info['reference_load'], point.load_factor, path.info['fixed_dofs'],
             state, u, tolerance=1e-10, max_iterations=35)
         state, u = step.state, step.displacement
-        moments = np.einsum('egli,l->egi', step.stress.numpy(), heights*dz)
+        if integration == "gauss":
+            stress = np.array([[np.concatenate([p.quadrature_stress.numpy() for p in row])
+                                for row in element] for element in state.points])
+            alpha = np.array([[[float(f.alpha) for p in row for f in p.quadrature_points]
+                               for row in element] for element in state.points])
+        else:
+            stress, alpha = step.stress.numpy(), step.alpha.numpy()
+        moments = np.einsum('egli,l->egi', stress, heights*weight)
         mx, my, mxy = moments.transpose(2, 0, 1)
         equivalent = np.sqrt(mx**2-mx*my+my**2+3*mxy**2)
-        radii = model.yield_stress + hardening*step.alpha.numpy()
-        bound = np.einsum('egl,l->eg', radii, abs(heights)*dz)
+        radii = model.yield_stress + hardening*alpha
+        bound = np.einsum('egl,l->eg', radii, abs(heights)*weight)
         critical = np.unravel_index((equivalent/bound).argmax(), bound.shape)
         local = getattr(point, 'critical_moment_ratio', None)
         control_utilization = local / point.critical_capacity_ratio if local is not None else None

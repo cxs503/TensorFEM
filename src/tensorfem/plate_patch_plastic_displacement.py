@@ -102,6 +102,7 @@ from .plate_patch_plastic_limit import (
     surface_extrapolated_mises,
     _centre_node,
     _section_capacity_check,
+    _gauss_section_samples,
 )
 
 __all__ = [
@@ -339,6 +340,7 @@ def run_patch_plastic_displacement_path(
                                              6.0, 8.0, 12.0, 16.0, 24.0),
         unload_steps: int = 14,
         exact_thickness: bool = True,
+        gauss_thickness: bool = False,
         shear_correction: float = 5.0 / 6.0,
         geometric: bool = False,
         inplane_restrained: bool = True,
@@ -361,6 +363,9 @@ def run_patch_plastic_displacement_path(
         element edges (``patch_plate_mesh`` enforces it).
     nx, ny, layers : int
         Mesh and through-thickness layer count.
+    gauss_thickness : bool
+        Integrate force and stiffness at two Gauss points per layer, each with
+        its own plastic history. Section diagnostics use the same fibers.
     deflection_ratios : sequence of float
         Control deflections, as multiples of the *elastic* centre deflection at
         the analytic first-yield pressure.  They must be increasing.
@@ -399,7 +404,7 @@ def run_patch_plastic_displacement_path(
     model, info = patch_plate_mesh(
         a, b, t, nx, ny, young=young, poisson=poisson,
         yield_stress=yield_stress, hardening=hardening, layers=layers,
-        patch=patch, exact_thickness=exact_thickness,
+        patch=patch, exact_thickness=exact_thickness, gauss_thickness=gauss_thickness,
         shear_correction=shear_correction, inplane_restrained=inplane_restrained)
     centre_node = _centre_node(info)
     centre_dof = 6 * centre_node + 2
@@ -407,7 +412,7 @@ def run_patch_plastic_displacement_path(
     fixed = info["fixed_dofs"]
 
     capacity = section_moment_capacity(model.thickness, model.yield_stress,
-                                       model.layers)["ratio"]
+                                       model.layers, gauss_thickness=gauss_thickness)["ratio"]
 
     # Elastic slope from a unit-pressure linear solve: needed only to scale the
     # control deflections, never used as a result.
@@ -487,6 +492,16 @@ def _unload_to_zero_pressure(model, reference, fixed, centre_dof, path, u, lam,
     converged when the finite trial pressure lies within 0.2% of the peak.
     Negative overshoots and failed trial solves never advance material history.
     """
+    def section(trial, stress):
+        if model.gauss_thickness:
+            stress, alpha = _gauss_section_samples(trial)
+            peak = float(alpha.max())
+        else:
+            peak = _max_alpha(trial)
+        ratio = max_section_moment_ratio(stress, model.thickness, model.yield_stress,
+                                         model.layers, gauss_thickness=model.gauss_thickness)
+        return stress, peak, ratio
+
     w_end = path.loading[-1].centre_deflection
     lam_end = path.loading[-1].load_factor
     state = path.state
@@ -508,8 +523,7 @@ def _unload_to_zero_pressure(model, reference, fixed, centre_dof, path, u, lam,
             mid = 0.5 * (mid + hi)
             continue
         failure = None
-        ratio = max_section_moment_ratio(stress, model.thickness,
-                                         model.yield_stress, model.layers)
+        stress, peak_alpha, ratio = section(trial, stress)
         if not (math.isfinite(lam_new) and math.isfinite(ratio)):
             path.unload_failure = f"non-finite unloaded state at w = {mid:.6g} m"
             path.notes.append("permanent set WITHHELD: unloading did not converge")
@@ -536,14 +550,14 @@ def _unload_to_zero_pressure(model, reference, fixed, centre_dof, path, u, lam,
                 return
             trial, u_new, stress = zero.state, zero.displacement, zero.stress
             mid, lam_new = float(u_new[centre_dof]), 0.
-            ratio = max_section_moment_ratio(stress, model.thickness, model.yield_stress, model.layers)
+            stress, peak_alpha, ratio = section(trial, stress)
             iterations = zero.iterations
             path.zero_load_residual_norm = zero.residual_norm
         state, u, lam = trial, u_new, lam_new
         path.unloading.append(DisplacementPathPoint(
             centre_deflection=mid, load_factor=lam_new,
-            max_alpha=_max_alpha(trial),
-            max_surface_mises=surface_extrapolated_mises(stress, model.thickness),
+            max_alpha=peak_alpha,
+            max_surface_mises=surface_extrapolated_mises(stress, model.thickness, gauss_thickness=model.gauss_thickness),
             max_moment_ratio=ratio, newton_iterations=iterations))
         path.unload_converged_steps += 1
         if at_root:
@@ -605,7 +619,10 @@ def _advance(model, reference, fixed, centre_node, centre_dof, state, u,
             continue
 
         w_new = float(u_new[centre_dof])
-        alpha = trial.midpoint_alpha
+        if model.gauss_thickness:
+            stress, alpha = _gauss_section_samples(trial)
+        else:
+            alpha = trial.midpoint_alpha
         ratio, local_ratio, local_capacity = _section_capacity_check(stress, alpha, model)
         rejection = reject(w_new, local_ratio, local_capacity, lam_new)
         if rejection is not None:
@@ -625,7 +642,7 @@ def _advance(model, reference, fixed, centre_node, centre_dof, state, u,
             centre_deflection=w_new,
             load_factor=lam,
             max_alpha=float(alpha.max()),
-            max_surface_mises=surface_extrapolated_mises(stress, model.thickness),
+            max_surface_mises=surface_extrapolated_mises(stress, model.thickness, gauss_thickness=model.gauss_thickness),
             max_moment_ratio=ratio,
             newton_iterations=iterations,
             critical_moment_ratio=local_ratio,
