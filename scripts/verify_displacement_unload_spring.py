@@ -14,7 +14,7 @@ def measure(*, max_increment=None):
     peak = 1.1
     exact_set = peak-yield_pressure/stiffness
     stress = torch.zeros((1, 4, 2, 3), dtype=torch.float64)
-    model = SimpleNamespace(thickness=1., yield_stress=yield_pressure, layers=2)
+    model = SimpleNamespace(thickness=1., yield_stress=yield_pressure, layers=2, gauss_thickness=False)
     probes, failed = [], []
 
     def history(offset):

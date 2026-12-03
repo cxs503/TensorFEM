@@ -330,3 +330,18 @@ def test_hardened_plate_can_exceed_initial_section_moment():
     assert endpoint.centre_deflection == pytest.approx(12 * path.loading[0].centre_deflection)
     assert endpoint.max_moment_ratio > 1.01 * path.capacity_ratio
     assert 0 < endpoint.critical_moment_ratio <= endpoint.critical_capacity_ratio * 1.001
+
+
+def test_gauss_fibers_supply_loaded_and_unloaded_diagnostics():
+    path = run_patch_plastic_displacement_path(
+        A, B, T, young=E, poisson=NU, yield_stress=SY, hardening=1e9,
+        patch=PATCH, nx=4, ny=4, layers=3, gauss_thickness=True,
+        deflection_ratios=(.5, 1., 2., 3.), unload_steps=18,
+        zero_load_residual_tolerance=1e-7)
+    assert path.capacity_ratio == pytest.approx(1 + (2/math.sqrt(3)-1)/9)
+    assert path.unloading[-1].load_factor == 0.
+    assert path.permanent_deflection > 0
+    fibers = [fiber for el in path.state.points for gp in el for layer in gp
+              for fiber in layer.quadrature_points]
+    assert path.unloading[-1].max_alpha == pytest.approx(max(float(f.alpha) for f in fibers))
+    assert path.loading[-1].max_surface_mises > SY
