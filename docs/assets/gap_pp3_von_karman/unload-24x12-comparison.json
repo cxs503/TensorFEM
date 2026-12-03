@@ -1,0 +1,92 @@
+{
+  "mesh": "24x12",
+  "unloading": [
+    {
+      "target_count": 3,
+      "accepted_unload_points": 3,
+      "permanent_deflection_m": 0.002565261294146603,
+      "shared": [
+        {
+          "pressure_Pa": 1282525.446,
+          "centre_deflection_m": 0.017008304664601615,
+          "difference_from_three_m": 0.0
+        },
+        {
+          "pressure_Pa": 641262.723,
+          "centre_deflection_m": 0.012171903994765797,
+          "difference_from_three_m": 0.0
+        },
+        {
+          "pressure_Pa": 0.0,
+          "centre_deflection_m": 0.002565261294146603,
+          "difference_from_three_m": 0.0
+        }
+      ],
+      "max_shared_difference_m": 0.0
+    },
+    {
+      "target_count": 6,
+      "accepted_unload_points": 6,
+      "permanent_deflection_m": 0.002565261294146667,
+      "shared": [
+        {
+          "pressure_Pa": 1282525.446,
+          "centre_deflection_m": 0.017008304664601515,
+          "difference_from_three_m": -1.0061396160665481e-16
+        },
+        {
+          "pressure_Pa": 641262.723,
+          "centre_deflection_m": 0.012171903992951705,
+          "difference_from_three_m": -1.814092279173174e-12
+        },
+        {
+          "pressure_Pa": 0.0,
+          "centre_deflection_m": 0.002565261294146667,
+          "difference_from_three_m": 6.418476861114186e-17
+        }
+      ],
+      "max_shared_difference_m": 1.814092279173174e-12
+    },
+    {
+      "target_count": 12,
+      "accepted_unload_points": 12,
+      "permanent_deflection_m": 0.002565261294146705,
+      "shared": [
+        {
+          "pressure_Pa": 1282525.446,
+          "centre_deflection_m": 0.017008304664879768,
+          "difference_from_three_m": 2.7815250103202516e-13
+        },
+        {
+          "pressure_Pa": 641262.723,
+          "centre_deflection_m": 0.012171903992951321,
+          "difference_from_three_m": -1.8144756530613648e-12
+        },
+        {
+          "pressure_Pa": 0.0,
+          "centre_deflection_m": 0.002565261294146705,
+          "difference_from_three_m": 1.0191500421363742e-16
+        }
+      ],
+      "max_shared_difference_m": 1.8144756530613648e-12
+    }
+  ],
+  "first_surface_yield": {
+    "first_yield_Pa": 859073.5265193537,
+    "elastic_root_Pa": 859073.0591741459,
+    "difference_Pa": 0.4673452078131959,
+    "relative_error": 5.440110160126466e-07,
+    "accepted_surface_bracket_Pa": [
+      858356.8740156251,
+      861696.78403125
+    ],
+    "root_bracket_Pa": [
+      859072.0591741459,
+      859074.0591741459
+    ],
+    "loading_points": 12,
+    "unload_steps": 3,
+    "permanent_deflection_m": 0.002565261294146603
+  },
+  "dense_three_target_permanent_m": 0.0025652612941441675
+}
