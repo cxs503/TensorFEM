@@ -54,7 +54,7 @@ PY = analytic_first_yield_pressure(A, B, T, E_MOD, NU, FLOW.yield_stress, PATCH)
 _CACHE: dict = {}
 
 
-def _path(nx=8, ny=4, layers=3, factors=(1.5, 2.1)):
+def _path(nx=8, ny=4, layers=3, factors=(0.5, 1.5, 2.1)):
     """Integrate the path once and reuse it (the bisection makes it expensive)."""
     key = (nx, ny, layers, factors)
     if key not in _CACHE:
@@ -68,22 +68,33 @@ def _path(nx=8, ny=4, layers=3, factors=(1.5, 2.1)):
 
 @pytest.mark.skipif(not HEAVY, reason="set TF_RUN_HEAVY_PLASTIC_PATH=1 (path solve ~1 min)")
 class TestRejectedIncrementIsBisected:
-    def test_path_is_refined_instead_of_truncated(self):
-        """A section-capacity rejection refines the increment, it does not stop the ramp.
+    def test_path_is_refined_instead_of_truncated(self, monkeypatch):
+        """Reject a single trial section, then equilibrate the same target."""
+        import tensorfem.plate_patch_plastic_limit as plate
 
-        The load factors present on the path are compared with the prescribed
-        ladder: bisection forces intermediate (non-prescribed) factors into the
-        history.  If the integrator truncated on the first rejected state the
-        history would be a prefix of the ladder.
-        """
-        path = _path()
-        ladder = {round(f * PY) for f in (1.5, 2.1)}
-        interior = [q.load_factor for q in path.loading if round(q.load_factor) not in ladder]
-        assert interior, (
-            "no sub-step was taken: the integrator truncated the ramp at the "
-            "first section-capacity rejection instead of bisecting it")
-        # the path still advanced past the load level where the pre-fix code stopped
-        assert path.loading[-1].load_factor > min(ladder) * 1.05
+        check = plate._section_capacity_check
+        factors = [round(f * PY) for f in (1.5, 2.1)]
+        trials = []
+
+        def section_trial(stress, alpha, model):
+            moment, critical, capacity = check(stress, alpha, model)
+            trials.append(critical)
+            # The second converged trial exceeds capacity. Subsequent trials
+            # use the actual section result, including the retry at the target.
+            if len(trials) == 2:
+                return moment, 1.1 * capacity, capacity
+            return moment, critical, capacity
+
+        monkeypatch.setattr(plate, "_section_capacity_check", section_trial)
+        path = run_patch_plastic_path(
+            A, B, T, young=E_MOD, poisson=NU, yield_stress=FLOW.yield_stress,
+            hardening=HARDENING, patch=PATCH, load_factors=factors,
+            nx=8, ny=4, layers=3, geometric=True, inplane_restrained=True)
+        assert path.ramp_completed
+        assert [q.load_factor for q in path.loading] == [
+            factors[0], sum(factors) / 2, factors[1]]
+        assert all(q.critical_moment_ratio <= 1.001 * q.critical_capacity_ratio
+                   for q in path.loading)
 
     def test_committed_points_are_section_admissible(self):
         """No committed point may sit outside the layer model's section capacity."""
