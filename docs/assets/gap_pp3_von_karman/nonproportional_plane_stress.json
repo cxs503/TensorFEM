@@ -1,0 +1,163 @@
+{
+  "young_Pa": 206000000000.0,
+  "poisson": 0.3,
+  "yield_stress_Pa": 374200000.0,
+  "hardening_Pa": 1000000000.0,
+  "strain_components": [
+    "xx",
+    "yy",
+    "engineering_xy"
+  ],
+  "steps": [
+    {
+      "engineering_strain": [
+        0.0002,
+        0.0001,
+        0.0
+      ],
+      "calculated_stress_Pa": [
+        52065934.06593406,
+        36219780.219780214,
+        0.0
+      ],
+      "reference_stress_Pa": [
+        52065934.06593407,
+        36219780.21978022,
+        0.0
+      ],
+      "calculated_alpha": 0.0,
+      "reference_alpha": 0.0,
+      "max_stress_difference_Pa": 7.450580596923828e-09,
+      "max_engineering_plastic_strain_difference": 0.0,
+      "tangent_relative_frobenius_error": {
+        "1e-07": 6.04139625331343e-14,
+        "1e-08": 1.343146208449397e-12
+      }
+    },
+    {
+      "engineering_strain": [
+        0.0035,
+        -0.001,
+        0.0
+      ],
+      "calculated_stress_Pa": [
+        397952662.13208926,
+        49014408.558397934,
+        0.0
+      ],
+      "reference_stress_Pa": [
+        397952662.1320463,
+        49014408.55836535,
+        0.0
+      ],
+      "calculated_alpha": 0.0016501286093697155,
+      "reference_alpha": 0.0016501286093698133,
+      "max_stress_difference_Pa": 4.297494888305664e-05,
+      "max_engineering_plastic_strain_difference": 8.977193988179977e-17,
+      "tangent_relative_frobenius_error": {
+        "1e-07": 4.4781163363891e-10,
+        "1e-08": 1.0292981029256059e-09
+      }
+    },
+    {
+      "engineering_strain": [
+        0.0035,
+        -0.001,
+        0.004
+      ],
+      "calculated_stress_Pa": [
+        245409493.43558007,
+        52467531.36956903,
+        175239486.23942485
+      ],
+      "reference_stress_Pa": [
+        245409493.43517244,
+        52467531.369208656,
+        175239486.23938733
+      ],
+      "calculated_alpha": 0.00293295219764084,
+      "reference_alpha": 0.0029329521976415546,
+      "max_stress_difference_Pa": 0.0004076361656188965,
+      "max_engineering_plastic_strain_difference": 6.327403878625404e-16,
+      "tangent_relative_frobenius_error": {
+        "1e-07": 3.91700581124466e-10,
+        "1e-08": 1.3939401302970699e-11
+      }
+    },
+    {
+      "engineering_strain": [
+        -0.0035,
+        0.001,
+        0.004
+      ],
+      "calculated_stress_Pa": [
+        -395766849.1919701,
+        -53558628.40302074,
+        48627809.68277787
+      ],
+      "reference_stress_Pa": [
+        -395766849.1919952,
+        -53558628.40306655,
+        48627809.68276263
+      ],
+      "calculated_alpha": 0.007109831514057077,
+      "reference_alpha": 0.007109831514058376,
+      "max_stress_difference_Pa": 4.581362009048462e-05,
+      "max_engineering_plastic_strain_difference": 1.9168694409543718e-16,
+      "tangent_relative_frobenius_error": {
+        "1e-07": 1.672180201828359e-10,
+        "1e-08": 1.926192359130121e-10
+      }
+    },
+    {
+      "engineering_strain": [
+        -0.0035,
+        0.001,
+        -0.004
+      ],
+      "calculated_stress_Pa": [
+        -164472898.16880745,
+        -44637922.178419895,
+        -204932616.93208617
+      ],
+      "reference_stress_Pa": [
+        -164472898.16881624,
+        -44637922.17843904,
+        -204932616.9320861
+      ],
+      "calculated_alpha": 0.010110138231395773,
+      "reference_alpha": 0.010110138231397205,
+      "max_stress_difference_Pa": 1.9147992134094238e-05,
+      "max_engineering_plastic_strain_difference": 8.066464163292153e-17,
+      "tangent_relative_frobenius_error": {
+        "1e-07": 1.7139746336815406e-10,
+        "1e-08": 5.159534078089089e-11
+      }
+    },
+    {
+      "engineering_strain": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "calculated_stress_Pa": [
+        370366947.4886874,
+        7593223.141433433,
+        68483350.61574398
+      ],
+      "reference_stress_Pa": [
+        370366947.4863925,
+        7593223.1397312395,
+        68483350.61563091
+      ],
+      "calculated_alpha": 0.011140060059706868,
+      "reference_alpha": 0.011140060059712693,
+      "max_stress_difference_Pa": 0.00229489803314209,
+      "max_engineering_plastic_strain_difference": 4.312088880409348e-15,
+      "tangent_relative_frobenius_error": {
+        "1e-07": 5.394984692791154e-10,
+        "1e-08": 2.5799096350864964e-11
+      }
+    }
+  ]
+}
