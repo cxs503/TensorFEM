@@ -27,21 +27,26 @@ def reference(young, poisson, thickness, yield_stress, hardening, peak):
     return moment, residual
 
 
-def section_response(layers, young, poisson, thickness, yield_stress, hardening, exact_thickness, gauss_thickness):
+def section_response(layers, young, poisson, thickness, yield_stress, hardening, exact_thickness, gauss_thickness, *, pure_twist=False):
     xy = torch.tensor([[-.5, -.5], [.5, -.5], [.5, .5], [-.5, .5]], dtype=torch.float64)
     nodes = torch.cat((xy, xy.new_zeros(4, 1)), dim=1)
     model = LayeredShell4Model(nodes, torch.tensor([[0, 1, 2, 3]]), young, poisson,
                                thickness, yield_stress, hardening, layers, exact_thickness=exact_thickness,
                                gauss_thickness=gauss_thickness)
     mode = xy.new_zeros(4, 6)
-    mode[:, 3], mode[:, 4] = -xy[:, 1], xy[:, 0]
+    if pure_twist:
+        # w = -xy/2 cancels transverse shear; d(ry)/dy - d(rx)/dx = 1.
+        mode[:, 2] = -xy[:, 0] * xy[:, 1] / 2
+        mode[:, 3], mode[:, 4] = -xy[:, 0] / 2, xy[:, 1] / 2
+    else:
+        mode[:, 3], mode[:, 4] = -xy[:, 1], xy[:, 0]
     direction = mode.flatten()
 
     def evaluate(curvature, history):
         force, _, _, updated = element_response(
             model, 0, curvature * direction, history, compute_tangent=False)
-        # Unit area, equal work-conjugate moments in two directions.
-        return float(force @ direction) / 2, updated
+        # On a unit patch this is one twisting moment, or two equal bending moments.
+        return float(force @ direction) / (1 if pure_twist else 2), updated
 
     return evaluate, LayeredShell4State.virgin(model).points[0]
 
