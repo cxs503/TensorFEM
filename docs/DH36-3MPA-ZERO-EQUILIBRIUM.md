@@ -26,3 +26,21 @@ cmp /tmp/dh36-step-comparison.json "$d/plate-3mpa-24x12-relative-pressure-increm
 ```
 
 [Fine pressure history](assets/gap_pp3_von_karman/plate-3mpa-24x12-relative-fine.json) · [Comparison](assets/gap_pp3_von_karman/plate-3mpa-24x12-relative-pressure-increments.json)
+
+## Refining from 24 × 12 to 32 × 16
+
+Keep the 3 MPa loading endpoint, patch dimensions, three unloading targets and both pressure ladders fixed. Compare each new loading prefix with its archived 32 × 16 baseline and the independent elastic surface-stress root. A permanent deflection requires equilibrium at exactly zero applied pressure.
+
+| Ladder | Last pressure (Pa) | Peak deflection (mm) | 32 × 16 permanent set (mm) | Change from 24 × 12 (mm) | Yield minus elastic root (Pa) |
+|---|---:|---:|---:|---:|---:|
+| coarse | 35.9117985 | 27.19590601 | withheld | withheld | +0.651883 |
+| fine | 36.0012054 | 27.19356390 | withheld | withheld | +0.651883 |
+
+Use the two 24 × 12 load commands above with `--grids 32x16` and distinct output paths. Audit either reproduced path against the matching endpoint, for example
+
+```bash
+d=docs/assets/gap_pp3_von_karman
+python scripts/check_patch_plate_unload_endpoint.py /tmp/dh36-relative-32x16-coarse.json "$d/plate-gauss-refined-32x16.json" "$d/elastic_surface_yield.json" --mesh 32x16 --check-against "$d/plate-3mpa-32x16-relative-coarse-endpoint.json"
+```
+
+[Coarse loading and unloading](assets/gap_pp3_von_karman/plate-3mpa-32x16-relative-coarse.json) · [Fine loading and unloading](assets/gap_pp3_von_karman/plate-3mpa-32x16-relative-fine.json)
