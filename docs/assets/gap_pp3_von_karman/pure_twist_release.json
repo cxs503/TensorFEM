@@ -1,0 +1,57 @@
+{
+  "young_Pa": 206000000000.0,
+  "poisson": 0.3,
+  "thickness_m": 0.02,
+  "yield_stress_Pa": 374200000.0,
+  "hardening_Pa": 1000000000.0,
+  "first_surface_yield_twist_per_m": 0.2726774873300829,
+  "peak_engineering_twist_per_m": 0.6271582208591906,
+  "elastic_core_half_thickness_m": 0.004347826086956522,
+  "reference": {
+    "elastic_stiffness_N_m": 52820.51282051282,
+    "peak_moment_N": 20297.08448181029,
+    "residual_twist_per_m": 0.24289302921326766
+  },
+  "layers": [
+    {
+      "layers": 4,
+      "elastic_stiffness_N_m": 52820.512820512835,
+      "peak_moment_N": 20397.740417619163,
+      "residual_twist_per_m": 0.2409874071275656,
+      "peak_moment_relative_error": 0.0049591327217008985,
+      "residual_twist_relative_error": -0.007845519864750239,
+      "release_moment_N": 1.0729195309977513e-12,
+      "maximum_alpha_change_on_release": 0.0
+    },
+    {
+      "layers": 8,
+      "elastic_stiffness_N_m": 52820.51282051281,
+      "peak_moment_N": 20329.223724711133,
+      "residual_twist_per_m": 0.24228456781854285,
+      "peak_moment_relative_error": 0.0015834413523601043,
+      "residual_twist_relative_error": -0.002505059106453711,
+      "release_moment_N": 1.2327916465437738e-12,
+      "maximum_alpha_change_on_release": 0.0
+    },
+    {
+      "layers": 16,
+      "elastic_stiffness_N_m": 52820.5128205128,
+      "peak_moment_N": 20284.080647503935,
+      "residual_twist_per_m": 0.24313921830935883,
+      "peak_moment_relative_error": -0.0006406749855136784,
+      "residual_twist_relative_error": 0.0010135700348774535,
+      "release_moment_N": 4.707345624410664e-14,
+      "maximum_alpha_change_on_release": 0.0
+    },
+    {
+      "layers": 32,
+      "elastic_stiffness_N_m": 52820.512820512835,
+      "peak_moment_N": 20297.244007276728,
+      "residual_twist_per_m": 0.24289000907094183,
+      "peak_moment_relative_error": 7.859526159226249e-06,
+      "residual_twist_relative_error": -1.2434042819697844e-05,
+      "release_moment_N": 3.339550858072471e-13,
+      "maximum_alpha_change_on_release": 0.0
+    }
+  ]
+}
