@@ -251,3 +251,16 @@ python scripts/verify_patch_ritz_yield.py --plate-theory mindlin --orders 16 --q
 与 48×24 对照时，四个阶数均显示网格加密后偏差减小。两张壳网格都可见
 参考压力随模态阶数非单调变化。用上面的阶数扫描命令并指定
 `--shell-gauss-grid 64 32` 即可复算。[64×32 同点阶数扫描](assets/gap_pp3_von_karman/mindlin_modal_refinement_64x32.json)
+
+## 反向屈服后的自由回弹
+
+采用相同 DH36 参数，在矩形截面上先施加双向等曲率 +0.317888 m⁻¹，再反向到
+−0.254311 m⁻¹，最后卸至零弯矩。独立参考在每根纤维上使用等双轴平面应力的标量
+屈服条件和各向同性硬化律，再对厚度积分。正向与反向参考弯矩分别为
+35.6061 和 −34.9522 kN·m/m，释放后的曲率为 −0.0761563 m⁻¹。
+
+Shell4 每层使用两个独立 J2 点。4、9、16、32 层的残余曲率相对误差依次为
++1.271%、+0.889%、+0.412%、−0.055%。32 层反向弯矩偏差为 +0.0234%。
+这项验证覆盖反向塑性累积与零弯矩释放；整板卸载后的永久挠度需用整板网格研究评定。
+用 `PYTHONPATH=src python scripts/verify_layered_shell_reverse_bending.py` 复算。
+[材料参数、各层数的弯矩和残余曲率](assets/gap_pp3_von_karman/reverse_bending_section.json)

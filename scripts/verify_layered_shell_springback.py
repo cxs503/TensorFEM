@@ -27,7 +27,7 @@ def reference(young, poisson, thickness, yield_stress, hardening, peak):
     return moment, residual
 
 
-def measure(layers, young, poisson, thickness, yield_stress, hardening, peak, exact_thickness, gauss_thickness=False):
+def section_response(layers, young, poisson, thickness, yield_stress, hardening, exact_thickness, gauss_thickness):
     xy = torch.tensor([[-.5, -.5], [.5, -.5], [.5, .5], [-.5, .5]], dtype=torch.float64)
     nodes = torch.cat((xy, xy.new_zeros(4, 1)), dim=1)
     model = LayeredShell4Model(nodes, torch.tensor([[0, 1, 2, 3]]), young, poisson,
@@ -43,7 +43,13 @@ def measure(layers, young, poisson, thickness, yield_stress, hardening, peak, ex
         # Unit area, equal work-conjugate moments in two directions.
         return float(force @ direction) / 2, updated
 
-    peak_moment, history = evaluate(peak, LayeredShell4State.virgin(model).points[0])
+    return evaluate, LayeredShell4State.virgin(model).points[0]
+
+
+def measure(layers, young, poisson, thickness, yield_stress, hardening, peak, exact_thickness, gauss_thickness=False):
+    evaluate, virgin = section_response(layers, young, poisson, thickness, yield_stress, hardening,
+                                        exact_thickness, gauss_thickness)
+    peak_moment, history = evaluate(peak, virgin)
     replay_moment, _ = evaluate(peak, history)
     residual = brentq(lambda curvature: evaluate(curvature, history)[0], 0, peak)
     zero_moment, unloaded = evaluate(residual, history)
