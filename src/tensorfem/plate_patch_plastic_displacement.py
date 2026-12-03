@@ -101,6 +101,7 @@ from .plate_patch_plastic_limit import (
     section_moment_capacity,
     surface_extrapolated_mises,
     _centre_node,
+    _section_capacity_check,
 )
 
 __all__ = [
@@ -130,6 +131,8 @@ class DisplacementPathPoint:
     max_surface_mises: float          # peak surface von Mises stress [Pa]
     max_moment_ratio: float           # |M|/m_p peak (1 = fully plastic section)
     newton_iterations: int            # augmented Newton iterations used
+    critical_moment_ratio: float | None = None  # loading guard, normalized by the initial moment
+    critical_capacity_ratio: float | None = None  # hardened bound at the same point
 
 
 @dataclass
@@ -439,7 +442,7 @@ def run_patch_plastic_displacement_path(
             model, reference, fixed, centre_node, centre_dof, state, u,
             current, target, lam, path, tolerance=tolerance,
             max_iterations=max_iterations, geometric=geometric,
-            bisection_limit=control_bisection_limit, capacity=capacity,
+            bisection_limit=control_bisection_limit,
             max_deflection_factor=max_deflection_factor, commit=commit)
         if rejection is not None:
             path.notes.append(
@@ -560,7 +563,7 @@ def _unload_to_zero_pressure(model, reference, fixed, centre_dof, path, u, lam,
 
 def _advance(model, reference, fixed, centre_node, centre_dof, state, u,
              current, target, lam, path, *, tolerance, max_iterations,
-             geometric, bisection_limit, capacity, max_deflection_factor,
+             geometric, bisection_limit, max_deflection_factor,
              commit):
     """Drive the control dof from ``current`` to ``target``, bisecting rejections.
 
@@ -568,9 +571,9 @@ def _advance(model, reference, fixed, centre_node, centre_dof, state, u,
     the rejection reason or None when the target is reached.
     """
 
-    def reject(w: float, ratio: float, lam: float) -> str | None:
+    def reject(w: float, ratio: float, capacity: float, lam: float) -> str | None:
         """Reason to refuse a converged controlled state, or ``None``."""
-        if not (math.isfinite(w) and math.isfinite(ratio) and math.isfinite(lam)):
+        if not (math.isfinite(w) and math.isfinite(ratio) and math.isfinite(capacity) and math.isfinite(lam)):
             return "non-finite state"
         if ratio > capacity * (1.0 + 1e-3):
             return (f"section capacity exceeded: |M|/m_p = {ratio:.6f} > "
@@ -602,9 +605,9 @@ def _advance(model, reference, fixed, centre_node, centre_dof, state, u,
             continue
 
         w_new = float(u_new[centre_dof])
-        ratio = max_section_moment_ratio(stress, model.thickness,
-                                         model.yield_stress, model.layers)
-        rejection = reject(w_new, ratio, lam_new)
+        alpha = trial.midpoint_alpha
+        ratio, local_ratio, local_capacity = _section_capacity_check(stress, alpha, model)
+        rejection = reject(w_new, local_ratio, local_capacity, lam_new)
         if rejection is not None:
             if abs(end - start) < 1e-6 * max(abs(end), 1e-12) or bisection_limit <= 0:
                 return state, u, lam, rejection
@@ -621,8 +624,10 @@ def _advance(model, reference, fixed, centre_node, centre_dof, state, u,
         commit(DisplacementPathPoint(
             centre_deflection=w_new,
             load_factor=lam,
-            max_alpha=_max_alpha(trial),
+            max_alpha=float(alpha.max()),
             max_surface_mises=surface_extrapolated_mises(stress, model.thickness),
             max_moment_ratio=ratio,
-            newton_iterations=iterations))
+            newton_iterations=iterations,
+            critical_moment_ratio=local_ratio,
+            critical_capacity_ratio=local_capacity))
     return state, u, lam, None

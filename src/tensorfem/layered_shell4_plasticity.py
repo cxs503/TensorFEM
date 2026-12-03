@@ -126,6 +126,12 @@ class _LayerState(J2State):
 class LayeredShell4State:
     points: tuple[tuple[tuple[J2State, ...], ...], ...]
 
+    @property
+    def midpoint_alpha(self) -> torch.Tensor:
+        """Accumulated plastic strain at each layer midpoint, grouped by element and point."""
+        return torch.stack([torch.stack([torch.stack([p.alpha for p in row]) for row in element])
+                            for element in self.points])
+
     @classmethod
     def virgin(cls, model: LayeredShell4Model) -> "LayeredShell4State":
         model.validate()
@@ -484,7 +490,7 @@ def solve_layered_shell4_increment(model: LayeredShell4Model, external_force: to
             model, u, committed, geometric=geometric, sparse_tangent=sparse_tangent)
         residual = load-internal; norm = float(torch.linalg.vector_norm(residual[free]))
         if norm <= tolerance*scale:
-            alpha = torch.stack([torch.stack([torch.stack([p.alpha for p in q]) for q in e]) for e in trial.points])
+            alpha = trial.midpoint_alpha
             return LayeredShell4Step(float(load_factor), u, internal-load, stress, alpha,
                                      trial, iteration, norm)
         try:
