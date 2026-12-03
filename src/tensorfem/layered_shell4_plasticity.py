@@ -197,7 +197,13 @@ def plane_stress_j2_update(strain: torch.Tensor, model: LayeredShell4Model,
 
     def response(value: torch.Tensor):
         """Stress, exact condensed tangent and trial state at in-plane ``value``."""
-        zz = -model.poisson/(1-model.poisson) * (value[0]+value[1])
+        lateral = model.poisson / (1 - model.poisson)
+        zz = -lateral * (value[0] + value[1])
+        if float(committed.alpha) != 0.:
+            # sigma_zz vanishes for the trial elastic strain, including on unloading.
+            # The prescribed residual stress already has its own plane-stress strain.
+            plastic = committed.plastic_strain
+            zz = zz + plastic[2, 2] + lateral * (plastic[0, 0] + plastic[1, 1])
         for _ in range(40):
             full = _tensor_from_inplane(value, zz) + initial
             sigma, trial, dgamma = update_j2(

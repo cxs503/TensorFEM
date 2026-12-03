@@ -329,3 +329,22 @@ PYTHONPATH=.:src python -m pytest -q tests/test_shell_cross_loading.py
 回归使用 `PYTHONPATH=.:src:scripts python -m pytest -q tests/test_shell_twist_release.py`。
 此处验证截面扭矩与释放，整板边界约束和空间网格收敛仍由整板算例衡量。
 [原始数值和解析参考](assets/gap_pp3_von_karman/pure_twist_release.json)
+
+### 弹塑性壳卸载时的厚向应变预测
+
+对已有塑性历史的材料点，令厚向应力为零可得弹性试算的起始值
+εzz = εpzz − ν/(1−ν) [(εxx−εpxx)+(εyy−εpyy)]。给定的面内残余应力
+已经带有相容的厚向弹性应变。随后按原有 J2 返回映射检验屈服，
+需要时再用一致切线做厚向凝聚。
+
+本例先施加双轴拉伸和剪切，随后分三步弹性卸载，再反向加载至屈服。
+在同一条路径上，原起始值的五步返回映射调用次数为 4、2、2、2、3；
+使用已提交塑性应变后为 4、1、1、1、4。五步合计从 13 次降至 11 次。
+反向塑性步多一次试算。上述计数针对材料点，整板耗时要另行测量。
+
+对照独立的面内四未知量积分，五步应力分量最大绝对误差为
+0.0003179 Pa。三步弹性卸载过程中等效塑性应变保持不变。
+用 `PYTHONPATH=src:scripts python scripts/verify_shell_unload_predictor.py` 复算。
+带非零面内残余应力的回归可用
+`PYTHONPATH=.:src:scripts python -m pytest -q tests/test_layered_shell4_plasticity.py -k elastic_unload_after_yield`。
+[逐步应变、应力、参考及迭代计数](assets/gap_pp3_von_karman/shell_unload_predictor.json)
