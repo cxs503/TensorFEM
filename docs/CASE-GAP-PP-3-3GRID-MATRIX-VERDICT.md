@@ -288,3 +288,18 @@ PYTHONPATH=src python scripts/compare_patch_surface_yield.py "$p/elastic_surface
 ```
 
 [加载与卸载原始路径](assets/gap_pp3_von_karman/plate-gauss-refined-32x16.json) · [独立屈服根与压力区间](assets/gap_pp3_von_karman/bracketed_surface_yield_sparse_32x16.json)
+
+## 正应变与剪应变交叉加载的平面应力材料点
+
+采用与整板相同的弹性模量 206 GPa、泊松比 0.3、屈服强度 374.2 MPa 和线性各向同性硬化模量 1 GPa。以工程应变向量 (εxx, εyy, γxy) 控制六个状态：弹性加载、正应变屈服、增加剪应变、反转正应变、反转剪应变、回到零总应变。最后一步仍保留残余应力。
+
+独立参考直接以平面内三个应力分量和一个等效塑性应变增量为未知量，联立平面弹性关系、关联流动法则和屈服条件。等效应力满足 q² = σxx² − σxxσyy + σyy² + 3τxy²；工程剪切塑性增量为 Δα·3τxy/q。壳材料点使用三维返回映射并局部求解 σzz = 0。每一步都提交前一状态，然后比较两种积分的应力、面内塑性应变、等效塑性应变和切线。
+
+六步中应力分量的最大绝对差为 0.00230 Pa，工程塑性应变分量差小于 4.32e−15，等效塑性应变差小于 5.83e−15。固定上一步状态，以 1e−7 和 1e−8 的应变扰动对独立参考求中心差分，算法切线的最大相对 Frobenius 范数差为 1.03e−9。零总应变时 σxx 约为 370.37 MPa，累计等效塑性应变为 0.01114。本项验证材料点的非比例加载路径；整板回弹的物理精度仍需独立参考。
+
+```sh
+PYTHONPATH=.:src python scripts/verify_shell_cross_loading.py
+PYTHONPATH=.:src python -m pytest -q tests/test_shell_cross_loading.py
+```
+
+[材料参数、各分量应力、状态误差与两档切线扰动](assets/gap_pp3_von_karman/nonproportional_plane_stress.json)
