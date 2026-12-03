@@ -1,0 +1,27 @@
+{
+  "24x12": {
+    "coarse": {
+      "accepted_loads": 16,
+      "accepted_unloads": 3,
+      "first_yield_pa": 859073.5265193327,
+      "elastic_root_pa": 859073.0591741459,
+      "peak_pressure_pa": 3000000.0,
+      "peak_deflection_m": 0.02722207790279712,
+      "permanent_deflection_m": 0.009881091742576339,
+      "final_over_initial_incremental_stiffness": 3.2453400286724934,
+      "measured_limit_pa": null
+    },
+    "fine": {
+      "accepted_loads": 20,
+      "accepted_unloads": 3,
+      "first_yield_pa": 859073.5265193327,
+      "elastic_root_pa": 859073.0591741459,
+      "peak_pressure_pa": 3000000.0,
+      "peak_deflection_m": 0.027219357654618647,
+      "permanent_deflection_m": 0.009874506350014328,
+      "final_over_initial_incremental_stiffness": 3.275739407981649,
+      "measured_limit_pa": null,
+      "max_difference_at_shared_extension_targets_m": 2.7202481784720234e-06
+    }
+  }
+}

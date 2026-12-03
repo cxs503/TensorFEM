@@ -12,3 +12,17 @@ python scripts/check_patch_plate_unload_endpoint.py /tmp/dh36-relative.json "$d/
 ```
 
 [Load history](assets/gap_pp3_von_karman/plate-3mpa-24x12-relative-shear.json) · [Endpoint and independent first-yield check](assets/gap_pp3_von_karman/plate-3mpa-24x12-relative-shear-endpoint.json)
+
+## Halving pressure increments at fixed mesh
+
+Hold the plate, material, mesh, shear formulation, equilibrium tolerance and three unloading targets fixed. Split each of the four additional pressure intervals after 1.923788169 MPa at its midpoint. Both paths reach zero. The central permanent deflection changes from 9.88109174 to 9.87450635 mm (fine minus coarse -0.00658539 mm). The largest difference at a shared loading target is 0.00272025 mm. This measures pressure-increment sensitivity on one mesh.
+
+```bash
+export PYTHONPATH=.:src:scripts OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1
+d=docs/assets/gap_pp3_von_karman
+python scripts/gap_pp3_3grid_study.py --grids 24x12 --gauss-thickness --sparse-tangent --yield-bracket-pa 5000 --additional-load-pa 2086894.0845 2250000 2375000 2500000 2625000 2750000 2875000 3000000 --out /tmp/dh36-fine.json
+python scripts/compare_patch_plate_continuation.py "$d/plate-3mpa-24x12-relative-shear.json" /tmp/dh36-fine.json "$d" > /tmp/dh36-step-comparison.json
+cmp /tmp/dh36-step-comparison.json "$d/plate-3mpa-24x12-relative-pressure-increments.json"
+```
+
+[Fine pressure history](assets/gap_pp3_von_karman/plate-3mpa-24x12-relative-fine.json) · [Comparison](assets/gap_pp3_von_karman/plate-3mpa-24x12-relative-pressure-increments.json)

@@ -9,8 +9,16 @@ def compare(coarse, fine, archive):
     results = {}
     elastic = json.loads((archive / "elastic_surface_yield.json").read_text())
     roots = {f"{r['nx']}x{r['ny']}": r["first_surface_yield_Pa"] for r in elastic["meshes"]}
-    for mesh in ("8x4", "16x8"):
-        original = json.loads((archive / f"plate-gauss-elastic-section-{mesh}.json").read_text())
+    baselines = {"8x4": "plate-gauss-elastic-section-8x4.json",
+                 "16x8": "plate-gauss-elastic-section-16x8.json",
+                 "24x12": "unload-24x12-3.json",
+                 "32x16": "plate-gauss-refined-32x16.json"}
+    if not coarse["meshes"] or coarse["meshes"].keys() != fine["meshes"].keys():
+        raise ValueError("coarse and fine runs must contain the same nonempty mesh family")
+    for mesh in coarse["meshes"]:
+        if mesh not in baselines:
+            raise ValueError(f"no verified loading prefix for mesh {mesh}")
+        original = json.loads((archive / baselines[mesh]).read_text())
         header = original["load_ladder_Pa"]
         baseline = original["meshes"][mesh]["load_history"]["loading"]
         coarse_extension = coarse["load_ladder_Pa"][len(header):]
