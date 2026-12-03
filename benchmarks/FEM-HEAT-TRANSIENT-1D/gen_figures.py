@@ -33,7 +33,11 @@ def exact_T(x: torch.Tensor, t: float) -> torch.Tensor:
         term = (1.0 / n) * torch.sin(n * math.pi * xi / L_m) * \
                math.exp(-alpha_m2_s * (n * math.pi / L_m) ** 2 * t)
         transient = transient + term
-        if torch.all(torch.abs(term) < 1e-12):
+        # Even modes vanish at the probe (sin(n*pi/2)=0), so a bare
+        # ``abs(term) < eps`` break would truncate the series at n=2 and
+        # skip the significant n=3,5,... odd modes.  Only break once the
+        # series has genuinely converged (past the first few modes).
+        if n > 2 and torch.all(torch.abs(term) < 1e-14):
             break
     return steady - (2.0 * T1_K / math.pi) * transient
 
