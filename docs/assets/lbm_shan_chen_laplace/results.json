@@ -4,7 +4,7 @@
   "r_squared": 0.9955704746469058,
   "threshold_laplace_error": 0.15,
   "threshold_r_squared": 0.95,
-  "wall_time_s": 71.4,
+  "wall_time_s": 69.7,
   "config": {
     "n": 64,
     "g_ab": 5.0,
