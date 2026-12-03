@@ -467,3 +467,30 @@ for count in 3 6 12; do
 done
 python scripts/check_patch_plate_unload_refinement.py /tmp/unload-24x12-{3,6,12}.json
 ```
+
+
+## Extending the restrained DH36 plate pressure path to 3 MPa
+
+Keep the 2 × 1 × 0.020 m plate, central 0.5 m square patch, restrained in-plane motion, −20°C DH36 material, 1 GPa isotropic hardening and nine layers with two Gauss points each. Apply the original pressure ladder through 1.923788169 MPa, then append four targets to reach 3 MPa. Independently repeat with eight extension targets, inserting the midpoint of each new interval. Unload toward zero in three target decrements with the existing adaptive subdivision. Validate every original loading point against the archived path and compare the first-yield pressure to the independent elastic surface-stress root. The final stiffness ratio is the slope Δp/Δw between the last two accepted loading states divided by the initial secant from rest.
+
+| Mesh | Extension targets | First yield minus elastic root (Pa) | Peak deflection (mm) | Permanent deflection (mm) | Final / initial stiffness | Code-reported limit (Pa) |
+|---|---:|---:|---:|---:|---:|---|
+| 8x4 | 4 | +0.210 | 26.604447 | 8.398671 | 3.10274 | unresolved |
+| 8x4 | 8 | +0.210 | 26.601607 | 8.392122 | 3.14242 | unresolved |
+| 16x8 | 4 | +0.596 | 27.305218 | 9.739469 | 3.18038 | unresolved |
+| 16x8 | 8 | +0.596 | 27.301586 | 9.731900 | 3.20709 | unresolved |
+
+The independent elastic solution checks first yield. Agreement between the two extended pressure paths measures increment sensitivity of the computed deflection. The endpoint is a prescribed test pressure. Ultimate strength requires separate evidence of a limiting branch.
+
+[Four added targets](assets/gap_pp3_von_karman/plate-3mpa-coarse.json) · [Eight added targets](assets/gap_pp3_von_karman/plate-3mpa-fine.json) · [Independent first-yield roots](assets/gap_pp3_von_karman/elastic_surface_yield.json) · [Comparison of all four paths](assets/gap_pp3_von_karman/plate-3mpa-comparison.json)
+
+```bash
+export PYTHONPATH=.:src:scripts OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1
+d=docs/assets/gap_pp3_von_karman
+for mode in coarse fine; do
+  targets=(2250000 2500000 2750000 3000000)
+  if [ "$mode" = fine ]; then targets=(2086894.0845 2250000 2375000 2500000 2625000 2750000 2875000 3000000); fi
+  python scripts/gap_pp3_3grid_study.py --grids 8x4,16x8 --gauss-thickness --sparse-tangent --yield-bracket-pa 5000 --additional-load-pa "${targets[@]}" --out "/tmp/plate-3mpa-$mode.json"
+done
+python scripts/compare_patch_plate_continuation.py /tmp/plate-3mpa-coarse.json /tmp/plate-3mpa-fine.json "$d" | diff "$d/plate-3mpa-comparison.json" -
+```
