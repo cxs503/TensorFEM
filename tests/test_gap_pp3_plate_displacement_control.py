@@ -319,3 +319,14 @@ def test_guard_after_accepted_bisection_keeps_loaded_state():
     assert float(path.displacement[centre]) == pytest.approx(last.centre_deflection, abs=1e-13)
     assert max(float(layer.alpha) for el in path.state.points for gp in el for layer in gp
                ) == pytest.approx(last.max_alpha, abs=1e-13)
+
+
+def test_hardened_plate_can_exceed_initial_section_moment():
+    from scripts.verify_displacement_section_hardening import load_plate
+
+    path = load_plate(1e9)
+    assert not path.notes
+    endpoint = path.loading[-1]
+    assert endpoint.centre_deflection == pytest.approx(12 * path.loading[0].centre_deflection)
+    assert endpoint.max_moment_ratio > 1.01 * path.capacity_ratio
+    assert 0 < endpoint.critical_moment_ratio <= endpoint.critical_capacity_ratio * 1.001

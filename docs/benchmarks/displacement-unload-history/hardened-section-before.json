@@ -1,0 +1,203 @@
+[
+  {
+    "refined_last_increment": false,
+    "hardening_pa": 1000000000.0,
+    "nominal_plastic_moment_nm_per_m": 37420.0,
+    "requested_last_ratio": 6.0,
+    "achieved_last_ratio": 4.0,
+    "stop_notes": [
+      "control target 0.0887763 m stopped at 0.0591842 m: section capacity exceeded: |M|/m_p = 1.009545 > capacity 1.000000"
+    ],
+    "points": [
+      {
+        "control_max_utilization": null,
+        "pressure_pa": 356257.0682667988,
+        "control_centre_m": 0.0073980224365844845,
+        "force_minus_control_m": 3.382710778154774e-17,
+        "moment_to_initial": 0.2638520316392657,
+        "moment_ratio_difference": 3.3306690738754696e-16,
+        "critical_moment_nm_per_m": 9873.343023941334,
+        "critical_bound_nm_per_m": 37420.0,
+        "max_utilization": 0.263852031639266
+      },
+      {
+        "control_max_utilization": null,
+        "pressure_pa": 712514.1365335693,
+        "control_centre_m": 0.014796044873168969,
+        "force_minus_control_m": -3.122502256758253e-17,
+        "moment_to_initial": 0.527704063278522,
+        "moment_ratio_difference": -5.551115123125783e-16,
+        "critical_moment_nm_per_m": 19746.686047882275,
+        "critical_bound_nm_per_m": 37420.0,
+        "max_utilization": 0.5277040632785215
+      },
+      {
+        "control_max_utilization": null,
+        "pressure_pa": 1290727.1879334066,
+        "control_centre_m": 0.029592089746337938,
+        "force_minus_control_m": 5.813405312693476e-14,
+        "moment_to_initial": 0.8614402475722216,
+        "moment_ratio_difference": 1.0341727474383333e-12,
+        "critical_moment_nm_per_m": 32235.09406419123,
+        "critical_bound_nm_per_m": 37478.087910793896,
+        "max_utilization": 0.8601050870289288
+      },
+      {
+        "control_max_utilization": null,
+        "pressure_pa": 1525660.4810313196,
+        "control_centre_m": 0.04438813461950691,
+        "force_minus_control_m": -7.39200367583237e-14,
+        "moment_to_initial": 0.9293939725986035,
+        "moment_ratio_difference": 1.7427170817541082e-11,
+        "critical_moment_nm_per_m": 34777.92245529187,
+        "critical_bound_nm_per_m": 37621.505744392416,
+        "max_utilization": 0.9244160159771279
+      },
+      {
+        "control_max_utilization": null,
+        "pressure_pa": 1694232.5166726613,
+        "control_centre_m": 0.059184179492675876,
+        "force_minus_control_m": 2.0240753517697385e-13,
+        "moment_to_initial": 0.9973845576037268,
+        "moment_ratio_difference": -1.8370971410774928e-11,
+        "critical_moment_nm_per_m": 37322.13014484401,
+        "critical_bound_nm_per_m": 37765.48901054615,
+        "max_utilization": 0.9882602111790919
+      }
+    ]
+  },
+  {
+    "refined_last_increment": false,
+    "hardening_pa": 10000000000.0,
+    "nominal_plastic_moment_nm_per_m": 37420.0,
+    "requested_last_ratio": 6.0,
+    "achieved_last_ratio": 3.25,
+    "stop_notes": [
+      "control target 0.0591842 m stopped at 0.0480871 m: section capacity exceeded: |M|/m_p = 1.010042 > capacity 1.000000"
+    ],
+    "points": [
+      {
+        "control_max_utilization": null,
+        "pressure_pa": 356257.0682667988,
+        "control_centre_m": 0.0073980224365844845,
+        "force_minus_control_m": 3.382710778154774e-17,
+        "moment_to_initial": 0.2638520316392657,
+        "moment_ratio_difference": 3.3306690738754696e-16,
+        "critical_moment_nm_per_m": 9873.343023941334,
+        "critical_bound_nm_per_m": 37420.0,
+        "max_utilization": 0.263852031639266
+      },
+      {
+        "control_max_utilization": null,
+        "pressure_pa": 712514.1365335693,
+        "control_centre_m": 0.014796044873168969,
+        "force_minus_control_m": -3.122502256758253e-17,
+        "moment_to_initial": 0.527704063278522,
+        "moment_ratio_difference": -5.551115123125783e-16,
+        "critical_moment_nm_per_m": 19746.686047882275,
+        "critical_bound_nm_per_m": 37420.0,
+        "max_utilization": 0.5277040632785215
+      },
+      {
+        "control_max_utilization": null,
+        "pressure_pa": 1299244.612416883,
+        "control_centre_m": 0.029592089746337938,
+        "force_minus_control_m": -3.4468261578268766e-13,
+        "moment_to_initial": 0.874103391222164,
+        "moment_ratio_difference": -4.532929587242052e-12,
+        "critical_moment_nm_per_m": 32708.948899363753,
+        "critical_bound_nm_per_m": 37962.515471833656,
+        "max_utilization": 0.8616117370734351
+      },
+      {
+        "control_max_utilization": null,
+        "pressure_pa": 1563085.866181358,
+        "control_centre_m": 0.04438813461950691,
+        "force_minus_control_m": -2.6041668821363828e-14,
+        "moment_to_initial": 0.972939076996138,
+        "moment_ratio_difference": 1.8303358828575256e-11,
+        "critical_moment_nm_per_m": 36407.3802618804,
+        "critical_bound_nm_per_m": 39294.660921336865,
+        "max_utilization": 0.9265223164735674
+      },
+      {
+        "control_max_utilization": null,
+        "pressure_pa": 1615234.8757203678,
+        "control_centre_m": 0.04808714583779915,
+        "force_minus_control_m": -4.6476711368370616e-14,
+        "moment_to_initial": 0.9976732017928059,
+        "moment_ratio_difference": 2.151501199421091e-12,
+        "critical_moment_nm_per_m": 37332.931211167306,
+        "critical_bound_nm_per_m": 39628.90703072188,
+        "max_utilization": 0.9420631051526442
+      }
+    ]
+  },
+  {
+    "refined_last_increment": true,
+    "hardening_pa": 1000000000.0,
+    "nominal_plastic_moment_nm_per_m": 37420.0,
+    "requested_last_ratio": 6.0,
+    "achieved_last_ratio": 4.0,
+    "stop_notes": [
+      "control target 0.0739802 m stopped at 0.0591842 m: section capacity exceeded: |M|/m_p = 1.005934 > capacity 1.000000"
+    ],
+    "points": [
+      {
+        "control_max_utilization": null,
+        "pressure_pa": 356257.0682667988,
+        "control_centre_m": 0.0073980224365844845,
+        "force_minus_control_m": 3.382710778154774e-17,
+        "moment_to_initial": 0.2638520316392657,
+        "moment_ratio_difference": 3.3306690738754696e-16,
+        "critical_moment_nm_per_m": 9873.343023941334,
+        "critical_bound_nm_per_m": 37420.0,
+        "max_utilization": 0.263852031639266
+      },
+      {
+        "control_max_utilization": null,
+        "pressure_pa": 712514.1365335693,
+        "control_centre_m": 0.014796044873168969,
+        "force_minus_control_m": -3.122502256758253e-17,
+        "moment_to_initial": 0.527704063278522,
+        "moment_ratio_difference": -5.551115123125783e-16,
+        "critical_moment_nm_per_m": 19746.686047882275,
+        "critical_bound_nm_per_m": 37420.0,
+        "max_utilization": 0.5277040632785215
+      },
+      {
+        "control_max_utilization": null,
+        "pressure_pa": 1290727.1879334066,
+        "control_centre_m": 0.029592089746337938,
+        "force_minus_control_m": 5.813405312693476e-14,
+        "moment_to_initial": 0.8614402475722216,
+        "moment_ratio_difference": 1.0341727474383333e-12,
+        "critical_moment_nm_per_m": 32235.09406419123,
+        "critical_bound_nm_per_m": 37478.087910793896,
+        "max_utilization": 0.8601050870289288
+      },
+      {
+        "control_max_utilization": null,
+        "pressure_pa": 1525660.4810313196,
+        "control_centre_m": 0.04438813461950691,
+        "force_minus_control_m": -7.39200367583237e-14,
+        "moment_to_initial": 0.9293939725986035,
+        "moment_ratio_difference": 1.7427170817541082e-11,
+        "critical_moment_nm_per_m": 34777.92245529187,
+        "critical_bound_nm_per_m": 37621.505744392416,
+        "max_utilization": 0.9244160159771279
+      },
+      {
+        "control_max_utilization": null,
+        "pressure_pa": 1694232.5166726613,
+        "control_centre_m": 0.059184179492675876,
+        "force_minus_control_m": 2.0240753517697385e-13,
+        "moment_to_initial": 0.9973845576037268,
+        "moment_ratio_difference": -1.8370971410774928e-11,
+        "critical_moment_nm_per_m": 37322.13014484401,
+        "critical_bound_nm_per_m": 37765.48901054615,
+        "max_utilization": 0.9882602111790919
+      }
+    ]
+  }
+]
