@@ -358,7 +358,7 @@ def run_patch_plastic_displacement_path(
         Control deflections, as multiples of the *elastic* centre deflection at
         the analytic first-yield pressure.  They must be increasing.
     unload_steps : int
-        Bisections used to resolve the zero-pressure state (the permanent set).
+        Maximum control probes for resolving the zero-pressure state (the permanent set).
     plateau_stop_ratio : float
         Stop early once the pressure has stayed below this fraction of its peak
         for two consecutive controlled states (the post-limit branch has been
@@ -470,31 +470,44 @@ def _unload_to_zero_pressure(model, reference, fixed, centre_dof, path, u, lam,
     Elastic unloading makes λ(w) monotone decreasing from λ_end at the peak
     deflection to a negative value at w = 0, so the permanent deflection is a
     bracketed root and needs no extrapolation.  The bracket is only reported as
-    converged when the state it lands on is admissible (finite, inside the
-    section); otherwise ``unload_failure`` says why and the set is withheld.
+    converged when the finite trial pressure lies within 0.2% of the peak.
+    Negative overshoots and failed trial solves never advance material history.
     """
     w_end = path.loading[-1].centre_deflection
     lam_end = path.loading[-1].load_factor
     state = path.state
     lo, hi = 0.0, w_end
     w_res = None
+    last_trial_pressure = lam
+    mid = 0.5 * (lo + hi)
+    failure = None
     for _ in range(unload_steps):
-        mid = 0.5 * (lo + hi)
         try:
             u_new, lam_new, stress, trial, iterations = _solve_displacement_increment(
                 model, reference, fixed, state, u, centre_dof, mid, lam,
                 tolerance=tolerance, max_iterations=max_iterations,
                 geometric=geometric)
         except RuntimeError as error:
-            path.unload_failure = f"unloading Newton failed at w = {mid:.6g} m: {error}"
-            path.notes.append("permanent set WITHHELD: unloading did not converge")
-            return
+            # No sign information is available. Reduce the control increment
+            # from the last accepted state without changing either bracket.
+            failure = f"unloading Newton failed at w = {mid:.6g} m: {error}"
+            mid = 0.5 * (mid + hi)
+            continue
+        failure = None
         ratio = max_section_moment_ratio(stress, model.thickness,
                                          model.yield_stress, model.layers)
         if not (math.isfinite(lam_new) and math.isfinite(ratio)):
             path.unload_failure = f"non-finite unloaded state at w = {mid:.6g} m"
             path.notes.append("permanent set WITHHELD: unloading did not converge")
             return
+        last_trial_pressure = lam_new
+        at_root = abs(lam_new) <= 2e-3 * abs(lam_end)
+        if lam_new < 0.0 and not at_root:
+            # A reverse-load probe brackets the root. Its plastic history
+            # belongs to a different load path and cannot seed the next solve.
+            lo = mid
+            mid = 0.5 * (lo + hi)
+            continue
         state, u, lam = trial, u_new, lam_new
         path.unloading.append(DisplacementPathPoint(
             centre_deflection=mid, load_factor=lam_new,
@@ -502,17 +515,15 @@ def _unload_to_zero_pressure(model, reference, fixed, centre_dof, path, u, lam,
             max_surface_mises=surface_extrapolated_mises(stress, model.thickness),
             max_moment_ratio=ratio, newton_iterations=iterations))
         path.unload_converged_steps += 1
-        if abs(lam_new) <= 2e-3 * abs(lam_end):
+        if at_root:
             w_res = mid
             break
-        if lam_new > 0.0:
-            hi = mid
-        else:
-            lo = mid
+        hi = mid
+        mid = 0.5 * (lo + hi)
     if w_res is None:
-        path.unload_failure = (
+        path.unload_failure = failure or (
             f"zero-pressure bracket not resolved in {unload_steps} bisections "
-            f"(last λ = {lam / 1e6:.6g} MPa)")
+            f"(last λ = {last_trial_pressure / 1e6:.6g} MPa)")
         path.notes.append("permanent set WITHHELD: zero-pressure state not resolved")
         return
     path.permanent_deflection_value = w_res

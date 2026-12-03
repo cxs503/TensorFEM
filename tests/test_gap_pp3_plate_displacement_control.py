@@ -249,3 +249,18 @@ class TestLadderArtifact:
         for run in payload["runs"]:
             if not run["permanent_set_valid"]:
                 assert run["permanent_deflection"] is None
+
+@pytest.mark.parametrize("max_increment", [None, .18])
+def test_reverse_or_failed_probe_does_not_change_unloading_history(max_increment):
+    from scripts.verify_displacement_unload_spring import measure
+    row = measure(max_increment=max_increment)
+    assert row["failure"] is None
+    assert row["estimated_set_m"] == pytest.approx(row["exact_set_m"], abs=.0002)
+    assert row["last_committed_offset_m"] == pytest.approx(row["exact_set_m"])
+    assert all(p >= -.02 for p in row["accepted_pressure_pa"])
+    deflections = row["accepted_deflections_m"]
+    assert all(b < a for a, b in zip(deflections, deflections[1:]))
+    if max_increment is None:
+        assert row["reverse_yield_probes"] > 0
+    else:
+        assert row["failed_probes"] > 0
