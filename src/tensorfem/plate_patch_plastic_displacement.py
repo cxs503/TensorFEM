@@ -435,20 +435,17 @@ def run_patch_plastic_displacement_path(
         current = path.loading[-1].centre_deflection if path.loading else 0.0
         if target <= current:
             continue
-        reached = _advance(model, reference, fixed, centre_node, centre_dof,
-                           state, u, current, target, lam, path,
-                           tolerance=tolerance, max_iterations=max_iterations,
-                           geometric=geometric,
-                           bisection_limit=control_bisection_limit,
-                           capacity=capacity,
-                           max_deflection_factor=max_deflection_factor,
-                           commit=commit)
-        if reached is None:
+        state, u, lam, rejection = _advance(
+            model, reference, fixed, centre_node, centre_dof, state, u,
+            current, target, lam, path, tolerance=tolerance,
+            max_iterations=max_iterations, geometric=geometric,
+            bisection_limit=control_bisection_limit, capacity=capacity,
+            max_deflection_factor=max_deflection_factor, commit=commit)
+        if rejection is not None:
             path.notes.append(
-                "control increment rejected at every bisection level between "
-                f"w = {current:.6g} and {target:.6g} m; path stops there")
+                f"control target {target:.6g} m stopped at {float(u[centre_dof]):.6g} m: "
+                f"{rejection}")
             break
-        state, u, lam = reached
         if len(path.loading) >= 3 and path.peak_factor is not None:
             tail = path.loading[-2:]
             if all(q.load_factor < plateau_stop_ratio * path.peak_factor
@@ -567,8 +564,8 @@ def _advance(model, reference, fixed, centre_node, centre_dof, state, u,
              commit):
     """Drive the control dof from ``current`` to ``target``, bisecting rejections.
 
-    Returns ``(state, u, lam)`` on success and ``None`` when the increment
-    cannot be resolved.  Committed states are appended through ``commit``.
+    Return the last accepted state, displacement and pressure, followed by
+    the rejection reason or None when the target is reached.
     """
 
     def reject(w: float, ratio: float, lam: float) -> str | None:
@@ -594,9 +591,9 @@ def _advance(model, reference, fixed, centre_node, centre_dof, state, u,
                 model, reference, fixed, state, u, centre_dof, end, lam,
                 tolerance=tolerance, max_iterations=max_iterations,
                 geometric=geometric)
-        except RuntimeError:
+        except RuntimeError as error:
             if abs(end - start) < 1e-6 * max(abs(end), 1e-12) or bisection_limit <= 0:
-                return None
+                return state, u, lam, str(error)
             middle = 0.5 * (start + end)
             stack.append((middle, end))
             stack.append((start, middle))
@@ -610,7 +607,7 @@ def _advance(model, reference, fixed, centre_node, centre_dof, state, u,
         rejection = reject(w_new, ratio, lam_new)
         if rejection is not None:
             if abs(end - start) < 1e-6 * max(abs(end), 1e-12) or bisection_limit <= 0:
-                return None
+                return state, u, lam, rejection
             middle = 0.5 * (start + end)
             stack.append((middle, end))
             stack.append((start, middle))
@@ -618,7 +615,7 @@ def _advance(model, reference, fixed, centre_node, centre_dof, state, u,
             bisection_limit -= 1
             continue
         if not math.isfinite(lam_new) or lam_new <= 0.0:
-            return None
+            return state, u, lam, "nonpositive or non-finite pressure"
 
         state, u, lam = trial, u_new, lam_new
         commit(DisplacementPathPoint(
@@ -628,4 +625,4 @@ def _advance(model, reference, fixed, centre_node, centre_dof, state, u,
             max_surface_mises=surface_extrapolated_mises(stress, model.thickness),
             max_moment_ratio=ratio,
             newton_iterations=iterations))
-    return state, u, lam
+    return state, u, lam, None

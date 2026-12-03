@@ -1,0 +1,21 @@
+{
+  "accepted_pressures_pa": [
+    356257.0682667988,
+    1202734.322854632
+  ],
+  "accepted_deflections_m": [
+    0.0073980224365844845,
+    0.025893078528045697
+  ],
+  "peak_alpha": 0.0003056746784630816,
+  "guard_triggered": true,
+  "accepted_prefix_difference_m": 0.0,
+  "centre_state_minus_record_m": -0.018495056091461213,
+  "max_dof_difference": 0.0610446248319652,
+  "max_alpha_difference": 0.0003056746784630816,
+  "max_plastic_strain_difference": 0.00029347737610765364,
+  "guard_permanent_m": 1.8600843521704435e-18,
+  "prefix_permanent_m": 0.0005991092463624799,
+  "guard_stop_pressure_pa": 0.0,
+  "prefix_stop_pressure_pa": 0.0
+}
