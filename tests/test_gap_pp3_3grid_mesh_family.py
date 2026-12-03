@@ -241,3 +241,13 @@ def test_extended_pressure_targets_rejected_before_solving(tmp_path, targets):
     with pytest.raises(ValueError, match="pressure targets"):
         study_main([(8, 4)], str(tmp_path / "study.json"), additional_load_pa=targets)
     assert not (tmp_path / "study.json").exists()
+
+
+def test_partial_unload_reports_no_permanent_set():
+    from pathlib import Path
+
+    base = Path(__file__).resolve().parents[1]/"docs/assets/gap_pp3_von_karman"
+    run = json.loads((base/"plate-3mpa-24x12-coarse.json").read_text())
+    finalize(run)
+    assert run["criteria"]["permanent_deflection_reported"]["24x12"] == {"value":None,"valid":False}
+    assert run["meshes"]["24x12"]["load_history"]["unloading"][-1]["pressure_Pa"] > 0.
