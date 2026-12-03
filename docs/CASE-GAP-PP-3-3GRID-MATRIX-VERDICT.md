@@ -424,3 +424,24 @@ python -m pytest -q tests/test_gap_pp3_3grid_mesh_family.py
 ```
 
 The [six-step](assets/gap_pp3_von_karman/plate-unload-6.json) and [twelve-step](assets/gap_pp3_von_karman/plate-unload-12.json) archives include all accepted load and unload samples and solver controls.
+
+### 64×32 整板首次表面屈服与零载残余挠度
+
+2 m × 1 m 的 DH36 钢板厚 20 mm，温度为 −20 °C，中央 0.5 m × 0.5 m 区域承受压力。沿用面内约束、von Kármán 膜应变和逐层双高斯点，保持与 32×16、48×24 网格相同的加载及卸载控制。64×32 的 12 个加载点覆盖首次表面屈服，随后完成 3 个规定卸载目标。最后一段经自适应二分，多接受了一个 320631.362 Pa 中间点，卸载路径实际记录 4 个点，末点为零压。
+
+| 同网格压力路径首次屈服 | 独立弹性求根 | 差值 | 包含独立根的加载区间 |
+|---:|---:|---:|---:|
+| 848134.275 Pa | 848134.134 Pa | +0.141 Pa | 844997.234 至 848337.144 Pa |
+
+在同一组空间观测点上，与 12、14、16、18 阶独立 Mindlin 模态解比较，首次屈服压力相对偏差分别为 +0.166%、+0.148%、+0.090%、+0.142%。前表的亚帕差衡量同网格路径定位精度。模态对照进一步检验空间近似。
+
+最高接受压力为 1.923788 MPa，此时中心挠度为 20.384575 mm。卸载至零压力后，中心残余挠度为 2.629958 mm，较 48×24 的 2.620694 mm 增加 0.009264 mm。残余挠度的网格差用于检查离散敏感性，独立弹性参考的适用范围止于首次屈服。此次加载没有测得极限载荷。
+
+[完整加载与卸载路径](assets/gap_pp3_von_karman/plate-gauss-refined-64x32.json) · [同网格独立根与压力区间](assets/gap_pp3_von_karman/bracketed_surface_yield_sparse_64x32.json) · [四组独立 Mindlin 模态结果](assets/gap_pp3_von_karman/mindlin_modal_refinement_64x32.json)
+
+```sh
+export PYTHONPATH=src:scripts OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1
+python scripts/gap_pp3_3grid_study.py --grids 64x32 --gauss-thickness --yield-bracket-pa 5000 --sparse-tangent --out /tmp/plate64.json
+python scripts/check_patch_plate_64_path.py /tmp/plate64.json
+python scripts/compare_patch_surface_yield.py docs/assets/gap_pp3_von_karman/elastic_surface_yield.json /tmp/plate64.json
+```

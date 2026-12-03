@@ -1,0 +1,47 @@
+{
+  "controls": {
+    "a_m": 2.0,
+    "b_m": 1.0,
+    "thickness_m": 0.02,
+    "patch_m": [
+      0.5,
+      0.5
+    ],
+    "material": "DH36",
+    "temperature_C": -20.0,
+    "E_Pa": 206000000000.0,
+    "poisson": 0.3,
+    "inplane_restrained": true,
+    "membrane_kinematics": "von_karman"
+  },
+  "path_configuration": {
+    "geometric": true,
+    "membrane_kinematics": "von_karman",
+    "inplane_restrained": true,
+    "first_yield_reference_comparable": false,
+    "section_admissibility": "local_layer_flow_strength",
+    "limit_extraction": "exclude_rejected_tangents",
+    "yield_bracket_Pa": 5000.0,
+    "sparse_tangent": true,
+    "thickness_quadrature": "gauss2_per_layer"
+  },
+  "meshes": {
+    "64x32": {
+      "first_yield_Pa": 848134.2746993147,
+      "elastic_root_Pa": 848134.1335624389,
+      "difference_Pa": 0.1411368758417666,
+      "relative_error": 1.664086732855452e-07,
+      "accepted_surface_bracket_Pa": [
+        844997.2339531251,
+        848337.14396875
+      ],
+      "root_bracket_Pa": [
+        848133.1335624389,
+        848135.1335624389
+      ],
+      "loading_points": 12,
+      "unload_steps": 3,
+      "permanent_deflection_m": 0.0026299582051164927
+    }
+  }
+}
