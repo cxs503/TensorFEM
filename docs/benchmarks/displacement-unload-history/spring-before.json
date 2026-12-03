@@ -1,0 +1,48 @@
+[
+  {
+    "exact_set_m": 1.0,
+    "estimated_set_m": 0.72509765625,
+    "error_m": -0.27490234375,
+    "last_committed_offset_m": 0.7250000000000001,
+    "failure": null,
+    "max_increment_m": null,
+    "failed_probes": 0,
+    "reverse_yield_probes": 1,
+    "accepted_deflections_m": [
+      0.55,
+      0.8250000000000001,
+      0.6875,
+      0.7562500000000001,
+      0.721875,
+      0.7390625000000001,
+      0.73046875,
+      0.726171875,
+      0.7240234375000001,
+      0.72509765625
+    ],
+    "accepted_pressure_pa": [
+      -10.0,
+      10.0,
+      -3.750000000000009,
+      3.125,
+      -0.31250000000000444,
+      1.4062499999999978,
+      0.5468749999999911,
+      0.11718749999999334,
+      -0.09765625,
+      0.009765624999991118
+    ]
+  },
+  {
+    "exact_set_m": 1.0,
+    "estimated_set_m": null,
+    "error_m": null,
+    "last_committed_offset_m": 1.0,
+    "failure": "unloading Newton failed at w = 0.55 m: increment outside control test radius",
+    "max_increment_m": 0.18,
+    "failed_probes": 1,
+    "reverse_yield_probes": 0,
+    "accepted_deflections_m": [],
+    "accepted_pressure_pa": []
+  }
+]

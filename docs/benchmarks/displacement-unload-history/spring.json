@@ -1,0 +1,50 @@
+[
+  {
+    "exact_set_m": 1.0,
+    "estimated_set_m": 1.00009765625,
+    "error_m": 9.765624999991118e-05,
+    "last_committed_offset_m": 1.0,
+    "failure": null,
+    "max_increment_m": null,
+    "failed_probes": 0,
+    "reverse_yield_probes": 2,
+    "accepted_deflections_m": [
+      1.03125,
+      1.0140625,
+      1.0054687500000001,
+      1.001171875,
+      1.00009765625
+    ],
+    "accepted_pressure_pa": [
+      3.125,
+      1.4062500000000089,
+      0.5468750000000133,
+      0.11718750000000444,
+      0.009765624999991118
+    ]
+  },
+  {
+    "exact_set_m": 1.0,
+    "estimated_set_m": 1.00009765625,
+    "error_m": 9.765624999991118e-05,
+    "last_committed_offset_m": 1.0,
+    "failure": null,
+    "max_increment_m": 0.18,
+    "failed_probes": 2,
+    "reverse_yield_probes": 0,
+    "accepted_deflections_m": [
+      1.03125,
+      1.0140625,
+      1.0054687500000001,
+      1.001171875,
+      1.00009765625
+    ],
+    "accepted_pressure_pa": [
+      3.125,
+      1.4062500000000089,
+      0.5468750000000133,
+      0.11718750000000444,
+      0.009765624999991118
+    ]
+  }
+]
