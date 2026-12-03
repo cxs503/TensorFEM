@@ -269,3 +269,22 @@ Shell4 每层使用两个独立 J2 点。4、9、16、32 层的残余曲率相�
 四个面内积分点以及正向、反向和释放三个状态。相对独立标量纤维解，最大应力分量
 绝对偏差为 5.22×10⁻⁷ Pa，最大等效塑性应变绝对偏差为 9.55×10⁻¹⁸。
 这将厚度积分导致的截面曲率偏差与材料点应力更新误差区分开来。
+
+## 32×16 整板加载、卸载与首次屈服
+
+在 2 m × 1 m、厚 0.020 m 的 DH36 板上，中心 0.5 m × 0.5 m 区域承受均布压力。
+本次运行使用面内受约束的 von Kármán 壳、每层两个 Gauss 积分点和稀疏切线矩阵。
+12 个加载点中，首次表面屈服落在 851677.054 至 855016.964 Pa 之间。
+由路径插值得到 853885.183 Pa；相同网格上的独立弹性求根为 853884.532 Pa，
+相差 0.652 Pa。该比较检验同一离散模型中的首次屈服提取。与连续板模型的空间离散误差须另行对照。
+
+峰值压力为 1.923788 MPa。三步卸载到零压力后，中心残余挠度为 2.595806 mm，
+较 24×12 网格增加 0.0305 mm。这里记录了整板回弹的网格变化；残余挠度尚缺独立实测参考，峰值压力也未被确认为极限载荷。
+
+```sh
+p=docs/assets/gap_pp3_von_karman
+PYTHONPATH=src python scripts/gap_pp3_3grid_study.py --grids 32x16 --gauss-thickness --yield-bracket-pa 5000 --sparse-tangent --out /tmp/plate32.json
+PYTHONPATH=src python scripts/compare_patch_surface_yield.py "$p/elastic_surface_yield.json" /tmp/plate32.json
+```
+
+[加载与卸载原始路径](assets/gap_pp3_von_karman/plate-gauss-refined-32x16.json) · [独立屈服根与压力区间](assets/gap_pp3_von_karman/bracketed_surface_yield_sparse_32x16.json)
