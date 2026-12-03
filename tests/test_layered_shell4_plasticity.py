@@ -220,3 +220,24 @@ def test_plane_stress_elastic_reload_preserves_hardening_and_stress_only_result(
     torch.testing.assert_close(material @ drop, torch.tensor([100., 0., 0.], dtype=D))
     torch.testing.assert_close(bare, stress)
     assert no_tangent is None and trial is plastic and other is plastic
+
+
+def test_elastic_unload_after_yield_satisfies_plane_stress_in_one_trial(monkeypatch):
+    from unittest.mock import Mock
+
+    import tensorfem.layered_shell4_plasticity as shell
+
+    model = one_element()
+    virgin = LayeredShell4State.virgin(model).points[0][0][0]
+    peak = torch.tensor([.003, .001, .002], dtype=D)
+    initial_stress = torch.tensor([20., -10., 5.], dtype=D)
+    before, _, loaded = plane_stress_j2_update(peak, model, virgin, initial_stress)
+    assert loaded.alpha > 0 and loaded.plastic_strain[2, 2].abs() > 0
+    update = Mock(wraps=shell.update_j2)
+    monkeypatch.setattr(shell, "update_j2", update)
+    delta = torch.tensor([-.0002, -.00005, -.0001], dtype=D)
+    after, stiffness, released = plane_stress_j2_update(peak + delta, model, loaded, initial_stress)
+    assert update.call_count == 1
+    torch.testing.assert_close(after, before + stiffness @ delta)
+    torch.testing.assert_close(released.plastic_strain, loaded.plastic_strain)
+    torch.testing.assert_close(released.alpha, loaded.alpha)
