@@ -1,0 +1,130 @@
+[
+  {
+    "zero_load_residual_tolerance": 1e-07,
+    "residual_norm": 6.004244906416279e-11,
+    "ratio": 0.5,
+    "peak_pressure_pa": 418019.5430666761,
+    "peak_deflection_m": 0.0073980224365844845,
+    "max_alpha_at_peak": 0.0,
+    "unload_control_m": [
+      0.0036990112182922422,
+      0.0018495056091461211,
+      0.0009247528045730606,
+      0.0004623764022865303,
+      0.00023118820114326514,
+      0.00011559410057163257,
+      5.7797050285816285e-05,
+      2.8898525142908142e-05,
+      5.967032319484681e-18
+    ],
+    "unload_pressure_pa": [
+      185901.40149681107,
+      90037.62249427079,
+      44653.85843710648,
+      22281.284120268992,
+      11134.93560698575,
+      5566.754471326419,
+      2783.2880683290764,
+      1391.6328882320563,
+      0.0
+    ],
+    "unload_failure": null,
+    "stop_pressure_pa": 0.0,
+    "pressure_tolerance_pa": 836.0390861333523,
+    "control_permanent_m": 5.967032319484681e-18,
+    "force_control": [
+      {
+        "steps": 4,
+        "pressure_pa": 0.0,
+        "centre_m": 6.168376300687425e-22,
+        "control_minus_force_m": 5.9664154818546124e-18
+      },
+      {
+        "steps": 8,
+        "pressure_pa": 0.0,
+        "centre_m": 7.056360797201951e-28,
+        "control_minus_force_m": 5.967032318779045e-18
+      }
+    ]
+  },
+  {
+    "zero_load_residual_tolerance": 1e-07,
+    "residual_norm": 1.1470760905451728e-08,
+    "ratio": 3.0,
+    "peak_pressure_pa": 6357165.705051675,
+    "peak_deflection_m": 0.04438813461950691,
+    "max_alpha_at_peak": 0.011692901582365208,
+    "unload_control_m": [
+      0.03329110096463018,
+      0.031210407154340793,
+      0.030125710620631366
+    ],
+    "unload_pressure_pa": [
+      950296.9634854668,
+      297641.27850363683,
+      0.0
+    ],
+    "unload_failure": null,
+    "stop_pressure_pa": 0.0,
+    "pressure_tolerance_pa": 12714.331410103352,
+    "control_permanent_m": 0.030125710620631366,
+    "force_control": [
+      {
+        "steps": 4,
+        "pressure_pa": 0.0,
+        "centre_m": 0.030125710620631366,
+        "control_minus_force_m": 0.0
+      },
+      {
+        "steps": 8,
+        "pressure_pa": 0.0,
+        "centre_m": 0.030125710620631407,
+        "control_minus_force_m": -4.163336342344337e-17
+      }
+    ]
+  },
+  {
+    "zero_load_residual_tolerance": 1e-07,
+    "residual_norm": 8.076415042316102e-08,
+    "ratio": 6.0,
+    "peak_pressure_pa": 13701647.297948392,
+    "peak_deflection_m": 0.08877626923901381,
+    "max_alpha_at_peak": 0.04429374967375926,
+    "unload_control_m": [
+      0.08322775241157546,
+      0.08184062320471586,
+      0.08149384090300096,
+      0.08132044975214352,
+      0.0812337541767148,
+      0.08121208028285762,
+      0.08118948190251833
+    ],
+    "unload_pressure_pa": [
+      3454905.8219887665,
+      1073156.3144612226,
+      498056.52608229767,
+      213551.1785346259,
+      72059.22418321559,
+      36765.4580969809,
+      0.0
+    ],
+    "unload_failure": null,
+    "stop_pressure_pa": 0.0,
+    "pressure_tolerance_pa": 27403.294595896783,
+    "control_permanent_m": 0.08118948190251833,
+    "force_control": [
+      {
+        "steps": 4,
+        "pressure_pa": 0.0,
+        "centre_m": 0.0811894819025182,
+        "control_minus_force_m": 1.249000902703301e-16
+      },
+      {
+        "steps": 8,
+        "pressure_pa": 0.0,
+        "centre_m": 0.0811894819025182,
+        "control_minus_force_m": 1.249000902703301e-16
+      }
+    ]
+  }
+]
