@@ -94,6 +94,7 @@ from .layered_shell4_plasticity import (
     assemble_layered_shell4,
     solve_layered_shell4_increment,
 )
+from .sparse_direct import factorize_sparse
 from .plate_patch_plastic_limit import (
     analytic_first_yield_pressure,
     max_section_moment_ratio,
@@ -262,6 +263,27 @@ class DisplacementPath:
         }
 
 
+def _augmented_tangent(tangent, free, equation, control, reference):
+    """Assemble [K_ff, -F_ref; e_control, 0] in the layout of the shell tangent."""
+    n = free.numel()
+    if tangent.layout == torch.strided:
+        matrix = tangent.new_zeros((n + 1, n + 1), dtype=torch.float64)
+        matrix[:n, :n] = tangent[free][:, free]
+        matrix[:n, n] = -reference[free]
+        matrix[n, control] = 1.
+        return matrix
+
+    ij = equation[tangent.indices()]
+    keep = (ij >= 0).all(dim=0) & (tangent.values() != 0)
+    load = reference[free]
+    loaded = torch.nonzero(load).flatten()
+    load_indices = torch.stack((loaded, torch.full_like(loaded, n)))
+    constraint = ij.new_tensor([[n], [control]])
+    indices = torch.cat((ij[:, keep], load_indices, constraint), dim=1)
+    values = torch.cat((tangent.values()[keep], -load[loaded], load.new_ones(1)))
+    return torch.sparse_coo_tensor(indices, values.double(), (n + 1, n + 1)).coalesce()
+
+
 def _solve_displacement_increment(model: LayeredShell4Model,
                                  reference_load: torch.Tensor,
                                  fixed_dofs: torch.Tensor,
@@ -272,7 +294,7 @@ def _solve_displacement_increment(model: LayeredShell4Model,
                                  load_guess: float, *,
                                  tolerance: float = 1e-10,
                                  max_iterations: int = 25,
-                                 geometric: bool = False):
+                                 geometric: bool = False, sparse_tangent: bool = False):
     """One displacement-controlled increment: solve for ``(u_free, λ)`` together.
 
     Returns ``(u, λ, stress, state, iterations)``; raises ``RuntimeError`` when
@@ -284,10 +306,11 @@ def _solve_displacement_increment(model: LayeredShell4Model,
     mask = torch.ones(model.n_dofs, dtype=torch.bool, device=device)
     mask[fixed] = False
     free = torch.nonzero(mask).flatten().to(torch.long)
-    positions = {int(dof): i for i, dof in enumerate(free.tolist())}
-    if centre_dof not in positions:
+    equation = torch.full_like(mask, -1, dtype=torch.long)
+    equation[free] = torch.arange(free.numel(), device=device)
+    control = int(equation[centre_dof])
+    if control < 0:
         raise ValueError("the control dof (centre deflection) must be free, not fixed")
-    control = positions[centre_dof]
     n_free = int(free.numel())
 
     u = displacement.clone()
@@ -300,7 +323,7 @@ def _solve_displacement_increment(model: LayeredShell4Model,
 
     for iteration in range(1, max_iterations + 1):
         internal, tangent, stress, trial = assemble_layered_shell4(
-            model, u, committed, geometric=geometric)
+            model, u, committed, geometric=geometric, sparse_tangent=sparse_tangent)
         residual = lam * reference - internal
         residual_free = residual[free]
         gap = target_deflection - float(u[centre_dof])
@@ -309,15 +332,15 @@ def _solve_displacement_increment(model: LayeredShell4Model,
             return u, lam, stress, trial, iteration
 
         size = n_free + 1
-        matrix = torch.zeros((size, size), dtype=torch.float64, device=device)
-        matrix[:n_free, :n_free] = tangent[free][:, free].to(torch.float64)
-        matrix[:n_free, n_free] = -reference[free].to(torch.float64)
-        matrix[n_free, control] = 1.0
+        matrix = _augmented_tangent(tangent, free, equation, control, reference)
         rhs = torch.zeros(size, dtype=torch.float64, device=device)
         rhs[:n_free] = residual_free.to(torch.float64)
         rhs[n_free] = gap
         try:
-            solution = torch.linalg.solve(matrix, rhs)
+            if sparse_tangent:
+                solution = factorize_sparse(matrix).solve(rhs)
+            else:
+                solution = torch.linalg.solve(matrix, rhs)
         except torch.linalg.LinAlgError as error:      # singular augmented tangent
             raise RuntimeError("displacement-controlled tangent is singular") from error
         if not torch.isfinite(solution).all():
@@ -341,6 +364,7 @@ def run_patch_plastic_displacement_path(
         unload_steps: int = 14,
         exact_thickness: bool = True,
         gauss_thickness: bool = False,
+        sparse_tangent: bool = False,
         shear_correction: float = 5.0 / 6.0,
         geometric: bool = False,
         inplane_restrained: bool = True,
@@ -363,6 +387,9 @@ def run_patch_plastic_displacement_path(
         element edges (``patch_plate_mesh`` enforces it).
     nx, ny, layers : int
         Mesh and through-thickness layer count.
+    sparse_tangent : bool
+        Assemble a CPU COO tangent and use sparse LU for the augmented control
+        equations, elastic probe and optional zero-pressure equilibrium.
     gauss_thickness : bool
         Integrate force and stiffness at two Gauss points per layer, each with
         its own plastic history. Section diagnostics use the same fibers.
@@ -420,7 +447,7 @@ def run_patch_plastic_displacement_path(
     probe = solve_layered_shell4_increment(
         model, reference, 1.0, fixed, state,
         torch.zeros(model.n_dofs, dtype=model.nodes.dtype, device=model.nodes.device),
-        tolerance=1e-12, max_iterations=2)
+        tolerance=1e-12, max_iterations=2, sparse_tangent=sparse_tangent)
     elastic_slope = float(probe.displacement[centre_dof])   # m per Pa
     if not math.isfinite(elastic_slope) or elastic_slope <= 0.0:
         raise RuntimeError("elastic probe gave a non-positive centre deflection")
@@ -447,7 +474,7 @@ def run_patch_plastic_displacement_path(
             model, reference, fixed, centre_node, centre_dof, state, u,
             current, target, lam, path, tolerance=tolerance,
             max_iterations=max_iterations, geometric=geometric,
-            bisection_limit=control_bisection_limit,
+            bisection_limit=control_bisection_limit, sparse_tangent=sparse_tangent,
             max_deflection_factor=max_deflection_factor, commit=commit)
         if rejection is not None:
             path.notes.append(
@@ -477,13 +504,14 @@ def run_patch_plastic_displacement_path(
                                  u, lam, unload_steps=unload_steps,
                                  tolerance=max(tolerance, 1e-10),
                                  max_iterations=max_iterations,
-                                 geometric=geometric, zero_load_residual_tolerance=zero_load_residual_tolerance)
+                                 geometric=geometric, sparse_tangent=sparse_tangent,
+                                 zero_load_residual_tolerance=zero_load_residual_tolerance)
     return path
 
 
 def _unload_to_zero_pressure(model, reference, fixed, centre_dof, path, u, lam,
                              *, unload_steps, tolerance, max_iterations,
-                             geometric, zero_load_residual_tolerance=None):
+                             geometric, zero_load_residual_tolerance=None, sparse_tangent=False):
     """Bisect the control deflection for the state of zero patch pressure.
 
     Elastic unloading makes λ(w) monotone decreasing from λ_end at the peak
@@ -515,7 +543,7 @@ def _unload_to_zero_pressure(model, reference, fixed, centre_dof, path, u, lam,
             u_new, lam_new, stress, trial, iterations = _solve_displacement_increment(
                 model, reference, fixed, state, u, centre_dof, mid, lam,
                 tolerance=tolerance, max_iterations=max_iterations,
-                geometric=geometric)
+                geometric=geometric, sparse_tangent=sparse_tangent)
         except RuntimeError as error:
             # No sign information is available. Reduce the control increment
             # from the last accepted state without changing either bracket.
@@ -542,7 +570,7 @@ def _unload_to_zero_pressure(model, reference, fixed, centre_dof, path, u, lam,
             try:
                 zero = solve_layered_shell4_increment(
                     model, reference, 0., fixed, state, u_new, tolerance=zero_load_residual_tolerance,
-                    max_iterations=max_iterations, geometric=geometric,
+                    max_iterations=max_iterations, geometric=geometric, sparse_tangent=sparse_tangent,
                 )
             except RuntimeError as error:
                 path.unload_failure = f"zero-load equilibrium failed: {error}"
@@ -577,7 +605,7 @@ def _unload_to_zero_pressure(model, reference, fixed, centre_dof, path, u, lam,
 
 def _advance(model, reference, fixed, centre_node, centre_dof, state, u,
              current, target, lam, path, *, tolerance, max_iterations,
-             geometric, bisection_limit, max_deflection_factor,
+             geometric, bisection_limit, max_deflection_factor, sparse_tangent,
              commit):
     """Drive the control dof from ``current`` to ``target``, bisecting rejections.
 
@@ -607,7 +635,7 @@ def _advance(model, reference, fixed, centre_node, centre_dof, state, u,
             u_new, lam_new, stress, trial, iterations = _solve_displacement_increment(
                 model, reference, fixed, state, u, centre_dof, end, lam,
                 tolerance=tolerance, max_iterations=max_iterations,
-                geometric=geometric)
+                geometric=geometric, sparse_tangent=sparse_tangent)
         except RuntimeError as error:
             if abs(end - start) < 1e-6 * max(abs(end), 1e-12) or bisection_limit <= 0:
                 return state, u, lam, str(error)
