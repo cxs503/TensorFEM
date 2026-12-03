@@ -1,0 +1,31 @@
+{
+  "code": "FEM-HEAT-TRANSIENT-1D",
+  "title": "1-D bar transient conduction, step at one end vs Fourier-series closed form",
+  "physics": "1-D bar, initially at 0 K, left end stepped to T1 at t=0 and held, right end held at 0; the mid-length temperature at a fixed time is compared against the Fourier-series closed form.",
+  "params": {
+    "L_m": 1.0,
+    "T1_K": 100.0,
+    "probe": {
+      "t_s": 10.0,
+      "x_m": 0.5
+    },
+    "boundary": "T(0,t)=T1, T(L,t)=0, T(x,0)=0",
+    "alpha_m2_s": 0.01,
+    "element_family": "LINE2",
+    "n_elements": 200,
+    "theta": 1.0,
+    "dt_s": 0.01,
+    "n_steps": 1000
+  },
+  "ref": {
+    "value": 26.2756,
+    "source": "Carslaw & Jaeger, 'Conduction of Heat in Solids' (1959): T = T1(1-x/L) - (2T1/pi) sum_n (1/n) sin(n pi x/L) exp(-alpha (n pi/L)^2 t)",
+    "quantity": "T_mid_at_t"
+  },
+  "tolerance": {
+    "rel_tol": 0.02,
+    "quantity": "T_mid_at_t"
+  },
+  "suggested_command": "PYTHONPATH=$PWD/src python3 benchmarks/FEM-HEAT-TRANSIENT-1D/run.py",
+  "compute_estimate": "~1 min CPU (200x LINE2, implicit, 1 core)"
+}
