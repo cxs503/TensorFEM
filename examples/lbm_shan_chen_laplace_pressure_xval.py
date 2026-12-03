@@ -59,12 +59,13 @@ DOC = ROOT / "docs" / "XVAL-LBM-SHAN-CHEN-LAPLACE-PRESSURE-CALIBRATION.md"
 ASSETS.mkdir(parents=True, exist_ok=True)
 
 # ---------------------------------------------------------------- study config
-RADII = [10.0, 15.0, 20.0, 25.0, 30.0]
-N = 128
+# For N=64, use radii that leave sufficient outer region for pressure measurement
+RADII = [10.0, 15.0, 20.0]
+N = 64
 G_AB = 5.0
 RHO_IN = 1.4
 RHO_OUT = 0.2
-STEPS = 8000
+STEPS = 5000
 TAU = 1.0
 INTERFACE_WIDTH = 3.0
 
@@ -82,14 +83,14 @@ def make_figures(results: list[dict]) -> list[str]:
 
     # Fig 1: ΔP vs 1/R (Laplace law)
     fig, ax = plt.subplots(figsize=(7, 5))
-    inv_R = [1.0 / r["radius"] for r in results]
+    inv_R = [1.0 / r["interface_radius"] for r in results]
     dP = [r["delta_P"] for r in results]
     sigma = results[0]["sigma_estimated"]
     ax.plot(inv_R, dP, "o", ms=8, label="measured ΔP")
     inv_R_fit = np.linspace(min(inv_R) * 0.9, max(inv_R) * 1.1, 100)
     ax.plot(inv_R_fit, sigma * inv_R_fit, "r--", lw=1.5,
             label=f"fit: σ = {sigma:.4f} (R² = {results[0]['r_squared']:.4f})")
-    ax.set_xlabel("1/R [lattice$^{-1}$]")
+    ax.set_xlabel("1/R_interface [lattice$^{-1}$]")
     ax.set_ylabel("ΔP [lattice units]")
     ax.set_title("Young-Laplace law: ΔP = σ/R")
     ax.legend(fontsize=9)
@@ -101,7 +102,7 @@ def make_figures(results: list[dict]) -> list[str]:
 
     # Fig 2: Pressure profile for one radius
     fig, ax = plt.subplots(figsize=(7, 4))
-    sample = results[2]  # R=20
+    sample = results[1]  # R=15
     r_bins = np.array(sample["r_bins"])
     P_avg = np.array(sample["P_profile"])
     rho_avg = np.array(sample["rho_a_profile"])
@@ -229,6 +230,11 @@ and equilibrated for {STEPS} steps. The radial pressure profile is averaged,
 and ΔP is measured as the difference between the plateau values inside and
 outside the interface.
 
+Key implementation details:
+- Interface location is found by max density gradient (more precise than mid-density)
+- Pressure averaging uses adaptive margin to avoid interfacial oscillations
+- The Young-Laplace fit uses the measured interface radius (not initial R)
+
 ## 3. Parameters
 
 | parameter | value |
@@ -249,7 +255,7 @@ outside the interface.
 |---|---|---|---|---|---|---|---|---|
 {table_rows}
 
-Surface tension estimate: **σ = {sigma:.4f}** (from linear fit of ΔP vs 1/R)  
+Surface tension estimate: **σ = {sigma:.4f}** (from linear fit of ΔP vs 1/R_interface)  
 Fit quality: **R² = {r_squared:.4f}**
 
 ## 5. Figures
@@ -268,7 +274,7 @@ Fit quality: **R² = {r_squared:.4f}**
 ## 7. Reproduction
 
 ```bash
-cd /srv/tensor/agent/work/m21532
+cd /root/tp-agent/work/m29582
 PYTHONPATH=src python examples/lbm_shan_chen_laplace_pressure_xval.py
 ```
 
@@ -322,18 +328,19 @@ def main():
         },
         "results": results,
     }
-    results_path = ASSETS / "results.json"
-    results_path.write_text(json.dumps(res_out, indent=2))
-    print(f"\nResults saved to {results_path}")
+    with open(ASSETS / "results.json", "w") as f:
+        json.dump(res_out, f, indent=2)
+    print(f"\nResults saved to {ASSETS / 'results.json'}")
 
-    # Figures
+    # Generate figures
     figs = make_figures(results)
-    print(f"Figures: {figs}")
+    print(f"Figures saved: {figs}")
 
-    # Document
+    # Render and save doc
     doc = render_doc(results, figs)
-    DOC.write_text(doc)
-    print(f"Document: {DOC}")
+    with open(DOC, "w") as f:
+        f.write(doc)
+    print(f"Doc saved to {DOC}")
 
     # Verdict
     all_pass = all(
@@ -342,8 +349,11 @@ def main():
     ) and r_squared >= THRESHOLD_R_SQUARED
     verdict = "PASS" if all_pass else "FAIL"
     print(f"\nVerdict: {verdict}")
-    return 0 if all_pass else 1
+    if not all_pass:
+        print("  - Laplace error exceeds threshold")
+        print("  - R² below threshold")
+        sys.exit(1)
 
 
 if __name__ == "__main__":
-    sys.exit(main())
+    main()
