@@ -161,8 +161,10 @@ def _rules(errors: list[float], grids: list[tuple[int, int]]) -> dict:
     return out
 
 
-def headers() -> dict:
+def headers(unload_steps: int = UNLOAD_STEPS) -> dict:
     """Case / material / analytic reference block (mesh independent)."""
+    if unload_steps < 1:
+        raise ValueError("unload_steps must be positive")
     flow = low_temperature_flow_stress(GRADE, TEMPERATURE_C)
     py = analytic_first_yield_pressure(A, B, T, E_MOD, NU, flow.yield_stress, PATCH)
     ub = yield_line_patch_upper_bound(A, B, T, flow.yield_stress, PATCH)
@@ -202,7 +204,7 @@ def headers() -> dict:
                           "first_yield_reference_comparable": False,
                           "section_admissibility": "local_layer_flow_strength",
                           "limit_extraction": "exclude_rejected_tangents"},
-        "unload_steps_requested": UNLOAD_STEPS,
+        "unload_steps_requested": unload_steps,
         "unload_target_Pa": 0.0,
         "load_ladder_Pa": ladder,
         "meshes": {},
@@ -223,7 +225,7 @@ def run_mesh(nx: int, ny: int, results: dict) -> dict:
         a=A, b=B, t=T, young=E_MOD, poisson=NU, grade=GRADE,
         temperature_c=TEMPERATURE_C, patch=PATCH, hardening=HARDENING,
         load_factors=ladder, nx=nx, ny=ny, layers=LAYERS,
-        unload_steps=UNLOAD_STEPS, gauss_thickness=gauss, geometric=True,
+        unload_steps=results["unload_steps_requested"], gauss_thickness=gauss, geometric=True,
         sparse_tangent=results["configuration"].get("sparse_tangent", False),
         yield_bracket_Pa=results["configuration"].get("yield_bracket_Pa"), inplane_restrained=True,
     )
@@ -365,13 +367,14 @@ def parse_grids(text: str) -> list[tuple[int, int]]:
     return grids
 
 
-def main(grids=None, out: str = OUT, *, gauss_thickness=False, yield_bracket_Pa=None, sparse_tangent=False) -> dict:
+def main(grids=None, out: str = OUT, *, gauss_thickness=False, yield_bracket_Pa=None, sparse_tangent=False,
+         unload_steps: int = UNLOAD_STEPS) -> dict:
     grids = GRIDS if grids is None else grids
     for nx, ny in grids:            # fail fast, before any solve
         check_alignment(nx, ny)
 
     t_start = time.time()
-    results = headers()
+    results = headers(unload_steps)
     if yield_bracket_Pa is not None:
         results["configuration"]["yield_bracket_Pa"] = yield_bracket_Pa
     if sparse_tangent:
@@ -394,6 +397,8 @@ if __name__ == "__main__":
     ap.add_argument("--gauss-thickness", action="store_true", help="integrate two independent J2 points per layer")
     ap.add_argument("--yield-bracket-pa", type=float, help="largest accepted pressure interval spanning initial yield")
     ap.add_argument("--sparse-tangent", action="store_true", help="use sparse SuperLU Newton increments")
+    ap.add_argument("--unload-steps", type=int, default=UNLOAD_STEPS,
+                    help="number of equal pressure decrements from peak load to zero (default: 3)")
     args = ap.parse_args()
     main(parse_grids(args.grids) if args.grids else None, args.out, gauss_thickness=args.gauss_thickness,
-         yield_bracket_Pa=args.yield_bracket_pa, sparse_tangent=args.sparse_tangent)
+         yield_bracket_Pa=args.yield_bracket_pa, sparse_tangent=args.sparse_tangent, unload_steps=args.unload_steps)
