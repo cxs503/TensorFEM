@@ -1,0 +1,465 @@
+{
+  "case": {
+    "a": 2.0,
+    "b": 1.0,
+    "t": 0.02,
+    "patch": [
+      0.5,
+      0.5
+    ],
+    "young": 206000000000.0,
+    "poisson": 0.3,
+    "hardening": 1000000000.0,
+    "grade": "DH36",
+    "temperature_c": -20.0,
+    "layers": 9,
+    "geometry_check": {
+      "aspect": 2.0,
+      "t_over_b": 0.02,
+      "note": "rectangle 2.0 x 1.0 x 0.020 m, Cb not applicable (unstiffened plate)"
+    }
+  },
+  "material": {
+    "grade": "DH36",
+    "temperature_c": -20.0,
+    "yield_stress_MPa": 374.2,
+    "yield_stress_reference_MPa": 355.0,
+    "sensitivity_MPa_per_K": -0.48,
+    "amplification": 1.0540845070422535,
+    "ductile": true,
+    "note": "linear flow-stress fit, slope 0.48 MPa/K, design temperature -20 C"
+  },
+  "analytic": {
+    "first_yield_pressure": 712514.1365335998,
+    "first_yield_sigma_eq_per_pa": 525.182562440786,
+    "yield_line_upper_pressure": 2052754.285714286
+  },
+  "bounds": {
+    "strip_lower_pressure": 570209.5238095238,
+    "yield_line_upper_pressure": 2052754.285714286,
+    "ilyushin_sine_upper_pressure": 1706038.7010780228,
+    "johansen_twist_upper_pressure": 2452040.184466883,
+    "tightest_admissible_upper": 2052754.285714286,
+    "admissible_bracket_width_ratio": 3.6000000000000005
+  },
+  "configuration": {
+    "geometric": true,
+    "membrane_kinematics": "von_karman",
+    "inplane_restrained": true,
+    "first_yield_reference_comparable": false,
+    "section_admissibility": "local_layer_flow_strength",
+    "limit_extraction": "exclude_rejected_tangents",
+    "yield_bracket_Pa": 5000.0,
+    "sparse_tangent": true,
+    "thickness_quadrature": "gauss2_per_layer"
+  },
+  "unload_steps_requested": 3,
+  "unload_target_Pa": 0.0,
+  "load_ladder_Pa": [
+    320631.361,
+    641262.723,
+    1068771.205,
+    1496279.687,
+    1923788.169,
+    2086894.0845,
+    2250000.0,
+    2375000.0,
+    2500000.0,
+    2625000.0,
+    2750000.0,
+    2875000.0,
+    3000000.0
+  ],
+  "meshes": {
+    "24x12": {
+      "nx": 24,
+      "ny": 12,
+      "elements": 288,
+      "dofs": 1950,
+      "layers": 9,
+      "section_capacity_ratio": 1.0019098831898674,
+      "elastic_bias": 0.013922760133970868,
+      "first_yield_factor": 859073.5265193327,
+      "first_yield_error": 0.2056933083443764,
+      "first_yield_comparable": false,
+      "first_yield_error_bias_normalised": 0.22247988707158886,
+      "analytic_first_yield_same_mesh": 702730.1926228133,
+      "collapse_factor": 3000000.0,
+      "collapse_is_limit_point": false,
+      "ramp_completed": true,
+      "admissibility": {
+        "admissible": true,
+        "violations": [],
+        "capacity_ratio": 1.0019098831898674,
+        "max_moment_ratio": 0.6859557463649452
+      },
+      "limit_measurements": {},
+      "limit_spread": null,
+      "rejected_limit_measurements": {},
+      "limit_withheld_reason": "no admissible limit-load definition fired: the load-deflection path does not flatten (final / elastic slope = 0.305; a collapse branch needs a higher deflection-per-load slope)",
+      "limit_load_measured": null,
+      "limit_load_error_vs_ub": null,
+      "permanent_deflection": 0.009874506350014328,
+      "permanent_set_valid": true,
+      "unload_failure": null,
+      "load_history": {
+        "loading": [
+          {
+            "pressure_Pa": 320631.361,
+            "centre_deflection_m": 0.0061906107959840105,
+            "max_alpha": 0.0,
+            "extrapolated_surface_mises_Pa": 166063424.15174666,
+            "max_moment_ratio": 0.26351414592308553,
+            "critical_moment_ratio": 0.26351414592308553,
+            "critical_capacity_ratio": 1.0019098831898672
+          },
+          {
+            "pressure_Pa": 641262.723,
+            "centre_deflection_m": 0.010304454089694288,
+            "max_alpha": 0.0,
+            "extrapolated_surface_mises_Pa": 299426994.2577051,
+            "max_moment_ratio": 0.4437172207649484,
+            "critical_moment_ratio": 0.4437172207649484,
+            "critical_capacity_ratio": 1.0019098831898672
+          },
+          {
+            "pressure_Pa": 855016.964,
+            "centre_deflection_m": 0.012349276324878627,
+            "max_alpha": 0.0,
+            "extrapolated_surface_mises_Pa": 372893867.1659083,
+            "max_moment_ratio": 0.5353920024447758,
+            "critical_moment_ratio": 0.5353920024447758,
+            "critical_capacity_ratio": 1.0019098831898672
+          },
+          {
+            "pressure_Pa": 858356.8740156251,
+            "centre_deflection_m": 0.012378259166973894,
+            "max_alpha": 0.0,
+            "extrapolated_surface_mises_Pa": 373969600.8806385,
+            "max_moment_ratio": 0.5367016820385867,
+            "critical_moment_ratio": 0.5367016820385867,
+            "critical_capacity_ratio": 1.0019098831898672
+          },
+          {
+            "pressure_Pa": 861696.78403125,
+            "centre_deflection_m": 0.01240716301797595,
+            "max_alpha": 0.0,
+            "extrapolated_surface_mises_Pa": 375043360.23034525,
+            "max_moment_ratio": 0.5380080764840652,
+            "critical_moment_ratio": 0.5380080764840652,
+            "critical_capacity_ratio": 1.0019098831898672
+          },
+          {
+            "pressure_Pa": 868376.6040625,
+            "centre_deflection_m": 0.012464735657353187,
+            "max_alpha": 0.0,
+            "extrapolated_surface_mises_Pa": 377184995.32070315,
+            "max_moment_ratio": 0.5406110863531607,
+            "critical_moment_ratio": 0.5406110863531607,
+            "critical_capacity_ratio": 1.0019098831898672
+          },
+          {
+            "pressure_Pa": 881736.244125,
+            "centre_deflection_m": 0.012578953807173762,
+            "max_alpha": 0.0,
+            "extrapolated_surface_mises_Pa": 381445003.0046971,
+            "max_moment_ratio": 0.5457785151658439,
+            "critical_moment_ratio": 0.5457785151658439,
+            "critical_capacity_ratio": 1.0019098831898672
+          },
+          {
+            "pressure_Pa": 908455.52425,
+            "centre_deflection_m": 0.012803941473672123,
+            "max_alpha": 6.985475047205423e-06,
+            "extrapolated_surface_mises_Pa": 388423548.01049215,
+            "max_moment_ratio": 0.5557179507259543,
+            "critical_moment_ratio": 0.5557179507259543,
+            "critical_capacity_ratio": 1.0019118599787462
+          },
+          {
+            "pressure_Pa": 961894.0845000001,
+            "centre_deflection_m": 0.013247702050165773,
+            "max_alpha": 0.00012102280123894697,
+            "extrapolated_surface_mises_Pa": 387736777.54425305,
+            "max_moment_ratio": 0.5730944599021847,
+            "critical_moment_ratio": 0.5730944599021847,
+            "critical_capacity_ratio": 1.0019441309004329
+          },
+          {
+            "pressure_Pa": 1068771.205,
+            "centre_deflection_m": 0.01410331333737865,
+            "max_alpha": 0.00035128634765907283,
+            "extrapolated_surface_mises_Pa": 387500499.6889892,
+            "max_moment_ratio": 0.6046487784188361,
+            "critical_moment_ratio": 0.6046487784188361,
+            "critical_capacity_ratio": 1.0020257589298291
+          },
+          {
+            "pressure_Pa": 1496279.687,
+            "centre_deflection_m": 0.017337746621712453,
+            "max_alpha": 0.0014544907674247742,
+            "extrapolated_surface_mises_Pa": 386107437.56051356,
+            "max_moment_ratio": 0.6743425764626313,
+            "critical_moment_ratio": 0.6743425764626313,
+            "critical_capacity_ratio": 1.002854387228256
+          },
+          {
+            "pressure_Pa": 1923788.169,
+            "centre_deflection_m": 0.020383552531619182,
+            "max_alpha": 0.002741492646099417,
+            "extrapolated_surface_mises_Pa": 386018136.930841,
+            "max_moment_ratio": 0.6859557463649452,
+            "critical_moment_ratio": 0.6859557463649452,
+            "critical_capacity_ratio": 1.004041769924505
+          },
+          {
+            "pressure_Pa": 2086894.0845,
+            "centre_deflection_m": 0.02149317272499244,
+            "max_alpha": 0.0032465705253772134,
+            "extrapolated_surface_mises_Pa": 385875564.50729495,
+            "max_moment_ratio": 0.6807987235483214,
+            "critical_moment_ratio": 0.6807987235483214,
+            "critical_capacity_ratio": 1.004574986364706
+          },
+          {
+            "pressure_Pa": 2250000.0,
+            "centre_deflection_m": 0.02257626463946558,
+            "max_alpha": 0.0037683632624585526,
+            "extrapolated_surface_mises_Pa": 386645814.81591964,
+            "max_moment_ratio": 0.6714003005449698,
+            "critical_moment_ratio": 0.6714003005449698,
+            "critical_capacity_ratio": 1.0051361003621029
+          },
+          {
+            "pressure_Pa": 2375000.0,
+            "centre_deflection_m": 0.023391673752071254,
+            "max_alpha": 0.004177252551812003,
+            "extrapolated_surface_mises_Pa": 387540123.7323851,
+            "max_moment_ratio": 0.6618894669639411,
+            "critical_moment_ratio": 0.6618894669639411,
+            "critical_capacity_ratio": 1.0055822650186932
+          },
+          {
+            "pressure_Pa": 2500000.0,
+            "centre_deflection_m": 0.024187895462008707,
+            "max_alpha": 0.004579516702003498,
+            "extrapolated_surface_mises_Pa": 387870639.21695304,
+            "max_moment_ratio": 0.6510668323860364,
+            "critical_moment_ratio": 0.6510668323860364,
+            "critical_capacity_ratio": 1.006027598795533
+          },
+          {
+            "pressure_Pa": 2625000.0,
+            "centre_deflection_m": 0.02496766091798164,
+            "max_alpha": 0.004971461485384221,
+            "extrapolated_surface_mises_Pa": 387090641.3135962,
+            "max_moment_ratio": 0.6394724194633646,
+            "critical_moment_ratio": 0.6394724194633646,
+            "critical_capacity_ratio": 1.006462178232299
+          },
+          {
+            "pressure_Pa": 2750000.0,
+            "centre_deflection_m": 0.025732172082013057,
+            "max_alpha": 0.005374983931617319,
+            "extrapolated_surface_mises_Pa": 387969238.96651495,
+            "max_moment_ratio": 0.6277306510343633,
+            "critical_moment_ratio": 0.6261049121757797,
+            "critical_capacity_ratio": 1.0026932982533843
+          },
+          {
+            "pressure_Pa": 2875000.0,
+            "centre_deflection_m": 0.026482594040096348,
+            "max_alpha": 0.005769454259126132,
+            "extrapolated_surface_mises_Pa": 386602334.52981275,
+            "max_moment_ratio": 0.6308241789202447,
+            "critical_moment_ratio": 0.6306772343865784,
+            "critical_capacity_ratio": 1.0022287396010012
+          },
+          {
+            "pressure_Pa": 3000000.0,
+            "centre_deflection_m": 0.027219357654618647,
+            "max_alpha": 0.00617102822076571,
+            "extrapolated_surface_mises_Pa": 385950903.7636138,
+            "max_moment_ratio": 0.6394159811094968,
+            "critical_moment_ratio": 0.6394159811094968,
+            "critical_capacity_ratio": 1.0023038249363316
+          }
+        ],
+        "unloading": [
+          {
+            "pressure_Pa": 2000000.0,
+            "centre_deflection_m": 0.02377179337980971,
+            "max_alpha": 0.00617102822076571,
+            "extrapolated_surface_mises_Pa": 336216123.9095655,
+            "max_moment_ratio": 0.5456341923052948,
+            "critical_moment_ratio": 0.5456341923052948,
+            "critical_capacity_ratio": 1.0023038249363316
+          },
+          {
+            "pressure_Pa": 1000000.0,
+            "centre_deflection_m": 0.019029469776952804,
+            "max_alpha": 0.00617102822076571,
+            "extrapolated_surface_mises_Pa": 302919196.234974,
+            "max_moment_ratio": 0.424198428705232,
+            "critical_moment_ratio": 0.424198428705232,
+            "critical_capacity_ratio": 1.0020585057371771
+          },
+          {
+            "pressure_Pa": 0.0,
+            "centre_deflection_m": 0.009874506350014328,
+            "max_alpha": 0.00617102822076571,
+            "extrapolated_surface_mises_Pa": 350099783.17379457,
+            "max_moment_ratio": 0.2798558617301545,
+            "critical_moment_ratio": 0.2798558617301545,
+            "critical_capacity_ratio": 1.0080886048277278
+          }
+        ]
+      },
+      "unload_converged_steps": 3,
+      "path_points": 20,
+      "path": [
+        [
+          320631.361,
+          0.0061906107959840105,
+          0.0
+        ],
+        [
+          641262.723,
+          0.010304454089694288,
+          0.0
+        ],
+        [
+          855016.964,
+          0.012349276324878627,
+          0.0
+        ],
+        [
+          858356.8740156251,
+          0.012378259166973894,
+          0.0
+        ],
+        [
+          861696.78403125,
+          0.01240716301797595,
+          0.0
+        ],
+        [
+          868376.6040625,
+          0.012464735657353187,
+          0.0
+        ],
+        [
+          881736.244125,
+          0.012578953807173762,
+          0.0
+        ],
+        [
+          908455.52425,
+          0.012803941473672123,
+          6.985475047205423e-06
+        ],
+        [
+          961894.0845000001,
+          0.013247702050165773,
+          0.00012102280123894697
+        ],
+        [
+          1068771.205,
+          0.01410331333737865,
+          0.00035128634765907283
+        ],
+        [
+          1496279.687,
+          0.017337746621712453,
+          0.0014544907674247742
+        ],
+        [
+          1923788.169,
+          0.020383552531619182,
+          0.002741492646099417
+        ],
+        [
+          2086894.0845,
+          0.02149317272499244,
+          0.0032465705253772134
+        ],
+        [
+          2250000.0,
+          0.02257626463946558,
+          0.0037683632624585526
+        ],
+        [
+          2375000.0,
+          0.023391673752071254,
+          0.004177252551812003
+        ],
+        [
+          2500000.0,
+          0.024187895462008707,
+          0.004579516702003498
+        ],
+        [
+          2625000.0,
+          0.02496766091798164,
+          0.004971461485384221
+        ],
+        [
+          2750000.0,
+          0.025732172082013057,
+          0.005374983931617319
+        ],
+        [
+          2875000.0,
+          0.026482594040096348,
+          0.005769454259126132
+        ],
+        [
+          3000000.0,
+          0.027219357654618647,
+          0.00617102822076571
+        ]
+      ]
+    }
+  },
+  "criteria": {
+    "mesh_order": [
+      "24x12"
+    ],
+    "raw_error_convergence": {
+      "h": [
+        0.08333333333333333
+      ],
+      "errors": [
+        0.2056933083443764
+      ],
+      "order_admissible": false
+    },
+    "transition_lt_5pct": {
+      "finest_mesh": "24x12",
+      "raw_error_finest": 0.2056933083443764,
+      "extrapolated_error": null,
+      "met_at_finest_mesh": false,
+      "met_in_mesh_limit": false,
+      "order_admissible": false,
+      "reference_comparable": false,
+      "decidable": false,
+      "note": "the raw error is the honest FE-vs-Navier comparison; the same-mesh normalised error is identically ~0 and carries no information (docs finding N1). A criterion is only *decidable* when the extrapolation is admissible AND the path's mechanical model matches the reference (`first_yield_reference`). The anchored matrix integrates geometric=True/inplane_restrained=True against a linear Navier reference. The two configurations differ in membrane action."
+    },
+    "limit_lt_10pct": {
+      "finest_mesh": "24x12",
+      "limit_measured": null,
+      "upper_bound": 2052754.285714286,
+      "error_finest": null,
+      "limit_trend": [
+        null
+      ],
+      "met_at_finest_mesh": null
+    },
+    "permanent_deflection_reported": {
+      "24x12": {
+        "value": 0.009874506350014328,
+        "valid": true
+      }
+    }
+  }
+}
