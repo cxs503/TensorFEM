@@ -1,0 +1,30 @@
+{
+  "mission_id": "m29916",
+  "round": 1,
+  "verdict": "PASS",
+  "ref": {
+    "value": 26.2756,
+    "source": "Carslaw & Jaeger, 'Conduction of Heat in Solids' (1959): T = T1(1-x/L) - (2T1/pi) sum_n (1/n) sin(n pi x/L) exp(-alpha (n pi/L)^2 t)",
+    "quantity": "T_mid_at_t"
+  },
+  "got": {
+    "T_numeric": 26.265157,
+    "T_exact": 26.272682,
+    "quantity": "T_mid_at_t"
+  },
+  "rel_error": {
+    "value": 0.000286,
+    "tolerance": 0.02,
+    "unit": "relative"
+  },
+  "repro_cmd": "cd /root/tp-agent/work/m29916 && PYTHONPATH=$PWD/src python3 benchmarks/FEM-HEAT-TRANSIENT-1D/run.py",
+  "artifacts": [
+    "benchmarks/FEM-HEAT-TRANSIENT-1D/case.json",
+    "benchmarks/FEM-HEAT-TRANSIENT-1D/run.py",
+    "artifacts/FEM-HEAT-TRANSIENT-1D/results.json",
+    "artifacts/FEM-HEAT-TRANSIENT-1D/profile.json",
+    "artifacts/FEM-HEAT-TRANSIENT-1D/fig_profile.png",
+    "artifacts/FEM-HEAT-TRANSIENT-1D/fig_error.png"
+  ],
+  "notes": "PASS. The FEM solver reproduces the Carslaw & Jaeger closed form with a relative error of 0.0286%, well within the 2% tolerance. The 200-element LINE2 mesh with Backward Euler (dt=0.01) provides sufficient resolution for this problem."
+}

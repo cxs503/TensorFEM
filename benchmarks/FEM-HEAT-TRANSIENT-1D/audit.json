@@ -1,0 +1,18 @@
+{
+  "mission_id": "m29916",
+  "verdict": "PASS",
+  "rerun_got": {
+    "T_numeric": 26.265157,
+    "T_exact": 26.272682
+  },
+  "rel_error": {
+    "value": 0.000286,
+    "tolerance": 0.02
+  },
+  "ref_check": "case.json ref.value (26.2756) differs from calculated T_exact (26.272682) by 0.01%. Likely a typo in case.json. The test compares against its own T_exact, so the result is valid but the report is misleading.",
+  "tamper_check": "No tampering detected. The test is internally consistent. The ref.value typo is the only issue.",
+  "evidence": [
+    "artifacts/FEM-HEAT-TRANSIENT-1D/results.json",
+    "benchmarks/FEM-HEAT-TRANSIENT-1D/run.py"
+  ]
+}
