@@ -293,6 +293,37 @@ def _elastic_shear_drilling(xy: torch.Tensor, local: torch.Tensor,
     return k @ local, k
 
 
+def _virgin_gauss_resultants(model, generalized, history, heights, dz):
+    """Integrate a virgin, elastic Gauss section using its linear stress profile."""
+    material = plane_stress_matrix(model.young, model.poisson, generalized.dtype, generalized.device)
+    membrane = material @ generalized[:3]
+    slope = material @ generalized[3:]
+    half = model.thickness / 2
+    # The von Mises norm is convex along the linear through-thickness path.
+    # Testing both surfaces bounds every midpoint and quadrature trial.
+    surfaces = torch.stack((membrane - half*slope, membrane + half*slope))
+    sx, sy, shear = surfaces.unbind(dim=1)
+    mises_sq = sx.square() - sx*sy + sy.square() + 3*shear.square()
+    margin = 256*torch.finfo(generalized.dtype).eps
+    if not bool((mises_sq < (model.yield_stress*max(0., 1-margin))**2).all()):
+        return None
+    fibers = [point.quadrature_points if isinstance(point, _LayerState) else (point, point)
+              for point in history]
+    states = [p for mid, pair in zip(history, fibers) for p in (mid, *pair)]
+    if (any(p.plastic_strain.requires_grad or p.alpha.requires_grad for p in states)
+            or bool(torch.stack([p.alpha for p in states]).any())
+            or bool(torch.stack([p.plastic_strain for p in states]).any())):
+        return None
+
+    z = generalized.new_tensor(heights)
+    midpoint = membrane + z[:, None]*slope
+    offset_stress = (dz/(2*math.sqrt(3))) * slope
+    fiber_stresses = torch.stack((midpoint-offset_stress, midpoint+offset_stress), dim=1)
+    points = tuple(_LayerState(mid.plastic_strain, mid.alpha, pair, stress)
+                   for mid, pair, stress in zip(history, fibers, fiber_stresses))
+    return material, membrane*model.thickness, slope*(model.thickness**3/12), midpoint, points
+
+
 def element_response(model: LayeredShell4Model, element: int, local_global: torch.Tensor,
                      committed: tuple[tuple[J2State, ...], ...], *, compute_tangent: bool = True,
                      geometric: bool = False):
@@ -316,6 +347,21 @@ def element_response(model: LayeredShell4Model, element: int, local_global: torc
             b[0, 2::6] = wx * grad[:, 0]
             b[1, 2::6] = wy * grad[:, 1]
             b[2, 2::6] = wy * grad[:, 0] + wx * grad[:, 1]
+        if model.gauss_thickness and residual is None:
+            elastic = _virgin_gauss_resultants(model, generalized, committed[q], zvalues, dz)
+            if elastic is not None:
+                material, membrane, moment, midpoint, points_state = elastic
+                force += (b[:3].T @ membrane + b[3:].T @ moment) * det
+                if compute_tangent:
+                    tangent += (model.thickness * (b[:3].T @ material @ b[:3])
+                                + (model.thickness**3/12) * (b[3:].T @ material @ b[3:])) * det
+                    if geometric:
+                        nx, ny, nxy = membrane
+                        resultant = torch.stack((torch.stack((nx, nxy)), torch.stack((nxy, ny))))
+                        tangent[2::6, 2::6] += grad @ resultant @ grad.T * det
+                stresses.append(midpoint)
+                trial_points.append(points_state)
+                continue
         qstresses, qtrials = [], []
         membrane_resultant = xy.new_zeros(3)
         for layer, z in enumerate(zvalues):

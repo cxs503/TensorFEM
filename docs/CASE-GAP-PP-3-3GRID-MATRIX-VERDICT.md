@@ -376,3 +376,23 @@ python scripts/compare_patch_surface_yield.py docs/assets/gap_pp3_von_karman/ela
 
 [48×24 接受步与材料状态摘要](assets/gap_pp3_von_karman/plate-gauss-refined-48x24.json) ·
 [独立根与误差对照](assets/gap_pp3_von_karman/bracketed_surface_yield_sparse_48x24.json)
+
+
+### 未屈服分层截面的弹性积分
+
+对无初始残余应力、所有材料点的塑性应变与硬化量均为零的截面，膜应变和曲率给出沿厚度线性变化的平面应力。von Mises 等效应力是凸函数。两外表面都在屈服面内时，可直接积分该截面的膜力与弯矩，并保留每层中点和两个高斯点的应力输出。已出现塑性历史、存在残余应力或接近屈服面的截面仍逐纤维积分。
+
+在 20 mm 厚的方形单元上取轴向应变 0.0002、曲率 0.031 m⁻¹，使泊松横向应力为零。解析膜力为 Etε = 824000 N/m，解析单位宽度弯矩为 Et³κ/12 = 4257.333333 N。分别用一层、三层及九层复核。九层单元的内力和切线与逐纤维积分的相对差为 3.118e-16 和 1.049e-15。一次单元响应的单线程 CPU 中位耗时由 16.105 降到 2.094 ms，计时覆盖单元力、切线和状态输出。
+
+在 8×4 与 16×8 整板上按已有的 12 个加载点和 3 个卸载点复算，与已归档的逐纤维结果逐步比对。两张网格中最大的中心挠度差为 1.211e-13 m，首次屈服压力的最大差为 1.106e-08 Pa。永久挠度使用卸载后的位移，独立解析解仅覆盖弹性截面。
+
+```sh
+export PYTHONPATH=src:scripts OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1
+python scripts/verify_virgin_gauss_section.py
+python -m pytest -q tests/test_layered_shell4_plasticity.py tests/test_layered_shell4_membrane_work.py tests/test_layered_shell_reverse_bending.py
+for n in 8x4 16x8; do
+  python scripts/gap_pp3_3grid_study.py --grids "$n" --gauss-thickness --yield-bracket-pa 5000 --sparse-tangent --out "section-$n.json"
+done
+```
+
+[解析截面与逐步对照](assets/gap_pp3_von_karman/virgin_gauss_section.json) · [8×4 整板历史](assets/gap_pp3_von_karman/plate-gauss-elastic-section-8x4.json) · [16×8 整板历史](assets/gap_pp3_von_karman/plate-gauss-elastic-section-16x8.json)
