@@ -3,7 +3,7 @@ import torch
 
 from tensorfem.layered_shell4_plasticity import (
     LayeredShell4Model, LayeredShell4State, assemble_layered_shell4,
-    plane_stress_j2_update, solve_layered_shell4_increment,
+    _elastic_shear_drilling, plane_stress_j2_update, solve_layered_shell4_increment,
     solve_layered_shell4_path,
 )
 
@@ -15,6 +15,21 @@ def one_element(*, layers=5, residual=None, hardening=1200., exact=False):
     return LayeredShell4Model(nodes, torch.tensor([[0,1,2,3]]), 200000., .3,
                               .1, 250., hardening, layers, residual_stress=residual,
                               exact_thickness=exact)
+
+
+def test_reduced_shear_invariant_to_normal_translation_on_skew_quad():
+    xy = torch.tensor([[0., 0.], [1.25, .125], [1., 1.], [-.25, .875]], dtype=D)
+    model = one_element()
+    local = torch.arange(24, dtype=D) / 1024
+    shifted = local.clone()
+    shifted[2::6] += 2**20
+    force, tangent = _elastic_shear_drilling(xy, local, model)
+    translated, _ = _elastic_shear_drilling(xy, shifted, model)
+    torch.testing.assert_close(translated, force, rtol=0, atol=0)
+    torch.testing.assert_close(force, tangent @ local)
+    jacobian = torch.autograd.functional.jacobian(
+        lambda u: _elastic_shear_drilling(xy, u, model)[0], shifted)
+    torch.testing.assert_close(jacobian, tangent)
 
 
 def test_plane_stress_material_point_matches_uniaxial_j2_oracle_and_tangent():

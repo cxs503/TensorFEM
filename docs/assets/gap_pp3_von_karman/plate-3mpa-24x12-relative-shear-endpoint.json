@@ -1,0 +1,18 @@
+{
+  "mesh": "24x12",
+  "first_yield_pa": 859073.5265193327,
+  "elastic_root_pa": 859073.0591741459,
+  "original_loading_points": 16,
+  "accepted_loading_points": 16,
+  "peak_pa": 3000000.0,
+  "peak_deflection_m": 0.02722207790279712,
+  "accepted_unloading_points": 3,
+  "requested_targets": 3,
+  "completed_targets": 3,
+  "target_pa": 0.0,
+  "last_pressure_pa": 0.0,
+  "last_deflection_m": 0.009881091742576339,
+  "permanent_set_m": 0.009881091742576339,
+  "failure": null,
+  "limit_pa": null
+}
