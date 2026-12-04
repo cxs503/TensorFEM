@@ -1,0 +1,164 @@
+[
+  {
+    "plate_m": [
+      2.0,
+      1.0
+    ],
+    "patch_m": [
+      0.5,
+      0.5
+    ],
+    "swap_axes": false,
+    "scale": [
+      1.0,
+      1.0
+    ],
+    "tensor_error_N": 0.0,
+    "lower_Pa": 1964571.043713742,
+    "upper_Pa": 2048944.710982406,
+    "interval_percent": 4.117908444108753,
+    "certificate": {
+      "moment_lower_N": 37420.000000000284,
+      "moment_upper_N": 37420.000000000284,
+      "fixed_field_lower_Pa": 1964571.043713742,
+      "fixed_field_upper_Pa": 1964571.043713742,
+      "subdivisions": 34,
+      "relative_interval": 0.0
+    }
+  },
+  {
+    "plate_m": [
+      1.0,
+      2.0
+    ],
+    "patch_m": [
+      0.5,
+      0.5
+    ],
+    "swap_axes": true,
+    "scale": [
+      1.0,
+      1.0
+    ],
+    "tensor_error_N": 2.3283064365386963e-10,
+    "lower_Pa": 1964571.0437137566,
+    "upper_Pa": 2048944.710982406,
+    "interval_percent": 4.117908444108032,
+    "certificate": {
+      "moment_lower_N": 37420.00000000001,
+      "moment_upper_N": 37420.00000000001,
+      "fixed_field_lower_Pa": 1964571.0437137566,
+      "fixed_field_upper_Pa": 1964571.0437137566,
+      "subdivisions": 34,
+      "relative_interval": 0.0
+    }
+  },
+  {
+    "plate_m": [
+      1.0,
+      0.5
+    ],
+    "patch_m": [
+      0.25,
+      0.25
+    ],
+    "swap_axes": false,
+    "scale": [
+      0.5,
+      0.5
+    ],
+    "tensor_error_N": 0.0,
+    "lower_Pa": 7858284.174854968,
+    "upper_Pa": 8195778.843929624,
+    "interval_percent": 4.117908444108753,
+    "certificate": {
+      "moment_lower_N": 9355.000000000071,
+      "moment_upper_N": 9355.000000000071,
+      "fixed_field_lower_Pa": 7858284.174854968,
+      "fixed_field_upper_Pa": 7858284.174854968,
+      "subdivisions": 34,
+      "relative_interval": 0.0
+    }
+  },
+  {
+    "plate_m": [
+      1.5,
+      1.0
+    ],
+    "patch_m": [
+      0.375,
+      0.5
+    ],
+    "swap_axes": false,
+    "scale": [
+      0.75,
+      1.0
+    ],
+    "tensor_error_N": 3.710738383233547e-10,
+    "lower_Pa": 1967896.1757250277,
+    "upper_Pa": 2371799.816210048,
+    "interval_percent": 17.02941528726597,
+    "certificate": {
+      "moment_lower_N": 37356.77148101486,
+      "moment_upper_N": 37356.77184731765,
+      "fixed_field_lower_Pa": 1967896.1757250277,
+      "fixed_field_upper_Pa": 1967896.1950212845,
+      "subdivisions": 150,
+      "relative_interval": 9.80552572471538e-09
+    }
+  },
+  {
+    "plate_m": [
+      2.5,
+      1.0
+    ],
+    "patch_m": [
+      0.625,
+      0.5
+    ],
+    "swap_axes": false,
+    "scale": [
+      1.25,
+      1.0
+    ],
+    "tensor_error_N": 1.1444853953435086e-09,
+    "lower_Pa": 1260625.8487123486,
+    "upper_Pa": 1893796.4432159413,
+    "interval_percent": 33.433930915424945,
+    "certificate": {
+      "moment_lower_N": 58315.67534742798,
+      "moment_upper_N": 58315.67592466793,
+      "fixed_field_lower_Pa": 1260625.8487123486,
+      "fixed_field_upper_Pa": 1260625.8611907018,
+      "subdivisions": 159,
+      "relative_interval": 9.898538211317032e-09
+    }
+  },
+  {
+    "plate_m": [
+      0.75,
+      2.4
+    ],
+    "patch_m": [
+      0.375,
+      0.6
+    ],
+    "swap_axes": true,
+    "scale": [
+      0.75,
+      1.2
+    ],
+    "tensor_error_N": 8.294591680169106e-10,
+    "lower_Pa": 1367866.5892342106,
+    "upper_Pa": 3169279.0233314433,
+    "interval_percent": 56.83981816797079,
+    "certificate": {
+      "moment_lower_N": 53743.72640018964,
+      "moment_upper_N": 53743.72693533305,
+      "fixed_field_lower_Pa": 1367866.5892342106,
+      "fixed_field_upper_Pa": 1367866.602854494,
+      "subdivisions": 95,
+      "relative_interval": 9.9573185252666e-09
+    }
+  }
+]

@@ -28,3 +28,5 @@ python -m pytest -q tests/test_plate_patch_plastic_bounds.py
 ```
 
 [全部对照及量化误差](assets/gap_pp3_von_karman/dh36-axis-aware-ridge.json) · [已认证的静力下界](DH36-CROSSED-RIDGE-CONTROLS.md)
+
+[缩放平衡场并重新认证钢板承载下界](DH36-AFFINE-EQUILIBRIUM-TRANSFER.md)
