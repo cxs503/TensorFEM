@@ -9,7 +9,7 @@ import numpy as np
 from scripts.verify_dh36_static_moment_basis import moment_at
 
 
-def hinge_work(start, end, rotation, copies, plate, patch, field, scale, mp, order):
+def hinge_work(start, end, rotation, copies, plate, patch, field, scale, mp, order, component="total"):
     a, b = plate
     u, v = patch
     delta = end-start
@@ -36,6 +36,14 @@ def hinge_work(start, end, rotation, copies, plate, patch, field, scale, mp, ord
         xx, yy, xy = moment_at(x, y, a, b, u, v, field)
         mnn = scale*(xx*normal[0]**2 + 2*xy*normal.prod() + yy*normal[1]**2)
         slack = mp + mnn  # The tent is concave, so its hinge curvature is negative.
+        if component != "total":
+            least = scale * (.5*(xx+yy) - np.hypot(.5*(xx-yy), xy))
+            if component == "capacity":
+                slack = mp + least
+            elif component == "direction":
+                slack = mnn - least
+            else:
+                raise ValueError("unknown hinge gap component")
         if min(slack) < -1e-8*mp:
             raise ValueError("field exceeds the certified directional moment capacity")
         inside = np.all(start+mid*delta <= np.asarray(patch)/2)
@@ -44,7 +52,7 @@ def hinge_work(start, end, rotation, copies, plate, patch, field, scale, mp, ord
     return contributions
 
 
-def measure(directory, order=8):
+def measure(directory, order=8, component="total"):
     def read(name):
         return json.loads((directory/name).read_bytes())
     archive = read("dh36-crossed-patch-extents.json")
@@ -60,7 +68,7 @@ def measure(directory, order=8):
         a,b = plate
         ridge = ridges[tuple(plate+patch)]
         lower = cert["adaptive"]["fixed_field_lower_Pa"]
-        args = (plate, patch, field, lower/field["pressure_Pa"], mp, order)
+        args = (plate, patch, field, lower/field["pressure_Pa"], mp, order, component)
         d = ridge["end_distance_m"]
         start = np.array([a/2-d, 0.])
         diagonal = hinge_work(start, np.array([a/2,b/2]), math.hypot(1/d,2/b), 4, *args)
@@ -70,11 +78,11 @@ def measure(directory, order=8):
         terms = {f"{label}_{side}_Pa": value/work for label, group in (
             ("diagonals", diagonal), ("ridge", central)) for side,value in group.items()}
         residual = sum(terms.values()) - (ridge["ridge_Pa"]-lower)
-        if abs(residual) > 1e-6:
+        if component == "total" and abs(residual) > 1e-6:
             raise ArithmeticError("hinge budget does not recover the independent pressure bounds")
         rows.append(dict(plate_m=plate, patch_m=patch, lower_field_Pa=lower,
                          retained_lower_Pa=cert["retained_lower_Pa"], upper_Pa=ridge["ridge_Pa"],
-                         work_area_m2=work, work_gap_components=terms, closure_Pa=residual))
+                         work_area_m2=work, work_gap_components=terms, **({"closure_Pa": residual} if component == "total" else {})))
     return rows
 
 

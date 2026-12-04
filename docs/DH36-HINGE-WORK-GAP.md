@@ -28,3 +28,5 @@ python scripts/verify_dh36_hinge_work_gap.py "$d" > /tmp/dh36-hinge-gap.json
 diff -u "$d/dh36-hinge-work-gap.json" /tmp/dh36-hinge-gap.json
 python -m pytest -q tests/test_dh36_hinge_work_gap.py tests/test_plate_mechanism_lp_bound.py
 ```
+
+[分解最小主弯矩和铰线方向的贡献](DH36-PRINCIPAL-HINGE-GAP.md)

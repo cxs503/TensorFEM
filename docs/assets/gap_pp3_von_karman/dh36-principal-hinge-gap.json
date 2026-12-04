@@ -1,0 +1,154 @@
+[
+  {
+    "plate_m": [
+      2.0,
+      1.0
+    ],
+    "patch_m": [
+      0.5,
+      0.5
+    ],
+    "regions": {
+      "diagonals_inside": {
+        "capacity_Pa": 1799.1328730832354,
+        "direction_Pa": 3388.5267303734227,
+        "total_Pa": 5187.659603456868,
+        "order_difference_Pa": 3.3651303965598345e-11
+      },
+      "diagonals_outside": {
+        "capacity_Pa": 27193.79854486129,
+        "direction_Pa": 56732.82885694613,
+        "total_Pa": 83926.62740180743,
+        "order_difference_Pa": 2.9103830456733704e-11
+      },
+      "ridge_inside": {
+        "capacity_Pa": 192.01564513497937,
+        "direction_Pa": -1.883318618246454e-12,
+        "total_Pa": 192.01564513497746,
+        "order_difference_Pa": 5.4414931140632985e-12
+      },
+      "ridge_outside": {
+        "capacity_Pa": 0.0,
+        "direction_Pa": 0.0,
+        "total_Pa": 0.0,
+        "order_difference_Pa": 0.0
+      }
+    },
+    "field_lower_Pa": 1959638.4083320075,
+    "upper_Pa": 2048944.7109824063
+  },
+  {
+    "plate_m": [
+      2.0,
+      1.0
+    ],
+    "patch_m": [
+      2.0,
+      1.0
+    ],
+    "regions": {
+      "diagonals_inside": {
+        "capacity_Pa": 2681.848734891679,
+        "direction_Pa": 1478.2234016982227,
+        "total_Pa": 4160.072136589942,
+        "order_difference_Pa": 1.8189894035458565e-12
+      },
+      "diagonals_outside": {
+        "capacity_Pa": 0.0,
+        "direction_Pa": 0.0,
+        "total_Pa": 0.0,
+        "order_difference_Pa": 0.0
+      },
+      "ridge_inside": {
+        "capacity_Pa": 142.28906713470147,
+        "direction_Pa": 7.674435495152734,
+        "total_Pa": 149.9635026298542,
+        "order_difference_Pa": 0.0033623128962583237
+      },
+      "ridge_outside": {
+        "capacity_Pa": 0.0,
+        "direction_Pa": 0.0,
+        "total_Pa": 0.0,
+        "order_difference_Pa": 0.0
+      }
+    },
+    "field_lower_Pa": 524836.2693312635,
+    "upper_Pa": 529146.3049704833
+  },
+  {
+    "plate_m": [
+      1.0,
+      1.0
+    ],
+    "patch_m": [
+      1.0,
+      1.0
+    ],
+    "regions": {
+      "diagonals_inside": {
+        "capacity_Pa": 2469.369471327359,
+        "direction_Pa": 0.03688734808203522,
+        "total_Pa": 2469.4063586754323,
+        "order_difference_Pa": 1.3542775377170524e-06
+      },
+      "diagonals_outside": {
+        "capacity_Pa": 0.0,
+        "direction_Pa": 0.0,
+        "total_Pa": 0.0,
+        "order_difference_Pa": 0.0
+      },
+      "ridge_inside": {
+        "capacity_Pa": 0.0,
+        "direction_Pa": 0.0,
+        "total_Pa": 0.0,
+        "order_difference_Pa": 0.0
+      },
+      "ridge_outside": {
+        "capacity_Pa": 0.0,
+        "direction_Pa": 0.0,
+        "total_Pa": 0.0,
+        "order_difference_Pa": 0.0
+      }
+    },
+    "field_lower_Pa": 895610.5936413248,
+    "upper_Pa": 898080.0
+  },
+  {
+    "plate_m": [
+      2.0,
+      1.0
+    ],
+    "patch_m": [
+      1.0,
+      0.25
+    ],
+    "regions": {
+      "diagonals_inside": {
+        "capacity_Pa": 1403.686328380529,
+        "direction_Pa": 2730.0029293309926,
+        "total_Pa": 4133.689257711496,
+        "order_difference_Pa": 7.912603905424476e-11
+      },
+      "diagonals_outside": {
+        "capacity_Pa": 5989.36317743964,
+        "direction_Pa": 15465.683126223357,
+        "total_Pa": 21455.04630366293,
+        "order_difference_Pa": 3.637978807091713e-12
+      },
+      "ridge_inside": {
+        "capacity_Pa": 122.80050921118794,
+        "direction_Pa": -8.359120203466486e-12,
+        "total_Pa": 122.80050921117957,
+        "order_difference_Pa": 5.612257987877693e-12
+      },
+      "ridge_outside": {
+        "capacity_Pa": 0.0,
+        "direction_Pa": 0.0,
+        "total_Pa": 0.0,
+        "order_difference_Pa": 0.0
+      }
+    },
+    "field_lower_Pa": 1877051.1846418516,
+    "upper_Pa": 1902762.7207124373
+  }
+]
