@@ -1,0 +1,170 @@
+{
+  "thickness_m": 0.02,
+  "yield_stress_Pa": 374200000.0,
+  "rows": [
+    {
+      "plate_m": [
+        2.0,
+        1.0
+      ],
+      "patch_m": [
+        0.5,
+        0.5
+      ],
+      "criterion": "johansen",
+      "twist_lower_Pa": 1197440.0,
+      "ridge_upper_Pa": 2048944.7109824063,
+      "max_local_force_error_N": 5.4569682106375694e-12,
+      "virtual_work_errors_per_unit_displacement_N": [
+        -2.3283064365386963e-10,
+        -8.003553375601768e-10,
+        7.494236342608929e-10
+      ],
+      "strip_lower_Pa": 570209.5238095238,
+      "combined_lower_Pa": 1197440.0,
+      "maximum_relative_gap_to_ridge": 0.4155820830197687
+    },
+    {
+      "plate_m": [
+        2.0,
+        1.0
+      ],
+      "patch_m": [
+        0.5,
+        0.5
+      ],
+      "criterion": "von_mises",
+      "twist_lower_Pa": 691342.3063384255,
+      "ridge_upper_Pa": 2365917.560880705,
+      "max_local_force_error_N": 1.8189894035458565e-12,
+      "virtual_work_errors_per_unit_displacement_N": [
+        -1.4551915228366852e-10,
+        -4.5838532969355583e-10,
+        4.3291947804391384e-10
+      ]
+    },
+    {
+      "plate_m": [
+        2.0,
+        1.0
+      ],
+      "patch_m": [
+        2.0,
+        1.0
+      ],
+      "criterion": "johansen",
+      "twist_lower_Pa": 149680.0,
+      "ridge_upper_Pa": 529146.3049704833,
+      "max_local_force_error_N": 1.1141310096718371e-11,
+      "virtual_work_errors_per_unit_displacement_N": [
+        -8.87666828930378e-10,
+        2.168235369026661e-09,
+        1.4470060705207288e-09
+      ],
+      "strip_lower_Pa": 374200.0,
+      "combined_lower_Pa": 374200.0,
+      "maximum_relative_gap_to_ridge": 0.2928231823883311
+    },
+    {
+      "plate_m": [
+        2.0,
+        1.0
+      ],
+      "patch_m": [
+        2.0,
+        1.0
+      ],
+      "criterion": "von_mises",
+      "twist_lower_Pa": 86417.78829230319,
+      "ridge_upper_Pa": 611005.5232308087,
+      "max_local_force_error_N": 4.661160346586257e-12,
+      "virtual_work_errors_per_unit_displacement_N": [
+        -4.94765117764473e-10,
+        1.2478267308324575e-09,
+        8.35825630929321e-10
+      ]
+    },
+    {
+      "plate_m": [
+        1.0,
+        1.0
+      ],
+      "patch_m": [
+        1.0,
+        1.0
+      ],
+      "criterion": "johansen",
+      "twist_lower_Pa": 299360.0,
+      "ridge_upper_Pa": 898080.0,
+      "max_local_force_error_N": 1.1141310096718371e-11,
+      "virtual_work_errors_per_unit_displacement_N": [
+        -8.87666828930378e-10,
+        2.168235369026661e-09,
+        1.4470060705207288e-09
+      ],
+      "strip_lower_Pa": 598720.0,
+      "combined_lower_Pa": 598720.0,
+      "maximum_relative_gap_to_ridge": 0.3333333333333333
+    },
+    {
+      "plate_m": [
+        1.0,
+        1.0
+      ],
+      "patch_m": [
+        1.0,
+        1.0
+      ],
+      "criterion": "von_mises",
+      "twist_lower_Pa": 172835.57658460637,
+      "ridge_upper_Pa": 1037013.4595076382,
+      "max_local_force_error_N": 4.661160346586257e-12,
+      "virtual_work_errors_per_unit_displacement_N": [
+        -4.94765117764473e-10,
+        1.2478267308324575e-09,
+        8.35825630929321e-10
+      ]
+    },
+    {
+      "plate_m": [
+        2.0,
+        1.0
+      ],
+      "patch_m": [
+        1.0,
+        0.25
+      ],
+      "criterion": "johansen",
+      "twist_lower_Pa": 1197440.0,
+      "ridge_upper_Pa": 1902762.7207124373,
+      "max_local_force_error_N": 1.000444171950221e-11,
+      "virtual_work_errors_per_unit_displacement_N": [
+        -2.9103830456733704e-10,
+        -2.0372681319713593e-10,
+        -2.066371962428093e-09
+      ],
+      "strip_lower_Pa": 784038.0952380951,
+      "combined_lower_Pa": 1197440.0,
+      "maximum_relative_gap_to_ridge": 0.37068348724445715
+    },
+    {
+      "plate_m": [
+        2.0,
+        1.0
+      ],
+      "patch_m": [
+        1.0,
+        0.25
+      ],
+      "criterion": "von_mises",
+      "twist_lower_Pa": 691342.3063384255,
+      "ridge_upper_Pa": 2197121.138014621,
+      "max_local_force_error_N": 6.366462912410498e-12,
+      "virtual_work_errors_per_unit_displacement_N": [
+        -1.1641532182693481e-10,
+        -8.731149137020111e-11,
+        -1.2005330063402653e-09
+      ]
+    }
+  ]
+}

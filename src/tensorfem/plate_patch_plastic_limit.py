@@ -80,6 +80,7 @@ __all__ = [
     "johansen_twist_upper_bound",
     "plastic_bound_bracket",
     "strip_lower_bound",
+    "patch_twist_lower_bound",
     "section_moment_capacity",
     "max_section_moment_ratio",
     "limit_load_from_path",
@@ -653,7 +654,7 @@ def johansen_twist_upper_bound(a: float, b: float, t: float, yield_stress: float
 
 
 def plastic_bound_bracket(a: float, b: float, t: float, yield_stress: float,
-                          patch: tuple[float, float], *, terms: int = 1) -> dict:
+                          patch: tuple[float, float], *, terms: int = 1, include_static_twist: bool = False) -> dict:
     """Bracket the patch-loaded plate collapse pressure between admissible bounds.
 
     Returns the two independent upper bounds (yield line and Ilyushin
@@ -661,6 +662,8 @@ def plastic_bound_bracket(a: float, b: float, t: float, yield_stress: float,
     upper bound with the relative width of the resulting bracket.  A collapse
     load claimed from an FE run is only *evidenced* by this bracket when the
     bracket itself is narrow; the width is therefore reported instead of hidden.
+    With include_static_twist, combine the independent Johansen static twist
+    and strip lower bounds when reporting the admissible bracket width.
     """
     upper_yield_line = yield_line_patch_upper_bound(a, b, t, yield_stress, patch)["pressure"]
     upper_sine = ilyushin_sine_upper_bound(a, b, t, yield_stress, patch,
@@ -672,7 +675,13 @@ def plastic_bound_bracket(a: float, b: float, t: float, yield_stress: float,
     if lower > upper:
         raise ValueError("lower bound exceeds upper bound: check the inputs")
     admissible = min(upper_yield_line, upper_twist)
-    return {"lower_strip": lower,
+    static_bounds = {}
+    admissible_lower = lower
+    if include_static_twist:
+        twist_lower = patch_twist_lower_bound(a, b, t, yield_stress, patch)["pressure"]
+        admissible_lower = max(lower, twist_lower)
+        static_bounds = dict(lower_twist=twist_lower, tightest_admissible_lower=admissible_lower)
+    return {"lower_strip": lower, **static_bounds,
             "upper_yield_line": upper_yield_line,
             "upper_von_mises_yield_line": yield_line_patch_upper_bound(
                 a, b, t, yield_stress, patch, yield_criterion="von_mises")["pressure"],
@@ -683,10 +692,31 @@ def plastic_bound_bracket(a: float, b: float, t: float, yield_stress: float,
             # caveat on ``ilyushin_sine_upper_bound``.
             "tightest_upper": upper,
             "tightest_admissible_upper": admissible,
-            "admissible_bracket_width_ratio": admissible / lower,
+            "admissible_bracket_width_ratio": admissible / admissible_lower,
             "bracket_width_ratio": upper / lower,
             "yield_line_minus_sine_ratio": upper_yield_line / upper_sine,
             "agreement_of_upper_bounds_pct": 100.0 * abs(upper_yield_line / upper_sine - 1.0)}
+
+
+def patch_twist_lower_bound(a: float, b: float, t: float, yield_stress: float,
+                            patch: tuple[float,float], *, yield_criterion: str = "johansen") -> dict:
+    """Static pure-twisting field for a centered rectangular pressure patch.
+
+    In centered coordinates Mxy=(p/2) clip(x,−u/2,u/2) clip(y,−v/2,v/2).
+    Thus 2*dxy(Mxy)=p inside the patch and zero outside. Mxx=Myy=0
+    enforces zero normal bending moment on all four simple supports.
+    Deflection is restrained along every edge, including the corners.
+    """
+    u, v = patch
+    if not (0 < u <= a and 0 < v <= b):
+        raise ValueError("patch must lie inside the plate")
+    mp = plastic_moment(t, yield_stress)
+    if yield_criterion not in ("johansen", "von_mises"):
+        raise ValueError("yield_criterion must be johansen or von_mises")
+    # Principal moments are ±Mxy. The Mises moment invariant is sqrt(3)*|Mxy|.
+    twist = mp if yield_criterion == "johansen" else mp/math.sqrt(3)
+    return {"pressure": 8*twist/(u*v), "max_twist_moment": twist, "m_p": mp,
+            "yield_criterion": yield_criterion}
 
 
 def strip_lower_bound(a: float, b: float, t: float, yield_stress: float,

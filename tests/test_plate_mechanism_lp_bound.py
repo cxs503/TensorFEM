@@ -153,3 +153,16 @@ def test_ridge_must_end_inside_the_plate(distance):
 
     with pytest.raises(ValueError):
         yield_line_patch_upper_bound(A, B, T, SY, PATCH, ridge_end_distance=distance)
+
+
+def test_static_twist_strengthens_central_patch_lower_bound_and_preserves_uniform_control():
+    from tensorfem.plate_patch_plastic_limit import patch_twist_lower_bound
+    previous = plastic_bound_bracket(A, B, T, SY, PATCH)
+    new = plastic_bound_bracket(A, B, T, SY, PATCH, include_static_twist=True)
+    assert new['lower_twist'] == pytest.approx(8*SY*T**2/4/(PATCH[0]*PATCH[1]))
+    assert new['tightest_admissible_lower'] == new['lower_twist'] > previous['lower_strip']
+    assert new['admissible_bracket_width_ratio'] < previous['admissible_bracket_width_ratio']
+    uniform = plastic_bound_bracket(A, B, T, SY,(A,B),include_static_twist=True)
+    assert uniform['tightest_admissible_lower'] == uniform['lower_strip']
+    mises = patch_twist_lower_bound(A,B,T,SY,PATCH,yield_criterion='von_mises')
+    assert mises['pressure'] == pytest.approx(new['lower_twist']/3**.5)
