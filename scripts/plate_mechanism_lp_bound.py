@@ -188,21 +188,27 @@ def _fit_patch_edges(nodes, triangles, a, b, patch):
 
 def ridge_mechanism_upper_bound(a: float, b: float, mp: float, patch: tuple[float, float],
                                ridge_end_distance: float, *, levels: int = 0,
-                               fit_patch_edges: bool = False) -> dict:
-    """Optimize all free deflections on nested triangles fitted to a central ridge."""
+                               fit_patch_edges: bool = False, ridge_axis: str = "x") -> dict:
+    """Optimize all free deflections on nested triangles fitted to an x- or y-directed ridge."""
     d = ridge_end_distance
-    if not (0 < d <= a/2 and mp > 0 and b > 0
+    if ridge_axis not in ("x","y"):
+        raise ValueError("ridge axis must be x or y")
+    length,width = (a,b) if ridge_axis=="x" else (b,a)
+    if not (0 < d <= length/2 and mp > 0 and width > 0
             and 0 < patch[0] <= a and 0 < patch[1] <= b):
         raise ValueError("invalid plate, patch or ridge dimensions")
     if not isinstance(levels, int) or levels < 0:
         raise ValueError("refinement levels must be a nonnegative integer")
-    nodes = [(0., 0.), (a, 0.), (a, b), (0., b), (d, b/2)]
-    if d == a/2:
+    nodes = [(0., 0.), (length, 0.), (length, width), (0., width), (d, width/2)]
+    if d == length/2:
         tris = [(0, 1, 4), (1, 2, 4), (2, 3, 4), (3, 0, 4)]
     else:
-        nodes.append((a-d, b/2))
+        nodes.append((length-d, width/2))
         tris = [(0, 1, 5), (0, 5, 4), (1, 2, 5),
                 (2, 3, 4), (2, 4, 5), (3, 0, 4)]
+    if ridge_axis == "y":
+        nodes = [(y,x) for x,y in nodes]
+        tris = [(p,r,q) for p,q,r in tris]
     if fit_patch_edges:
         tris = _fit_patch_edges(nodes, tris, a, b, patch)
     for _ in range(levels):
@@ -288,13 +294,8 @@ def _mesh_upper_bound(a, b, mp, patch, nodes, tris):
             "slacks": np.asarray(res.x[nw:], dtype=float)}
 
 
-def dihedral_check(result: dict) -> float:
-    """Max |row theta - independently computed dihedral| over all hinges.
-
-    Independent of the LP assembly: gradients are rebuilt from the three node
-    values of each triangle, so a sign slip in the constraint rows shows up as
-    a non-zero return value.
-    """
+def reconstructed_hinge_work(result: dict) -> tuple[float,float]:
+    """Reconstruct total hinge rotation times length and the largest LP slack error."""
     nodes, w = result["nodes"], result["w"]
     slopes = []
     for triangle in result["tris"]:
@@ -302,11 +303,18 @@ def dihedral_check(result: dict) -> float:
         plane = np.column_stack((nodes[ids], np.ones(3)))
         slopes.append(np.linalg.solve(plane, w[ids])[:2])
     worst = 0.
-    for (_, members), slack in zip(result["hinge_list"], result["slacks"], strict=True):
+    rotation_length = 0.
+    for ((p,q), members), slack in zip(result["hinge_list"], result["slacks"], strict=True):
         (left, _), (right, _) = members
         jump = np.linalg.norm(slopes[left] - slopes[right])
         worst = max(worst, abs(float(jump - slack)))
-    return worst
+        rotation_length += math.dist(nodes[p],nodes[q])*jump
+    return rotation_length,worst
+
+
+def dihedral_check(result: dict) -> float:
+    """Maximum difference between a hinge slack and the jump of the reconstructed slopes."""
+    return reconstructed_hinge_work(result)[1]
 
 
 def _main() -> int:  # pragma: no cover - manual driver
