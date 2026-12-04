@@ -249,3 +249,20 @@ def test_combined_airy_modes_retain_a_static_lower_bound():
     assert three['initial_yield_inequalities'] == 6*three['control_tensors']
     with pytest.raises(ValueError, match="directions"):
         static_patch_moment_basis(1., 1., .02, 374.2e6, (1., 1.), initial_directions=2)
+
+
+def test_directional_fit_tolerance_is_distinct_from_plate_collapse_interval():
+    from tensorfem.plate_patch_moment_basis import static_patch_moment_basis
+
+    args = (1., 1., .02, 374.2e6, (1., 1.))
+    options = dict(refine_directions=True, certified_fit_budget=12, initial_directions=6)
+    result = static_patch_moment_basis(*args, **options, relative_fit_tolerance=.05)
+    assert result['fit_tolerance_met'] is True
+    assert result['direction_refinements'] < options['certified_fit_budget']-1
+    assert result['relative_fit_gap'] == pytest.approx(
+        1 - result['pressure_Pa']/result['directional_lp_objective_Pa'], abs=1e-12)
+    for invalid in (0., -1., 1., float('nan')):
+        with pytest.raises(ValueError, match='tolerance'):
+            static_patch_moment_basis(*args, **options, relative_fit_tolerance=invalid)
+    with pytest.raises(ValueError, match='budget'):
+        static_patch_moment_basis(*args, relative_fit_tolerance=.01)
