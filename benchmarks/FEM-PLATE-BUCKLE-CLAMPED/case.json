@@ -1,0 +1,38 @@
+{
+  "code": "FEM-PLATE-BUCKLE-CLAMPED",
+  "title": "Clamped square plate uniaxial bending buckling vs Leissa k=5.907",
+  "physics": "Square plate, all edges clamped, under uniform uniaxial edge compression; the critical buckling load parameter k is compared against the tabulated Leissa value.",
+  "params": {
+    "nu": 0.3,
+    "a_m": 1.0,
+    "b_m": 1.0,
+    "h_m": 0.01,
+    "D_Nm": 19230.8,
+    "E_Pa": 210000000000.0,
+    "loading": "uniform uniaxial edge compression (N_x)",
+    "boundary": "all edges clamped (w=0, dw/dn=0)",
+    "element_family": "BFS C1 Hermite (existing TensorFEM capability; spec suggested Q4 Mindlin but no Q4-Mindlin buckling capability exists in-repo)"
+  },
+  "ref": [
+    {
+      "unit": "dimensionless",
+      "value": 5.907,
+      "source": "Leissa, 'Plate Buckling', NASA SP-288 (1972), Table: clamped square (a/b=1), uniaxial, k=5.907",
+      "locator": "benchmarks/proposals/_gen_m29897.py:k_clamped",
+      "quantity": "k_buckling"
+    },
+    {
+      "unit": "N/m",
+      "value": 1121149.1,
+      "source": "P_cr = k pi^2 D / b^2 with D = E h^3/(12(1-nu^2))",
+      "locator": "benchmarks/proposals/_gen_m29897.py:P_cr_plate",
+      "quantity": "P_cr_per_unit_length"
+    }
+  ],
+  "tolerance": {
+    "rel_tol": 0.05,
+    "quantity": "k_buckling"
+  },
+  "suggested_command": "PYTHONPATH=$PWD/src python3 benchmarks/FEM-PLATE-BUCKLE-CLAMPED/run.py --out artifacts/FEM-PLATE-BUCKLE-CLAMPED",
+  "compute_estimate": "~1 min CPU (BFS C1 Hermite eigenvalue, 1 core)"
+}

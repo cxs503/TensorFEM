@@ -1,0 +1,29 @@
+{
+  "mission_id": 30043,
+  "round": 2,
+  "verdict": "FAIL",
+  "ref": {
+    "k_buckling": 5.907,
+    "P_cr_per_unit_length_N_m": 1121149.1,
+    "source": "Leissa, Plate Buckling, NASA SP-288 (1972), clamped square a/b=1 uniaxial"
+  },
+  "got": {
+    "k_buckling": 10.141956488807452,
+    "P_cr_per_unit_length_N_m": 1924944.1999536694
+  },
+  "rel_error": {
+    "k_buckling": 0.7169386302365756,
+    "P_cr_per_unit_length": 0.716938630155141
+  },
+  "tolerance": {
+    "rel_tol": 0.05,
+    "quantity": "k_buckling"
+  },
+  "repro_cmd": "PYTHONPATH=$PWD/src python3 benchmarks/FEM-PLATE-BUCKLE-CLAMPED/run.py --out artifacts/FEM-PLATE-BUCKLE-CLAMPED",
+  "artifacts": [
+    "artifacts/FEM-PLATE-BUCKLE-CLAMPED/results.json",
+    "artifacts/FEM-PLATE-BUCKLE-CLAMPED/verdict.json",
+    "artifacts/FEM-PLATE-BUCKLE-CLAMPED/mode_and_convergence.png"
+  ],
+  "notes": "FAIL (honest): k_got=10.1420 vs the transcribed Leissa 5.907 (rel_err 71.7% > 5%).  Root cause is the *reference*, not the solver: the repo's own anchor register (benchmarks/anchors/plate_buckling_closure.json, criterion C3) brackets the CCCC square (a/b=1) uniaxial coefficient at [10.0723, 10.0740] -- the BFS C1 Hermite FEM and the clamped-admissible polynomial Rayleigh-Ritz agree on k~10.07 (2.52x the simply-supported k=4.0).  The 5.907 figure was hard-coded in the proposal generator _gen_m29897.py (k_clamped = 5.907) with no closed-form derivation and is not reproduced by either discretisation; the simply-supported sanity anchor reproduces k=4.0 to 3.25e-06, so the element/geometric matrices are sound.  The solver is correct; the benchmark reference value is the defect.  Not fixed here: the reference is left untouched per the no-silent-replacement rule; a corrected reference (k~10.07) is proposed for the next round."
+}
