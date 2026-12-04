@@ -39,7 +39,8 @@ def _moment_controls(a, b, u, v, cores):
     return np.concatenate(controls)
 
 
-def static_patch_moment_basis(a, b, thickness, yield_stress, patch, *, include_plate_scale=False):
+def static_patch_moment_basis(a, b, thickness, yield_stress, patch, *, include_plate_scale=False,
+                              refine_directions=False):
     """Certify a collapse-pressure lower bound using stripes, twist and equilibrated potentials.
 
     The plate is simply supported on all sides with corners held down. All
@@ -47,6 +48,8 @@ def static_patch_moment_basis(a, b, thickness, yield_stress, patch, *, include_p
     of pressure times length squared. Each core is specified by half-widths.
     Include the plate half-span and a width midway from the patch edge to redistribute moments outside
     a local pressure patch. The default uses only patch-scale cores.
+    With refine_directions, add violated principal directions until the yield
+    overshoot is at most one part per million before final rescaling.
     """
     from scipy.optimize import linprog
 
@@ -67,19 +70,36 @@ def static_patch_moment_basis(a, b, thickness, yield_stress, patch, *, include_p
     directions = np.stack([np.cos(angles)**2, np.sin(angles)**2, np.sin(2*angles)],axis=1)
     projected = (directions @ controls).reshape(-1,3+len(cores))
     matrix = np.concatenate([projected, -projected])
-    fit = linprog([-1.]*3+[0.]*len(cores), A_ub=matrix, b_ub=np.ones(len(matrix)),
-                  bounds=[(0., None)]*3+[(None,None)]*len(cores), method="highs")
-    if not fit.success:
-        raise RuntimeError(f"static moment optimization failed: {fit.message}")
-    xx, yy, xy = (controls @ fit.x).T
-    # Restore the full principal-moment constraint, including directions
-    # between the sampled angles. Bernstein weights form a partition of unity.
-    peak = float(np.max((np.abs(xx+yy)+np.hypot(xx-yy,2*xy))/2))
-    if not math.isfinite(peak) or peak <= 0:
-        raise ArithmeticError("invalid principal-moment certificate")
+    for iteration in range(50):
+        fit = linprog([-1.]*3+[0.]*len(cores), A_ub=matrix, b_ub=np.ones(len(matrix)),
+                      bounds=[(0., None)]*3+[(None,None)]*len(cores), method="highs")
+        if not fit.success:
+            raise RuntimeError(f"static moment optimization failed: {fit.message}")
+        xx, yy, xy = (controls @ fit.x).T
+        # Convex combinations of the certified Bernstein tensors satisfy yield.
+        radius = np.hypot(xx-yy, 2*xy)
+        norm = (np.abs(xx+yy) + radius)/2
+        peak = float(norm.max())
+        if not math.isfinite(peak) or peak <= 0:
+            raise ArithmeticError("invalid principal-moment certificate")
+        if not refine_directions or peak <= 1. + 1.e-6:
+            break
+        active = norm > 1. + 1.e-6
+        # atan2 gives the major principal axis. A negative trace selects
+        # the minor axis and the opposite sign of the yield inequality.
+        angle = np.arctan2(2*xy[active], (xx-yy)[active])/2
+        negative = (xx+yy)[active] < 0.
+        angle[negative] += np.pi/2
+        axis = np.column_stack((np.cos(angle)**2, np.sin(angle)**2, np.sin(2*angle)))
+        axis[negative] *= -1.
+        cuts = np.einsum("ij,ijk->ik", axis, controls[active])
+        matrix = np.concatenate((matrix, np.unique(cuts, axis=0)))
+    else:
+        raise RuntimeError("principal-direction refinement did not reach the yield tolerance")
     amplitudes = fit.x*(mp/peak)
     return dict(pressure_Pa=float(sum(amplitudes[:3])),
                 twist_pressure_Pa=float(amplitudes[0]), x_strip_pressure_Pa=float(amplitudes[1]),
                 y_strip_pressure_Pa=float(amplitudes[2]), core_halfwidths_m=cores,
                 airy_amplitudes_N=amplitudes[3:].tolist(), direction_fit_peak=peak,
-                control_tensors=len(controls))
+                control_tensors=len(controls),
+                **({"direction_refinements": iteration} if refine_directions else {}))
