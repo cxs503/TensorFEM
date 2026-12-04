@@ -44,7 +44,7 @@ def moment_at(x, y, a, b, u, v, field):
     return xx, yy, xy
 
 
-def check(previous, *, include_plate_scale=False, refine_directions=False, redistribute=False, support_regions=False, quarter_spans=False, initial_directions=48, inner_regions=False, fit_budget=None, relative_fit_tolerance=None, bisect_control_patches=False, use_previous_field=False, enrich_patch_cores=False, signed_load_components=False, normal_redistribution=False, cross_patch_extents=False):
+def check(previous, *, include_plate_scale=False, refine_directions=False, redistribute=False, support_regions=False, quarter_spans=False, initial_directions=48, inner_regions=False, fit_budget=None, relative_fit_tolerance=None, bisect_control_patches=False, use_previous_field=False, enrich_patch_cores=False, signed_load_components=False, normal_redistribution=False, cross_patch_extents=False, cross_core_extents=False):
     a,b=previous['plate_m']
     u,v=previous['patch_m']
     subpatches = [(u/2,v),(u,v/2),(u/2,v/2)] if redistribute else []
@@ -82,6 +82,7 @@ def check(previous, *, include_plate_scale=False, refine_directions=False, redis
                                     initial_directions=initial_directions,
                                     additional_core_halfwidths=additional, signed_load_components=signed_load_components,
                                     normal_redistribution=normal_redistribution,
+                                    cross_core_extents=cross_core_extents,
                                     initial_field=previous["field"] if use_previous_field else None)
     cores=field['core_halfwidths_m']
     x,wx=quadrature(a/2,u/2,[s for s,_ in cores]+[w/2 for w,_ in subpatches])
@@ -130,10 +131,11 @@ if __name__=='__main__':
                    help='fit independent equilibrated normal moments without a twisting increment')
     p.add_argument('--cross-patch-extents', action='store_true',
                    help='add all pairings of existing redistribution widths and heights')
+    p.add_argument('--cross-core-extents', action='store_true', help='pair all existing potential core half-widths')
     p.add_argument('--fit-budget', type=int)
     p.add_argument('--relative-fit-tolerance', type=float)
     args=p.parse_args()
-    result=[check(case, include_plate_scale=args.include_plate_scale, refine_directions=args.refine_directions, redistribute=args.redistribute, support_regions=args.support_regions, quarter_spans=args.quarter_spans, initial_directions=args.initial_directions, inner_regions=args.inner_regions, fit_budget=args.fit_budget, relative_fit_tolerance=args.relative_fit_tolerance, bisect_control_patches=args.bisect_control_patches, use_previous_field=args.use_previous_field, enrich_patch_cores=args.enrich_patch_cores, signed_load_components=args.signed_load_components, normal_redistribution=args.normal_redistribution, cross_patch_extents=args.cross_patch_extents) for case in json.loads(args.previous.read_bytes())]
+    result=[check(case, include_plate_scale=args.include_plate_scale, refine_directions=args.refine_directions, redistribute=args.redistribute, support_regions=args.support_regions, quarter_spans=args.quarter_spans, initial_directions=args.initial_directions, inner_regions=args.inner_regions, fit_budget=args.fit_budget, relative_fit_tolerance=args.relative_fit_tolerance, bisect_control_patches=args.bisect_control_patches, use_previous_field=args.use_previous_field, enrich_patch_cores=args.enrich_patch_cores, signed_load_components=args.signed_load_components, normal_redistribution=args.normal_redistribution, cross_patch_extents=args.cross_patch_extents, cross_core_extents=args.cross_core_extents) for case in json.loads(args.previous.read_bytes())]
     if args.check_against:
         for row,ref in zip(result,json.loads(args.check_against.read_bytes()),strict=True):
             for actual,expected in ((row,ref),(row['field'],ref['field'])):

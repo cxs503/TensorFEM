@@ -103,7 +103,8 @@ def _seed_coefficients(field, cores, subpatches, signed_load_components, normal_
 def static_patch_moment_basis(a, b, thickness, yield_stress, patch, *, include_plate_scale=False,
                               refine_directions=False, redistribution_patches=(), certified_fit_budget=None,
                               initial_directions=48, relative_fit_tolerance=None, bisect_control_patches=False,
-                              initial_field=None, additional_core_halfwidths=(), signed_load_components=False, normal_redistribution=False):
+                              initial_field=None, additional_core_halfwidths=(), signed_load_components=False, normal_redistribution=False,
+                              cross_core_extents=False):
     """Certify a collapse-pressure lower bound using stripes, twist and equilibrated potentials.
 
     The plate is simply supported on all sides with corners held down. All
@@ -128,7 +129,9 @@ def static_patch_moment_basis(a, b, thickness, yield_stress, patch, *, include_p
     and initialize the LP with its supporting principal directions. A
     selected_fit of -1 denotes the recertified initial field.
     additional_core_halfwidths appends equilibrated product potentials with
-    the supplied (x,y) half-widths in metres. Prior fields may omit trailing
+    the supplied (x,y) half-widths in metres. cross_core_extents appends any
+    missing width/height pairings without reordering the existing modes.
+    Prior fields may omit trailing
     cores or trailing redistribution rectangles, whose seed amplitudes are then zero. With signed_load_components
     the twist and two strip pressures can offset each other on the same
     loaded rectangle. Their sum is the applied pressure. With normal_redistribution
@@ -165,6 +168,10 @@ def static_patch_moment_basis(a, b, thickness, yield_stress, patch, *, include_p
             raise ValueError("additional core half-widths must be positive and within the plate")
         if (sx,sy) not in cores:
             cores.append((sx,sy))
+    if cross_core_extents:
+        widths = {x for x, _ in cores}
+        heights = {y for _, y in cores}
+        cores.extend(sorted(set(product(widths, heights)) - set(cores)))
     subpatches = list(redistribution_patches)
     for width,height in subpatches:
         if not (0 < width <= a and 0 < height <= b):

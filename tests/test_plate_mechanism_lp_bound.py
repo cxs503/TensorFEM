@@ -439,6 +439,23 @@ def test_fixed_field_subdivision_tightens_the_recorded_full_plate_field():
     assert fine["fixed_field_upper_Pa"] < row["upper_Pa"]
 
 
+def test_crossed_potential_cores_keep_seed_order_and_rescale():
+    from tensorfem.plate_patch_moment_basis import static_patch_moment_basis
+
+    args = (2., 1., .02, 374.2e6, (.5, .5))
+    opts = dict(additional_core_halfwidths=[(.08, .13)], signed_load_components=True,
+                normal_redistribution=True, certified_fit_budget=2, initial_directions=6,
+                refine_directions=True)
+    initial = static_patch_moment_basis(*args, **opts)
+    updated = static_patch_moment_basis(*args, **opts, cross_core_extents=True, initial_field=initial)
+    old = initial["core_halfwidths_m"]
+    new = updated["core_halfwidths_m"]
+    assert new[:len(old)] == old
+    assert len(set(new)) == len(new) == 16
+    assert updated["initial_field_pressure_Pa"] == pytest.approx(initial["pressure_Pa"])
+    assert updated["pressure_Pa"] >= initial["pressure_Pa"]*(1-1e-12)
+
+
 @pytest.mark.parametrize("level", [0,1])
 def test_rotated_ridge_preserves_upper_bound_and_returns_physical_coordinates(level):
     from scripts.plate_mechanism_lp_bound import ridge_mechanism_upper_bound
