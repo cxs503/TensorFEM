@@ -19,12 +19,18 @@ def quadrature(half_side, half_patch, widths):
     return np.r_[-x[::-1],x], np.r_[wx[::-1],wx]
 
 
-def check(previous, *, include_plate_scale=False, refine_directions=False, redistribute=False):
+def check(previous, *, include_plate_scale=False, refine_directions=False, redistribute=False, support_regions=False):
     a,b=previous['plate_m']
     u,v=previous['patch_m']
     subpatches = [(u/2,v),(u,v/2),(u/2,v/2)] if redistribute else []
+    if support_regions:
+        # Extend the equilibrium basis past the loaded rectangle to the supports.
+        widths = sorted({u/2, u, (u+a)/2, a})
+        heights = sorted({v/2, v, (v+b)/2, b})
+        subpatches = [(w,h) for w in widths for h in heights if (w,h) != (u,v)]
     field=static_patch_moment_basis(a,b,.020,374.2e6,(u,v),include_plate_scale=include_plate_scale,
-                                    refine_directions=refine_directions,redistribution_patches=subpatches)
+                                    refine_directions=refine_directions,redistribution_patches=subpatches,
+                                    certified_fit_budget=12 if support_regions else None)
     cores=field['core_halfwidths_m']
     x,wx=quadrature(a/2,u/2,[s for s,_ in cores]+[w/2 for w,_ in subpatches])
     y,wy=quadrature(b/2,v/2,[s for _,s in cores]+[h/2 for _,h in subpatches])
@@ -71,8 +77,10 @@ if __name__=='__main__':
     p.add_argument('--include-plate-scale', action='store_true', help='also fit cores spanning the plate')
     p.add_argument("--refine-directions", action="store_true", help="fit violated principal axes iteratively")
     p.add_argument("--redistribute", action="store_true", help="fit strip-minus-twist fields on three subpatches")
+    p.add_argument("--support-regions", action="store_true",
+                   help="fit nested strip-minus-twist fields extending to the supports")
     args=p.parse_args()
-    result=[check(case, include_plate_scale=args.include_plate_scale, refine_directions=args.refine_directions, redistribute=args.redistribute) for case in json.loads(args.previous.read_bytes())]
+    result=[check(case, include_plate_scale=args.include_plate_scale, refine_directions=args.refine_directions, redistribute=args.redistribute, support_regions=args.support_regions) for case in json.loads(args.previous.read_bytes())]
     if args.check_against:
         for row,ref in zip(result,json.loads(args.check_against.read_bytes()),strict=True):
             for actual,expected in ((row,ref),(row['field'],ref['field'])):
