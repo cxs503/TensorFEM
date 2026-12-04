@@ -23,3 +23,5 @@ python scripts/verify_dh36_ridge_moment_refit.py "$d" > /tmp/ridge-refit.json
 diff -u "$d/dh36-ridge-moment-refit.json" /tmp/ridge-refit.json
 python -m pytest -q tests/test_dh36_ridge_moment_refit.py tests/test_plate_patch_plastic_bounds.py
 ```
+
+[联合拟合全部平衡系数并重建证书](DH36-JOINT-COEFFICIENT-REFIT.md)
