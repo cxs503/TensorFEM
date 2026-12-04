@@ -1,0 +1,190 @@
+{
+  "material_SI": {
+    "young": 206000000000.0,
+    "poisson": 0.3,
+    "thickness": 0.02,
+    "yield_stress": 374200000.0,
+    "hardening": 1000000000.0
+  },
+  "first_yield_per_m": 0.12715533980582525,
+  "positive_peak_per_m": 0.21616407766990292,
+  "surface_reverse_yield_per_m": -0.03934826281937254,
+  "reverse_onsets": [
+    {
+      "layers": 5,
+      "analytical_first_point_per_m": -0.06267153693921579,
+      "shell_flowing_bound_per_m": -0.06267153715298521,
+      "shell_elastic_bound_per_m": -0.06267153651350296
+    },
+    {
+      "layers": 9,
+      "analytical_first_point_per_m": -0.051794856664832245,
+      "shell_flowing_bound_per_m": -0.05179485730199343,
+      "shell_elastic_bound_per_m": -0.051794856662511185
+    },
+    {
+      "layers": 17,
+      "analytical_first_point_per_m": -0.04578830259275346,
+      "shell_flowing_bound_per_m": -0.04578830286746539,
+      "shell_elastic_bound_per_m": -0.045788302227983135
+    }
+  ],
+  "rows": [
+    {
+      "layers": 5,
+      "reverse_curvature_per_m": -0.019073300970873786,
+      "reverse_to_surface_yield": -0.15,
+      "max_reverse_plastic_increment": 0.0,
+      "reference_reverse_moment_N": -12984.552167273412,
+      "shell_reverse_moment_N": -12979.339299260697,
+      "signed_reverse_moment_error_N": 5.212868012715262,
+      "reference_free_curvature_per_m": 0.04711009599823825,
+      "shell_free_curvature_per_m": 0.04708352555448411,
+      "signed_free_curvature_error_per_m": -2.65704437541342e-05,
+      "release_moment_N": -1.8260948309034575e-12
+    },
+    {
+      "layers": 5,
+      "reverse_curvature_per_m": -0.048319029126213595,
+      "reverse_to_surface_yield": -0.38,
+      "max_reverse_plastic_increment": 0.0,
+      "reference_reverse_moment_N": -18633.38301020126,
+      "shell_reverse_moment_N": -18717.072632594027,
+      "signed_reverse_moment_error_N": -83.68962239276516,
+      "reference_free_curvature_per_m": 0.046656952236462705,
+      "shell_free_curvature_per_m": 0.0470835255544841,
+      "signed_free_curvature_error_per_m": 0.0004265733180213935,
+      "release_moment_N": -3.7196912217041245e-12
+    },
+    {
+      "layers": 5,
+      "reverse_curvature_per_m": -0.07629320388349514,
+      "reverse_to_surface_yield": -0.6,
+      "max_reverse_plastic_increment": 0.00024772102248730977,
+      "reference_reverse_moment_N": -22891.219320351545,
+      "shell_reverse_moment_N": -22870.570081391896,
+      "signed_reverse_moment_error_N": 20.649238959649665,
+      "reference_free_curvature_per_m": 0.04038534119596664,
+      "shell_free_curvature_per_m": 0.04028009022068683,
+      "signed_free_curvature_error_per_m": -0.00010525097527980948,
+      "release_moment_N": -8.08242361927114e-13
+    },
+    {
+      "layers": 5,
+      "reverse_curvature_per_m": -0.21616407766990292,
+      "reverse_to_surface_yield": -1.7,
+      "max_reverse_plastic_increment": 0.002791385906696922,
+      "reference_reverse_moment_N": -33291.56007670779,
+      "shell_reverse_moment_N": -33296.702568488894,
+      "signed_reverse_moment_error_N": -5.142491781101853,
+      "reference_free_curvature_per_m": -0.0464740869876545,
+      "shell_free_curvature_per_m": -0.04644787525770227,
+      "signed_free_curvature_error_per_m": 2.6211729952228813e-05,
+      "release_moment_N": -1.1155520951433573e-12
+    },
+    {
+      "layers": 9,
+      "reverse_curvature_per_m": -0.019073300970873786,
+      "reverse_to_surface_yield": -0.15,
+      "max_reverse_plastic_increment": 0.0,
+      "reference_reverse_moment_N": -12984.552167273412,
+      "shell_reverse_moment_N": -12946.328796575188,
+      "signed_reverse_moment_error_N": 38.223370698224244,
+      "reference_free_curvature_per_m": 0.04711009599823825,
+      "shell_free_curvature_per_m": 0.04691526813788323,
+      "signed_free_curvature_error_per_m": -0.00019482786035501798,
+      "release_moment_N": -1.3820056210533949e-12
+    },
+    {
+      "layers": 9,
+      "reverse_curvature_per_m": -0.048319029126213595,
+      "reverse_to_surface_yield": -0.38,
+      "max_reverse_plastic_increment": 0.0,
+      "reference_reverse_moment_N": -18633.38301020126,
+      "shell_reverse_moment_N": -18684.062129908518,
+      "signed_reverse_moment_error_N": -50.67911970725618,
+      "reference_free_curvature_per_m": 0.046656952236462705,
+      "shell_free_curvature_per_m": 0.04691526813788323,
+      "signed_free_curvature_error_per_m": 0.0002583159014205236,
+      "release_moment_N": -1.3820056210533949e-12
+    },
+    {
+      "layers": 9,
+      "reverse_curvature_per_m": -0.07629320388349514,
+      "reverse_to_surface_yield": -0.6,
+      "max_reverse_plastic_increment": 0.0004638054907618568,
+      "reference_reverse_moment_N": -22891.219320351545,
+      "shell_reverse_moment_N": -22726.97824434627,
+      "signed_reverse_moment_error_N": 164.24107600527714,
+      "reference_free_curvature_per_m": 0.04038534119596664,
+      "shell_free_curvature_per_m": 0.03954819008040577,
+      "signed_free_curvature_error_per_m": -0.0008371511155608677,
+      "release_moment_N": -2.021494083237485e-12
+    },
+    {
+      "layers": 9,
+      "reverse_curvature_per_m": -0.21616407766990292,
+      "reverse_to_surface_yield": -1.7,
+      "max_reverse_plastic_increment": 0.003111856752374076,
+      "reference_reverse_moment_N": -33291.56007670779,
+      "shell_reverse_moment_N": -33329.2674134718,
+      "signed_reverse_moment_error_N": -37.707336764011416,
+      "reference_free_curvature_per_m": -0.0464740869876545,
+      "shell_free_curvature_per_m": -0.046281889397352484,
+      "signed_free_curvature_error_per_m": 0.00019219759030201372,
+      "release_moment_N": 4.614975068761851e-12
+    },
+    {
+      "layers": 17,
+      "reverse_curvature_per_m": -0.019073300970873786,
+      "reverse_to_surface_yield": -0.15,
+      "max_reverse_plastic_increment": 0.0,
+      "reference_reverse_moment_N": -12984.552167273412,
+      "shell_reverse_moment_N": -13004.447730301352,
+      "signed_reverse_moment_error_N": -19.895563027939716,
+      "reference_free_curvature_per_m": 0.04711009599823825,
+      "shell_free_curvature_per_m": 0.04721150542143891,
+      "signed_free_curvature_error_per_m": 0.0001014094232006657,
+      "release_moment_N": -5.666578317686799e-12
+    },
+    {
+      "layers": 17,
+      "reverse_curvature_per_m": -0.048319029126213595,
+      "reverse_to_surface_yield": -0.38,
+      "max_reverse_plastic_increment": 4.9022998906486735e-05,
+      "reference_reverse_moment_N": -18633.38301020126,
+      "shell_reverse_moment_N": -18659.427572103057,
+      "signed_reverse_moment_error_N": -26.044561901795532,
+      "reference_free_curvature_per_m": 0.046656952236462705,
+      "shell_free_curvature_per_m": 0.04678970364421459,
+      "signed_free_curvature_error_per_m": 0.0001327514077518882,
+      "release_moment_N": 1.7763568394002505e-14
+    },
+    {
+      "layers": 17,
+      "reverse_curvature_per_m": -0.07629320388349514,
+      "reverse_to_surface_yield": -0.6,
+      "max_reverse_plastic_increment": 0.0005909140015115904,
+      "reference_reverse_moment_N": -22891.219320351545,
+      "shell_reverse_moment_N": -22918.48330547873,
+      "signed_reverse_moment_error_N": -27.26398512718515,
+      "reference_free_curvature_per_m": 0.04038534119596664,
+      "shell_free_curvature_per_m": 0.04052430811044977,
+      "signed_free_curvature_error_per_m": 0.00013896691448313236,
+      "release_moment_N": 3.3573144264664734e-13
+    },
+    {
+      "layers": 17,
+      "reverse_curvature_per_m": -0.21616407766990292,
+      "reverse_to_surface_yield": -1.7,
+      "max_reverse_plastic_increment": 0.0033003690145371072,
+      "reference_reverse_moment_N": -33291.56007670779,
+      "shell_reverse_moment_N": -33271.93311337357,
+      "signed_reverse_moment_error_N": 19.626963334223547,
+      "reference_free_curvature_per_m": -0.0464740869876545,
+      "shell_free_curvature_per_m": -0.046574127334746404,
+      "signed_free_curvature_error_per_m": -0.00010004034709190646,
+      "release_moment_N": 4.066080805387173e-12
+    }
+  ]
+}
