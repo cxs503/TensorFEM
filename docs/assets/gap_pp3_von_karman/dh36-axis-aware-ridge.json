@@ -1,0 +1,254 @@
+[
+  {
+    "plate_m": [
+      2.0,
+      1.0
+    ],
+    "patch_m": [
+      0.5,
+      0.5
+    ],
+    "criterion": "johansen",
+    "axis": "x",
+    "end_distance_m": 0.9565643751425706,
+    "point_Pa": 2052754.285714286,
+    "upper_Pa": 2048944.710982406,
+    "independent_x_Pa": 2048944.7109824058,
+    "independent_y_Pa": 2052754.285714286,
+    "independent_error_Pa": 2.3283064365386963e-10
+  },
+  {
+    "plate_m": [
+      2.0,
+      1.0
+    ],
+    "patch_m": [
+      0.5,
+      0.5
+    ],
+    "criterion": "von_mises",
+    "axis": "x",
+    "end_distance_m": 0.9565643751425706,
+    "point_Pa": 2370316.478874602,
+    "upper_Pa": 2365917.5608807043,
+    "independent_x_Pa": 2365917.5608807043,
+    "independent_y_Pa": 2370316.4788746024,
+    "independent_error_Pa": 0.0
+  },
+  {
+    "plate_m": [
+      1.0,
+      2.0
+    ],
+    "patch_m": [
+      0.5,
+      0.5
+    ],
+    "criterion": "johansen",
+    "axis": "y",
+    "end_distance_m": 0.9565643751425706,
+    "point_Pa": 2052754.2857142854,
+    "upper_Pa": 2048944.710982406,
+    "independent_x_Pa": 2052754.285714286,
+    "independent_y_Pa": 2048944.7109824058,
+    "independent_error_Pa": 2.3283064365386963e-10
+  },
+  {
+    "plate_m": [
+      1.0,
+      2.0
+    ],
+    "patch_m": [
+      0.5,
+      0.5
+    ],
+    "criterion": "von_mises",
+    "axis": "y",
+    "end_distance_m": 0.9565643751425706,
+    "point_Pa": 2370316.4788746014,
+    "upper_Pa": 2365917.5608807043,
+    "independent_x_Pa": 2370316.4788746024,
+    "independent_y_Pa": 2365917.5608807043,
+    "independent_error_Pa": 0.0
+  },
+  {
+    "plate_m": [
+      2.0,
+      1.0
+    ],
+    "patch_m": [
+      2.0,
+      1.0
+    ],
+    "criterion": "johansen",
+    "axis": "x",
+    "end_distance_m": 0.6513878188659973,
+    "point_Pa": 561299.9999999999,
+    "upper_Pa": 529146.3049704834,
+    "independent_x_Pa": 529146.3049704833,
+    "independent_y_Pa": 561300.0000000001,
+    "independent_error_Pa": 1.1641532182693481e-10
+  },
+  {
+    "plate_m": [
+      2.0,
+      1.0
+    ],
+    "patch_m": [
+      2.0,
+      1.0
+    ],
+    "criterion": "von_mises",
+    "axis": "x",
+    "end_distance_m": 0.6513878188659973,
+    "point_Pa": 648133.4121922739,
+    "upper_Pa": 611005.5232308088,
+    "independent_x_Pa": 611005.5232308088,
+    "independent_y_Pa": 648133.4121922741,
+    "independent_error_Pa": 0.0
+  },
+  {
+    "plate_m": [
+      1.0,
+      1.0
+    ],
+    "patch_m": [
+      1.0,
+      1.0
+    ],
+    "criterion": "johansen",
+    "axis": "x",
+    "end_distance_m": 0.49999999999999994,
+    "point_Pa": 898079.9999999999,
+    "upper_Pa": 898080.0,
+    "independent_x_Pa": 898080.0000000002,
+    "independent_y_Pa": 898080.0000000002,
+    "independent_error_Pa": -2.3283064365386963e-10
+  },
+  {
+    "plate_m": [
+      1.0,
+      1.0
+    ],
+    "patch_m": [
+      1.0,
+      1.0
+    ],
+    "criterion": "von_mises",
+    "axis": "x",
+    "end_distance_m": 0.49999999999999994,
+    "point_Pa": 1037013.4595076381,
+    "upper_Pa": 1037013.4595076382,
+    "independent_x_Pa": 1037013.4595076386,
+    "independent_y_Pa": 1037013.4595076386,
+    "independent_error_Pa": -3.4924596548080444e-10
+  },
+  {
+    "plate_m": [
+      1.0,
+      1.0
+    ],
+    "patch_m": [
+      0.8,
+      0.25
+    ],
+    "criterion": "johansen",
+    "axis": "x",
+    "end_distance_m": 0.4113399697920313,
+    "point_Pa": 2550005.323868678,
+    "upper_Pa": 2485853.488427204,
+    "independent_x_Pa": 2485853.4884272036,
+    "independent_y_Pa": 2550005.3238686784,
+    "independent_error_Pa": 4.656612873077393e-10
+  },
+  {
+    "plate_m": [
+      1.0,
+      1.0
+    ],
+    "patch_m": [
+      0.8,
+      0.25
+    ],
+    "criterion": "von_mises",
+    "axis": "x",
+    "end_distance_m": 0.4113399697920313,
+    "point_Pa": 2944492.52034112,
+    "upper_Pa": 2870416.3614188335,
+    "independent_x_Pa": 2870416.361418833,
+    "independent_y_Pa": 2944492.520341121,
+    "independent_error_Pa": 4.656612873077393e-10
+  },
+  {
+    "plate_m": [
+      1.0,
+      1.0
+    ],
+    "patch_m": [
+      0.25,
+      0.8
+    ],
+    "criterion": "johansen",
+    "axis": "y",
+    "end_distance_m": 0.4113399697920313,
+    "point_Pa": 2550005.323868678,
+    "upper_Pa": 2485853.488427204,
+    "independent_x_Pa": 2550005.3238686784,
+    "independent_y_Pa": 2485853.4884272036,
+    "independent_error_Pa": 4.656612873077393e-10
+  },
+  {
+    "plate_m": [
+      1.0,
+      1.0
+    ],
+    "patch_m": [
+      0.25,
+      0.8
+    ],
+    "criterion": "von_mises",
+    "axis": "y",
+    "end_distance_m": 0.4113399697920313,
+    "point_Pa": 2944492.52034112,
+    "upper_Pa": 2870416.3614188335,
+    "independent_x_Pa": 2944492.520341121,
+    "independent_y_Pa": 2870416.361418833,
+    "independent_error_Pa": 4.656612873077393e-10
+  },
+  {
+    "plate_m": [
+      2.0,
+      1.0
+    ],
+    "patch_m": [
+      1.0,
+      0.25
+    ],
+    "criterion": "johansen",
+    "axis": "x",
+    "end_distance_m": 0.7269298295639722,
+    "point_Pa": 2052754.2857142854,
+    "upper_Pa": 1902762.720712437,
+    "independent_x_Pa": 1902762.7207124375,
+    "independent_y_Pa": 2052754.2857142861,
+    "independent_error_Pa": -4.656612873077393e-10
+  },
+  {
+    "plate_m": [
+      2.0,
+      1.0
+    ],
+    "patch_m": [
+      1.0,
+      0.25
+    ],
+    "criterion": "von_mises",
+    "axis": "x",
+    "end_distance_m": 0.7269298295639722,
+    "point_Pa": 2370316.4788746014,
+    "upper_Pa": 2197121.1380146206,
+    "independent_x_Pa": 2197121.138014621,
+    "independent_y_Pa": 2370316.478874603,
+    "independent_error_Pa": -4.656612873077393e-10
+  }
+]

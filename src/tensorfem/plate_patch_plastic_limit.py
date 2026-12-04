@@ -76,6 +76,7 @@ __all__ = [
     "first_yield_reference",
     "plastic_moment",
     "yield_line_patch_upper_bound",
+    "optimal_ridge_patch_upper_bound",
     "ilyushin_sine_upper_bound",
     "johansen_twist_upper_bound",
     "plastic_bound_bracket",
@@ -509,6 +510,46 @@ def yield_line_patch_upper_bound(a: float, b: float, t: float, yield_stress: flo
             "mechanism_volume": volume, "internal_work_per_w0": internal}
 
 
+def optimal_ridge_patch_upper_bound(a: float, b: float, t: float, yield_stress: float,
+                                   patch: tuple[float, float], *, yield_criterion="johansen") -> dict:
+    """Minimize the yield-line pressure over both axis-aligned symmetric roofs.
+
+    The work W(d) is positive and concave because each level-set width is
+    min(u, a-2*d*s). The work numerator A+B/d is strictly convex. Hence at
+    a stationary ratio its derivative changes from negative to positive.
+    Include the boundary (point mechanism) on both axes.
+    """
+    u, v = patch
+    if not all(math.isfinite(x) for x in (a,b,u,v)) or not (0 < u <= a and 0 < v <= b):
+        raise ValueError("patch must fit inside a finite positive plate")
+    candidates = []
+    for axis, length, width, loaded_x, loaded_y in (("x",a,b,u,v), ("y",b,a,v,u)):
+        def derivative_sign(d):
+            volume = _ridge_patch_volume(length, width, (loaded_x, loaded_y), d)
+            start = min(1., (length-loaded_x)/(2*d))
+            split = max(start, 1-loaded_y/width)
+            # Minus W': integrate 2*s*min(v,b*(1-s)) where the roof clips the patch.
+            flat = loaded_y*(split-start)*(split+start)
+            span = 1-split
+            tail = width*span**2*(1-2*span/3)
+            return d*(4*length/width*d+2*width)*(flat+tail)-2*width*volume
+
+        lo, hi = 0., length/2
+        if derivative_sign(hi) > 0.:
+            for _ in range(64):
+                mid = (lo+hi)/2
+                if mid == lo or mid == hi:
+                    break
+                if derivative_sign(mid) < 0.:
+                    lo = mid
+                else:
+                    hi = mid
+        bound = yield_line_patch_upper_bound(length,width,t,yield_stress,(loaded_x,loaded_y),
+                                             yield_criterion=yield_criterion,ridge_end_distance=hi)
+        candidates.append(dict(bound, ridge_axis=axis, ridge_end_distance=hi, ridge_length=length-2*hi))
+    return min(candidates, key=lambda row: row["pressure"])
+
+
 def ilyushin_sine_upper_bound(a: float, b: float, t: float, yield_stress: float,
                               patch: tuple[float, float], *,
                               terms: int = 1) -> dict:
@@ -656,7 +697,7 @@ def johansen_twist_upper_bound(a: float, b: float, t: float, yield_stress: float
 
 
 def plastic_bound_bracket(a: float, b: float, t: float, yield_stress: float,
-                          patch: tuple[float, float], *, terms: int = 1, include_static_twist: bool = False) -> dict:
+                          patch: tuple[float, float], *, terms: int = 1, include_static_twist: bool = False, optimize_ridge: bool = False) -> dict:
     """Bracket the patch-loaded plate collapse pressure between admissible bounds.
 
     Returns the two independent upper bounds (yield line and Ilyushin
@@ -666,8 +707,11 @@ def plastic_bound_bracket(a: float, b: float, t: float, yield_stress: float,
     bracket itself is narrow; the width is therefore reported instead of hidden.
     With include_static_twist, combine the independent Johansen static twist
     and strip lower bounds when reporting the admissible bracket width.
+    With optimize_ridge, minimize the yield-line bound on both plate axes.
     """
-    upper_yield_line = yield_line_patch_upper_bound(a, b, t, yield_stress, patch)["pressure"]
+    bound_method = optimal_ridge_patch_upper_bound if optimize_ridge else yield_line_patch_upper_bound
+    yield_line = bound_method(a, b, t, yield_stress, patch)
+    upper_yield_line = yield_line["pressure"]
     upper_sine = ilyushin_sine_upper_bound(a, b, t, yield_stress, patch,
                                            terms=terms)["pressure"]
     upper_twist = johansen_twist_upper_bound(a, b, t, yield_stress, patch,
@@ -685,7 +729,9 @@ def plastic_bound_bracket(a: float, b: float, t: float, yield_stress: float,
         static_bounds = dict(lower_twist=twist_lower, tightest_admissible_lower=admissible_lower)
     return {"lower_strip": lower, **static_bounds,
             "upper_yield_line": upper_yield_line,
-            "upper_von_mises_yield_line": yield_line_patch_upper_bound(
+            **({"ridge_axis": yield_line["ridge_axis"], "ridge_end_distance": yield_line["ridge_end_distance"]}
+               if optimize_ridge else {}),
+            "upper_von_mises_yield_line": bound_method(
                 a, b, t, yield_stress, patch, yield_criterion="von_mises")["pressure"],
             "upper_ilyushin_sine": upper_sine,
             "upper_johansen_twist": upper_twist,
