@@ -243,3 +243,9 @@ def test_combined_airy_modes_retain_a_static_lower_bound():
     assert first['pressure_Pa'] == pytest.approx(pressure)
     with pytest.raises(ValueError, match="budget"):
         static_patch_moment_basis(2., 1., .02, 374.2e6, (.5, .5), certified_fit_budget=0)
+    three = static_patch_moment_basis(1., 1., .02, 374.2e6, (1., 1.),
+                                      initial_directions=3, refine_directions=True, certified_fit_budget=12)
+    assert 0 < three['pressure_Pa'] <= 898080. * (1+1e-12)
+    assert three['initial_yield_inequalities'] == 6*three['control_tensors']
+    with pytest.raises(ValueError, match="directions"):
+        static_patch_moment_basis(1., 1., .02, 374.2e6, (1., 1.), initial_directions=2)

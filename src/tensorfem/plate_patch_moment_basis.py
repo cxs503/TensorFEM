@@ -48,7 +48,8 @@ def _moment_controls(a, b, u, v, cores, subpatches=()):
 
 
 def static_patch_moment_basis(a, b, thickness, yield_stress, patch, *, include_plate_scale=False,
-                              refine_directions=False, redistribution_patches=(), certified_fit_budget=None):
+                              refine_directions=False, redistribution_patches=(), certified_fit_budget=None,
+                              initial_directions=48):
     """Certify a collapse-pressure lower bound using stripes, twist and equilibrated potentials.
 
     The plate is simply supported on all sides with corners held down. All
@@ -61,7 +62,8 @@ def static_patch_moment_basis(a, b, thickness, yield_stress, patch, *, include_p
     Each (width, height) in redistribution_patches adds two self-equilibrated
     strip-minus-twist fields over a centered rectangle (dimensions in metres).
     With a certified_fit_budget, return the best exactly rescaled feasible
-    result encountered in at most that many fits.
+    result encountered in at most that many fits. initial_directions selects
+    the number of evenly spaced initial axes over a half-turn.
     """
     from scipy.optimize import linprog
 
@@ -69,6 +71,8 @@ def static_patch_moment_basis(a, b, thickness, yield_stress, patch, *, include_p
             type(certified_fit_budget) is not int or certified_fit_budget < 1):
         raise ValueError("a certified fit budget needs principal refinement and a positive integer")
 
+    if type(initial_directions) is not int or initial_directions < 3:
+        raise ValueError("at least three initial principal directions are needed")
     u, v = patch
     if not all(math.isfinite(z) and z > 0 for z in (a,b,thickness,yield_stress,u,v)) or u>a or v>b:
         raise ValueError("expected positive plate dimensions and a patch within the plate")
@@ -87,7 +91,7 @@ def static_patch_moment_basis(a, b, thickness, yield_stress, patch, *, include_p
             raise ValueError("redistribution rectangles must fit within the plate")
     controls = _moment_controls(a,b,u,v,cores,subpatches)
     free_modes = controls.shape[-1]-3
-    angles = np.pi*np.arange(48)/48
+    angles = np.pi*np.arange(initial_directions)/initial_directions
     directions = np.stack([np.cos(angles)**2, np.sin(angles)**2, np.sin(2*angles)],axis=1)
     projected = (directions @ controls).reshape(-1,3+free_modes)
     matrix = np.concatenate([projected, -projected])
@@ -139,6 +143,9 @@ def static_patch_moment_basis(a, b, thickness, yield_stress, patch, *, include_p
                 **({"redistribution_patches_m":subpatches,
                     "strip_minus_twist_Pa":amplitudes[3+len(cores):].reshape(-1,2).tolist()}
                    if subpatches else {}),
+                **({"initial_directions": initial_directions,
+                    "initial_yield_inequalities": 2*initial_directions*len(controls)}
+                   if initial_directions != 48 else {}),
                 **({"certified_fit_budget": certified_fit_budget, "selected_fit": selected_iteration}
                    if certified_fit_budget is not None else {}),
                 **({"direction_refinements": iteration} if refine_directions else {}))
