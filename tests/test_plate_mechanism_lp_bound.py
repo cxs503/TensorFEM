@@ -339,3 +339,19 @@ def test_patch_fitted_triangles_partition_the_load_and_preserve_ridge():
                 loaded += area
         assert total == pytest.approx(2.)
         assert loaded == pytest.approx(patch[0]*patch[1])
+
+
+def test_signed_patch_field_is_recertified_with_positive_total_pressure():
+    from tensorfem.plate_patch_moment_basis import static_patch_moment_basis
+
+    args = (2., 1., .02, 374.2e6, (.5,.5))
+    options = dict(refine_directions=True, certified_fit_budget=2, initial_directions=6)
+    seed = static_patch_moment_basis(*args, **options)
+    seed.update(x_strip_pressure_Pa=-100., y_strip_pressure_Pa=100.,
+                twist_pressure_Pa=1e5)
+    with pytest.raises(ValueError, match="nonnegative pressure components"):
+        static_patch_moment_basis(*args, initial_field=seed, **options)
+    fit = static_patch_moment_basis(*args, initial_field=seed, signed_load_components=True, **options)
+    assert fit['pressure_Pa'] >= fit['initial_field_pressure_Pa']*(1-1e-12)
+    assert fit['pressure_Pa'] == pytest.approx(sum(fit[k] for k in (
+        'twist_pressure_Pa', 'x_strip_pressure_Pa', 'y_strip_pressure_Pa')))
