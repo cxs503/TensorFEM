@@ -1,0 +1,76 @@
+"""Statically admissible Johansen plate moments for a central pressure patch."""
+from itertools import product
+import math
+
+import numpy as np
+
+from .plate_patch_plastic_limit import plastic_moment
+
+
+def _moment_controls(a, b, u, v, cores):
+    """Tensor quadratic Bernstein coefficients of the moments per load amplitude."""
+    # Map values at the start, midpoint and end to Bernstein coefficients.
+    transform = np.array([[1.,0.,0.],[-.5,2.,-.5],[0.,0.,1.]])
+    xs = sorted({0., a/2, u/2, *(sx for sx, _ in cores)})
+    ys = sorted({0., b/2, v/2, *(sy for _, sy in cores)})
+    controls = []
+
+    def strip(x, span, half_patch):
+        return np.where(x <= half_patch, x*x/2 - half_patch*(span-half_patch/2),
+                        half_patch*(x-span))
+
+    def rounded(x, span, core):
+        return np.where(x < core, span-core/2-x*x/(2*core), span-x)
+
+    for (x0,x1), (y0,y1) in product(zip(xs,xs[1:]),zip(ys,ys[1:])):
+        x, y = np.meshgrid(np.linspace(x0,x1,3), np.linspace(y0,y1,3), indexing="ij")
+        values = np.zeros((3,3,3,3+len(cores)))
+        # First three columns carry unit patch pressures independently.
+        values[:,:,2,0] = np.minimum(x,u/2)*np.minimum(y,v/2)/2
+        values[:,:,0,1] = strip(x,a/2,u/2)*(y1 <= v/2)
+        values[:,:,1,2] = strip(y,b/2,v/2)*(x1 <= u/2)
+        # Each remaining column is the rotated Hessian of a C1 product potential.
+        for col, (sx,sy) in enumerate(cores,3):
+            values[:,:,0,col] = -rounded(x,a/2,sx)/sy*(y1 <= sy)
+            values[:,:,1,col] = -rounded(y,b/2,sy)/sx*(x1 <= sx)
+            values[:,:,2,col] = -np.minimum(x/sx,1.)*np.minimum(y/sy,1.)
+        coeff = np.einsum("ij,jkab,lk->ilab", transform, values, transform)
+        controls.append(coeff.reshape(9,3,-1))
+    return np.concatenate(controls)
+
+
+def static_patch_moment_basis(a, b, thickness, yield_stress, patch):
+    """Certify a collapse-pressure lower bound using stripes, twist and nine potentials.
+
+    The plate is simply supported on all sides with corners held down. All
+    lengths are metres and stresses are pascals. Airy amplitudes have units
+    of pressure times length squared. Each core is specified by half-widths.
+    """
+    from scipy.optimize import linprog
+
+    u, v = patch
+    if not all(math.isfinite(z) and z > 0 for z in (a,b,thickness,yield_stress,u,v)) or u>a or v>b:
+        raise ValueError("expected positive plate dimensions and a patch within the plate")
+    mp = plastic_moment(thickness, yield_stress)
+    cores = [(u*x/2, v*y/2) for x,y in product((.4,.7,1.),repeat=2)]
+    controls = _moment_controls(a,b,u,v,cores)
+    angles = np.pi*np.arange(48)/48
+    directions = np.stack([np.cos(angles)**2, np.sin(angles)**2, np.sin(2*angles)],axis=1)
+    projected = (directions @ controls).reshape(-1,3+len(cores))
+    matrix = np.concatenate([projected, -projected])
+    fit = linprog([-1.]*3+[0.]*len(cores), A_ub=matrix, b_ub=np.ones(len(matrix)),
+                  bounds=[(0., None)]*3+[(None,None)]*len(cores), method="highs")
+    if not fit.success:
+        raise RuntimeError(f"static moment optimization failed: {fit.message}")
+    xx, yy, xy = (controls @ fit.x).T
+    # Restore the full principal-moment constraint, including directions
+    # between the sampled angles. Bernstein weights form a partition of unity.
+    peak = float(np.max((np.abs(xx+yy)+np.hypot(xx-yy,2*xy))/2))
+    if not math.isfinite(peak) or peak <= 0:
+        raise ArithmeticError("invalid principal-moment certificate")
+    amplitudes = fit.x*(mp/peak)
+    return dict(pressure_Pa=float(sum(amplitudes[:3])),
+                twist_pressure_Pa=float(amplitudes[0]), x_strip_pressure_Pa=float(amplitudes[1]),
+                y_strip_pressure_Pa=float(amplitudes[2]), core_halfwidths_m=cores,
+                airy_amplitudes_N=amplitudes[3:].tolist(), direction_fit_peak=peak,
+                control_tensors=len(controls))

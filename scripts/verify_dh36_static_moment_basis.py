@@ -1,0 +1,73 @@
+"""Verify a multi-potential static moment field independently of its optimization."""
+import argparse
+import json
+import math
+from pathlib import Path
+
+import numpy as np
+
+from scripts.verify_dh36_airy_patch_field import potential
+from tensorfem.plate_patch_moment_basis import static_patch_moment_basis
+
+
+def quadrature(half_side, half_patch, widths):
+    nodes, weights = np.polynomial.legendre.leggauss(16)
+    knots = sorted({0.,half_side,half_patch,*widths})
+    intervals = list(zip(knots,knots[1:]))
+    x = np.concatenate([(hi+lo)/2+nodes*(hi-lo)/2 for lo,hi in intervals])
+    wx = np.concatenate([weights*(hi-lo)/2 for lo,hi in intervals])
+    return np.r_[-x[::-1],x], np.r_[wx[::-1],wx]
+
+
+def check(previous):
+    a,b=previous['plate_m']
+    u,v=previous['patch_m']
+    field=static_patch_moment_basis(a,b,.020,374.2e6,(u,v))
+    cores=field['core_halfwidths_m']
+    x,wx=quadrature(a/2,u/2,[s for s,_ in cores])
+    y,wy=quadrature(b/2,v/2,[s for _,s in cores])
+    x,y=x[None,:],y[:,None]
+    def strip(x, span, width):
+        # Integrate curvature twice from the symmetry line, subtract end moment.
+        z=np.minimum(abs(x),width/2)
+        return z*z/2 + z*(abs(x)-z) - width*(2*span-width)/8
+    xx=field['x_strip_pressure_Pa']*strip(x,a,u)*(abs(y)<v/2)
+    yy=field['y_strip_pressure_Pa']*strip(y,b,v)*(abs(x)<u/2)
+    xy=field['twist_pressure_Pa']*np.clip(x,-u/2,u/2)*np.clip(y,-v/2,v/2)/2
+    for (sx,sy),amplitude in zip(cores,field['airy_amplitudes_N'],strict=True):
+        f,fx,fxx=potential(x,a,sx)
+        g,gy,gyy=potential(y,b,sy)
+        xx+=amplitude*f*gyy
+        yy+=amplitude*fxx*g
+        xy-=amplitude*fx*gy
+    matrix=np.stack([np.stack([xx,xy],axis=-1),np.stack([xy,yy],axis=-1)],axis=-2)
+    observed=float(np.max(abs(np.linalg.eigvalsh(matrix)))/(374.2e6*.020**2/4))
+    work_errors=[]
+    for m,n in ((1,1),(3,1),(1,3),(3,5)):
+        k,l=m*math.pi/a,n*math.pi/b
+        w=np.cos(k*x)*np.cos(l*y)
+        internal=wy @ (-xx*k*k*w-yy*l*l*w+2*xy*k*l*np.sin(k*x)*np.sin(l*y)) @ wx
+        applied=field['pressure_Pa']*4*math.sin(k*u/2)*math.sin(l*v/2)/(k*l)
+        work_errors.append(float(internal-applied))
+    upper=previous['upper_Pa']
+    best=max(field['pressure_Pa'],previous['lower_Pa'])
+    if observed>1+1e-10 or max(map(abs,work_errors))>1e-7 or best>upper*(1+1e-12):
+        raise ArithmeticError("yield, equilibrium or kinematic reference failed")
+    return dict(plate_m=[a,b],patch_m=[u,v],field=field,observed_yield_ratio=observed,
+                virtual_work_errors_N=work_errors,previous_Pa=previous['lower_Pa'],lower_Pa=best,
+                upper_Pa=upper,relative_interval=max(0.,1-best/upper))
+
+
+if __name__=='__main__':
+    p=argparse.ArgumentParser(description=__doc__)
+    p.add_argument('previous',type=Path)
+    p.add_argument('--check-against',type=Path)
+    args=p.parse_args()
+    result=[check(case) for case in json.loads(args.previous.read_bytes())]
+    if args.check_against:
+        for row,ref in zip(result,json.loads(args.check_against.read_bytes()),strict=True):
+            for actual,expected in ((row,ref),(row['field'],ref['field'])):
+                assert actual.keys()==expected.keys()
+                for k in actual.keys()-{'field'}:
+                    np.testing.assert_allclose(actual[k],expected[k],rtol=1e-8,atol=1e-7)
+    print(json.dumps(result,indent=2,allow_nan=False))
