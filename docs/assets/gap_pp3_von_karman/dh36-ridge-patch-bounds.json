@@ -1,0 +1,144 @@
+{
+  "thickness_m": 0.02,
+  "yield_stress_Pa": 374200000.0,
+  "rows": [
+    {
+      "plate_m": [
+        2.0,
+        1.0
+      ],
+      "patch_m": [
+        0.5,
+        0.5
+      ],
+      "criterion": "johansen",
+      "end_distance_m": 0.956564360829344,
+      "ridge_length_m": 0.08687127834131192,
+      "original_Pa": 2052754.285714286,
+      "ridge_Pa": 2048944.7109824063,
+      "work_volume_m2": 0.18428917575580406,
+      "direct_work_difference_Pa": 0.0
+    },
+    {
+      "plate_m": [
+        2.0,
+        1.0
+      ],
+      "patch_m": [
+        0.5,
+        0.5
+      ],
+      "criterion": "von_mises",
+      "end_distance_m": 0.9565643892070825,
+      "ridge_length_m": 0.08687122158583493,
+      "original_Pa": 2370316.478874602,
+      "ridge_Pa": 2365917.560880705,
+      "work_volume_m2": 0.1842891746230049,
+      "direct_work_difference_Pa": -9.313225746154785e-10
+    },
+    {
+      "plate_m": [
+        2.0,
+        1.0
+      ],
+      "patch_m": [
+        2.0,
+        1.0
+      ],
+      "criterion": "johansen",
+      "end_distance_m": 0.6513878114879789,
+      "ridge_length_m": 0.6972243770240423,
+      "original_Pa": 561299.9999999999,
+      "ridge_Pa": 529146.3049704833,
+      "work_volume_m2": 0.7828707295040069,
+      "direct_work_difference_Pa": 2.3283064365386963e-10,
+      "uniform_reference_Pa": 529146.3049704834
+    },
+    {
+      "plate_m": [
+        2.0,
+        1.0
+      ],
+      "patch_m": [
+        2.0,
+        1.0
+      ],
+      "criterion": "von_mises",
+      "end_distance_m": 0.651387811461236,
+      "ridge_length_m": 0.6972243770775279,
+      "original_Pa": 648133.4121922739,
+      "ridge_Pa": 611005.5232308087,
+      "work_volume_m2": 0.7828707295129214,
+      "direct_work_difference_Pa": 1.1641532182693481e-10
+    },
+    {
+      "plate_m": [
+        1.0,
+        1.0
+      ],
+      "patch_m": [
+        1.0,
+        1.0
+      ],
+      "criterion": "johansen",
+      "end_distance_m": 0.5,
+      "ridge_length_m": 0.0,
+      "original_Pa": 898079.9999999999,
+      "ridge_Pa": 898080.0,
+      "work_volume_m2": 0.3333333333333333,
+      "direct_work_difference_Pa": 2.3283064365386963e-10,
+      "uniform_reference_Pa": 898079.9999999999
+    },
+    {
+      "plate_m": [
+        1.0,
+        1.0
+      ],
+      "patch_m": [
+        1.0,
+        1.0
+      ],
+      "criterion": "von_mises",
+      "end_distance_m": 0.5,
+      "ridge_length_m": 0.0,
+      "original_Pa": 1037013.4595076381,
+      "ridge_Pa": 1037013.4595076382,
+      "work_volume_m2": 0.3333333333333333,
+      "direct_work_difference_Pa": 2.3283064365386963e-10
+    },
+    {
+      "plate_m": [
+        2.0,
+        1.0
+      ],
+      "patch_m": [
+        1.0,
+        0.25
+      ],
+      "criterion": "johansen",
+      "end_distance_m": 0.7269298294510049,
+      "ridge_length_m": 0.5461403410979901,
+      "original_Pa": 2052754.2857142854,
+      "ridge_Pa": 1902762.7207124373,
+      "work_volume_m2": 0.21143652680386085,
+      "direct_work_difference_Pa": 0.0
+    },
+    {
+      "plate_m": [
+        2.0,
+        1.0
+      ],
+      "patch_m": [
+        1.0,
+        0.25
+      ],
+      "criterion": "von_mises",
+      "end_distance_m": 0.7269298294589274,
+      "ridge_length_m": 0.5461403410821453,
+      "original_Pa": 2370316.4788746014,
+      "ridge_Pa": 2197121.138014621,
+      "work_volume_m2": 0.21143652680327116,
+      "direct_work_difference_Pa": 0.0
+    }
+  ]
+}

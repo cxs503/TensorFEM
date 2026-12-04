@@ -463,9 +463,23 @@ def _patch_mechanism_volume_ratio_quadrature(a: float, b: float,
     return total * (xb - xa) * (yb - ya) / n ** 2
 
 
+def _ridge_patch_volume(a, b, patch, distance):
+    """Integrate the area above each deflection level of a unit-height roof."""
+    u, v = patch
+    if not (0 < u <= a and 0 < v <= b and 0 < distance <= a/2):
+        raise ValueError("patch must fit inside the plate and ridge end distance must lie in (0,a/2]")
+    def area(level):
+        return min(u, a-2*distance*level)*min(v, b*(1-level))
+    # Each half-width is piecewise affine. Simpson integration of the product
+    # is exact on the intervals separated by the patch/roof intersections.
+    levels = sorted({0., 1., min(1., (a-u)/(2*distance)), 1.-v/b})
+    return sum((hi-lo)/6*(area(lo)+4*area((lo+hi)/2)+area(hi))
+               for lo, hi in zip(levels[:-1], levels[1:]))
+
+
 def yield_line_patch_upper_bound(a: float, b: float, t: float, yield_stress: float,
                                  patch: tuple[float, float], *,
-                                 yield_criterion: str = "johansen") -> dict:
+                                 yield_criterion: str = "johansen", ridge_end_distance: float | None = None) -> dict:
     """Yield-line (upper bound) collapse pressure for a patch-loaded plate.
 
     Mechanism: ``w = w0 (1 - 2 max(|x|/a, |y|/b))``, diagonals as yield lines;
@@ -473,15 +487,20 @@ def yield_line_patch_upper_bound(a: float, b: float, t: float, yield_stress: flo
     for Johansen and 2 m_p / sqrt(3) for perfectly plastic plane-stress J2.
     For a unit cylindrical hinge, maximizing M_nn at fixed Mises invariant
     gives M_tt = M_nn/2 and M_nt = 0. Both bounds assume infinitesimal bending.
+    ridge_end_distance specifies the distance from each x end to the nearest
+    end of a central ridge parallel to side a (length a−2*distance).
+    Omit it to use the original single-apex mechanism.
     """
     m_p = plastic_moment(t, yield_stress)
-    volume = _patch_mechanism_volume_ratio(a, b, patch)
+    volume = (_patch_mechanism_volume_ratio(a, b, patch) if ridge_end_distance is None
+              else _ridge_patch_volume(a, b, patch, ridge_end_distance))
     if volume <= 0.0:
         raise ValueError("patch lies outside the collapse mechanism")
     if yield_criterion not in ("johansen", "von_mises"):
         raise ValueError("yield_criterion must be johansen or von_mises")
     hinge = m_p if yield_criterion == "johansen" else 2.0 * m_p / math.sqrt(3.0)
-    internal = 4.0 * hinge * (a / b + b / a)
+    internal = (4.0 * hinge * (a / b + b / a) if ridge_end_distance is None
+                else hinge * (4*a/b + 2*b/ridge_end_distance))
     return {"pressure": internal / volume, "m_p": m_p,
             "yield_criterion": yield_criterion, "hinge_moment": hinge,
             "mechanism_volume": volume, "internal_work_per_w0": internal}

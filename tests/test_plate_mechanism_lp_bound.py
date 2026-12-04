@@ -134,3 +134,22 @@ def test_exact_bracket_and_strict_tolerance_endpoint():
     boundary = criterion_discrimination(10, 9, 0.1)
     assert not boundary["discriminative"]
     assert boundary["worst_possible_relative_error"] == 0.1
+
+
+def test_rectangular_patch_roof_reduces_to_apex_and_tightens_anchor_bound():
+    from tensorfem.plate_patch_plastic_limit import yield_line_patch_upper_bound
+
+    original = yield_line_patch_upper_bound(A, B, T, SY, PATCH)
+    apex = yield_line_patch_upper_bound(A, B, T, SY, PATCH, ridge_end_distance=A/2)
+    assert apex["mechanism_volume"] == pytest.approx(original["mechanism_volume"])
+    assert apex["internal_work_per_w0"] == pytest.approx(original["internal_work_per_w0"])
+    roof = yield_line_patch_upper_bound(A, B, T, SY, PATCH, ridge_end_distance=.9565)
+    assert roof["pressure"] < original["pressure"]
+
+
+@pytest.mark.parametrize("distance", [0., -1., float("nan"), A/2 + .01])
+def test_ridge_must_end_inside_the_plate(distance):
+    from tensorfem.plate_patch_plastic_limit import yield_line_patch_upper_bound
+
+    with pytest.raises(ValueError):
+        yield_line_patch_upper_bound(A, B, T, SY, PATCH, ridge_end_distance=distance)

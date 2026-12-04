@@ -86,14 +86,11 @@ PYTHONPATH=src python scripts/patch_plate_plastic_mesh_ladder.py --analyse
 
 **Criterion check.** `criterion_discrimination` on the admissible bracket:
 verdict `not_discriminative`, bracket width 2.25 against
-the 1.111 needed for a 10 % test, i.e. the best
-possible relative error any solver could achieve inside this bracket is
-55.6 %. The ledger acceptance
-"limit load within 10 % of the Ilyushin/upper-bound analysis" is therefore
-**not discriminative on this case as written**: a single number inside the bracket
-cannot both be within 10 % of the upper bound and be a convergence statement. This
-is a property of the bound set, not of the solver, and it is why the verdicts below
-are reported per bound.
+the 1.111 threshold for a strict 10 % test. A true limit anywhere in
+the bracket could agree exactly with the upper bound or fall up to 55.6 %
+below it. Determining the actual difference requires a tighter bracket
+or independent evidence for the limit. The verdicts below report each
+bound separately.
 
 ## 5. Error judgement (honest, acceptance item by item)
 
