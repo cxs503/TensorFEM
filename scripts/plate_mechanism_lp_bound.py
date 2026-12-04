@@ -52,6 +52,7 @@ import numpy as np
 
 try:  # pragma: no cover - exercised by the absence test only
     from scipy.optimize import linprog
+    from scipy.sparse import coo_matrix
 except ImportError as exc:  # pragma: no cover
     linprog = None
     _SCIPY_ERROR = exc
@@ -132,11 +133,55 @@ def mechanism_upper_bound(a: float, b: float, mp: float, patch: tuple[float, flo
     u, v = patch
     if not (0 < u <= a and 0 < v <= b):
         raise ValueError("patch must lie inside the plate")
-    x1, x2 = 0.5 * (a - u), 0.5 * (a + u)
-    y1, y2 = 0.5 * (b - v), 0.5 * (b + v)
     xs, ys = np.linspace(0.0, a, nx + 1), np.linspace(0.0, b, ny + 1)
     nodes = np.array([(x, y) for y in ys for x in xs])
     tris = _triangulation(nx, ny)
+    result = _mesh_upper_bound(a, b, mp, patch, nodes, tris)
+    return dict(result, nx=nx, ny=ny)
+
+
+def ridge_mechanism_upper_bound(a: float, b: float, mp: float, patch: tuple[float, float],
+                               ridge_end_distance: float, *, levels: int = 0) -> dict:
+    """Optimize all free deflections on nested triangles fitted to a central ridge."""
+    d = ridge_end_distance
+    if not (0 < d <= a/2 and mp > 0 and b > 0
+            and 0 < patch[0] <= a and 0 < patch[1] <= b):
+        raise ValueError("invalid plate, patch or ridge dimensions")
+    if not isinstance(levels, int) or levels < 0:
+        raise ValueError("refinement levels must be a nonnegative integer")
+    nodes = [(0., 0.), (a, 0.), (a, b), (0., b), (d, b/2)]
+    if d == a/2:
+        tris = [(0, 1, 4), (1, 2, 4), (2, 3, 4), (3, 0, 4)]
+    else:
+        nodes.append((a-d, b/2))
+        tris = [(0, 1, 5), (0, 5, 4), (1, 2, 5),
+                (2, 3, 4), (2, 4, 5), (3, 0, 4)]
+    for _ in range(levels):
+        midpoints = {}
+        refined = []
+        for p, q, r in tris:
+            mids = []
+            for start, end in ((p,q), (q,r), (r,p)):
+                edge = tuple(sorted((start,end)))
+                if edge not in midpoints:
+                    midpoints[edge] = len(nodes)
+                    nodes.append(tuple((x+y)/2 for x,y in zip(nodes[start],nodes[end])))
+                mids.append(midpoints[edge])
+            pq, qr, rp = mids
+            centre = len(nodes)
+            nodes.append(tuple(sum(coords)/3 for coords in zip(nodes[p],nodes[q],nodes[r])))
+            refined.extend(((p,pq,centre), (pq,q,centre), (q,qr,centre),
+                            (qr,r,centre), (r,rp,centre), (rp,p,centre)))
+        tris = refined
+    return _mesh_upper_bound(a, b, mp, patch, np.asarray(nodes), tris)
+
+
+def _mesh_upper_bound(a, b, mp, patch, nodes, tris):
+    if linprog is None:
+        raise RuntimeError("scipy is required for the mechanism LP") from _SCIPY_ERROR
+    u, v = patch
+    x1, x2 = 0.5 * (a - u), 0.5 * (a + u)
+    y1, y2 = 0.5 * (b - v), 0.5 * (b + v)
     on_boundary = np.array([x <= 0.0 or x >= a or y <= 0.0 or y >= b
                             for x, y in nodes])
     free = np.where(~on_boundary)[0]
@@ -154,25 +199,24 @@ def mechanism_upper_bound(a: float, b: float, mp: float, patch: tuple[float, flo
     n_hinge = len(hinges)
     nvar = nw + n_hinge
     cost = np.zeros(nvar)
-    rows, rhs = [], []
+    indices, columns, coefficients = [], [], []
     for k, ((p, q), members) in enumerate(hinges):
         length = math.dist(nodes[p], nodes[q])
         cost[nw + k] = mp * length
-        normal = np.array([nodes[q][1] - nodes[p][1], -(nodes[q][0] - nodes[p][0])])
-        normal /= np.linalg.norm(normal)
-        row = np.zeros(nvar)
-        for side, (ti, _opp) in enumerate(members):
-            coef = grads[ti]
-            sign = 1.0 if side == 0 else -1.0        # theta = |s1 - s2|
+        normal = np.array([nodes[q][1]-nodes[p][1], nodes[p][0]-nodes[q][0]]) / length
+        for side, (ti, _) in enumerate(members):
+            sign = 1.0 if side == 0 else -1.0
             for local, gid in enumerate(tris[ti]):
                 if gid in col:
-                    row[col[gid]] += sign * float(coef[local] @ normal)
-        upper = row.copy()
-        upper[nw + k] -= 1.0                          # theta - t <= 0
-        lower = -row.copy()
-        lower[nw + k] -= 1.0                          # -theta - t <= 0
-        rows.extend((upper, lower))
-        rhs.extend((0.0, 0.0))
+                    slope = sign * float(grads[ti][local] @ normal)
+                    indices.extend((2*k, 2*k+1))
+                    columns.extend((col[gid], col[gid]))
+                    coefficients.extend((slope, -slope))
+        indices.extend((2*k, 2*k+1))
+        columns.extend((nw+k, nw+k))
+        coefficients.extend((-1., -1.))
+    inequalities = coo_matrix((coefficients, (indices, columns)),
+                              shape=(2*n_hinge, nvar)).tocsr()
 
     work = np.zeros((1, nvar))
     for ti, t in enumerate(tris):
@@ -181,7 +225,7 @@ def mechanism_upper_bound(a: float, b: float, mp: float, patch: tuple[float, flo
         for gid, weight in zip(t, weights):
             if gid in col:
                 work[0, col[gid]] += weight
-    res = linprog(cost, A_ub=np.array(rows), b_ub=np.array(rhs),
+    res = linprog(cost, A_ub=inequalities, b_ub=np.zeros(2*n_hinge),
                   A_eq=work, b_eq=np.array([1.0]),
                   bounds=[(None, None)] * nw + [(0.0, None)] * n_hinge,
                   method="highs")
@@ -189,7 +233,7 @@ def mechanism_upper_bound(a: float, b: float, mp: float, patch: tuple[float, flo
         raise RuntimeError(f"mechanism LP failed: {res.message}")
     w = np.zeros(len(nodes))
     w[free] = res.x[:nw]
-    return {"pressure": float(res.fun), "m_p": float(mp), "nx": nx, "ny": ny,
+    return {"pressure": float(res.fun), "m_p": float(mp),
             "hinges": n_hinge, "w": w, "nodes": nodes, "tris": tris,
             "hinge_list": hinges, "grads": grads,
             "slacks": np.asarray(res.x[nw:], dtype=float)}
@@ -202,15 +246,17 @@ def dihedral_check(result: dict) -> float:
     values of each triangle, so a sign slip in the constraint rows shows up as
     a non-zero return value.
     """
-    nodes, tris, grads = result["nodes"], result["tris"], result["grads"]
-    w = result["w"]
-    worst = 0.0
-    for (p, q), members in result["hinge_list"]:
-        normal = np.array([nodes[q][1] - nodes[p][1], -(nodes[q][0] - nodes[p][0])])
-        normal /= np.linalg.norm(normal)
-        slopes = [float((grads[ti] @ normal) @ np.array([w[n] for n in tris[ti]]))
-                  for ti, _opp in members]
-        worst = max(worst, abs(abs(slopes[0] - slopes[1])))
+    nodes, w = result["nodes"], result["w"]
+    slopes = []
+    for triangle in result["tris"]:
+        ids = list(triangle)
+        plane = np.column_stack((nodes[ids], np.ones(3)))
+        slopes.append(np.linalg.solve(plane, w[ids])[:2])
+    worst = 0.
+    for (_, members), slack in zip(result["hinge_list"], result["slacks"], strict=True):
+        (left, _), (right, _) = members
+        jump = np.linalg.norm(slopes[left] - slopes[right])
+        worst = max(worst, abs(float(jump - slack)))
     return worst
 
 

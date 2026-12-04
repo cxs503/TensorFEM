@@ -188,3 +188,17 @@ def test_clipped_affine_work_off_centre():
     for order in ([0, 1, 2], [1, 0, 2]):
         weights = _clip_load_weights(triangle[order], .5, 1., 0., 1.)
         np.testing.assert_allclose(weights, expected[order], atol=1e-15)
+
+
+def test_central_ridge_point_and_segment_meshes():
+    from scripts.plate_mechanism_lp_bound import ridge_mechanism_upper_bound
+
+    for d, base_triangles in [(0.5, 4), (.35, 6)]:
+        base = ridge_mechanism_upper_bound(1., 1., 1., (.5, .5), d)
+        fine = ridge_mechanism_upper_bound(1., 1., 1., (.5, .5), d, levels=1)
+        assert len(base['tris']) == base_triangles
+        assert len(fine['tris']) == 6 * base_triangles
+        assert fine['pressure'] <= base['pressure'] + 1e-10
+        assert fine['pressure'] > 0
+    with pytest.raises(ValueError):
+        ridge_mechanism_upper_bound(1., 1., 1., (1., 1.), .51)
