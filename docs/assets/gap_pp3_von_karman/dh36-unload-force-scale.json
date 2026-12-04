@@ -1,0 +1,68 @@
+[
+  {
+    "mesh": "24x12",
+    "analytic_norm_per_pa": 0.03819444444444444,
+    "assembled_norm_per_pa": 0.03819444444444444,
+    "one_newton_crossover_pa": 26.181818181818183,
+    "endpoints": [
+      {
+        "ladder": "coarse",
+        "pressure_pa": 0.0,
+        "free_load_norm": 0.0,
+        "newton_residual_limit": 1e-08,
+        "completed_zero": true
+      },
+      {
+        "ladder": "fine",
+        "pressure_pa": 0.0,
+        "free_load_norm": 0.0,
+        "newton_residual_limit": 1e-08,
+        "completed_zero": true
+      }
+    ]
+  },
+  {
+    "mesh": "32x16",
+    "analytic_norm_per_pa": 0.029296875,
+    "assembled_norm_per_pa": 0.029296875,
+    "one_newton_crossover_pa": 34.13333333333333,
+    "endpoints": [
+      {
+        "ladder": "coarse",
+        "pressure_pa": 0.0,
+        "free_load_norm": 0.0,
+        "newton_residual_limit": 1e-08,
+        "completed_zero": true
+      },
+      {
+        "ladder": "fine",
+        "pressure_pa": 0.0,
+        "free_load_norm": 0.0,
+        "newton_residual_limit": 1e-08,
+        "completed_zero": true
+      }
+    ]
+  },
+  {
+    "mesh": "48x24",
+    "analytic_norm_per_pa": 0.019965277777777776,
+    "assembled_norm_per_pa": 0.019965277777777762,
+    "one_newton_crossover_pa": 50.08695652173917,
+    "endpoints": [
+      {
+        "ladder": "coarse",
+        "pressure_pa": 82.07559585571289,
+        "free_load_norm": 1.6386620700359331,
+        "newton_residual_limit": 1.638662070035933e-08,
+        "completed_zero": false
+      },
+      {
+        "ladder": "fine",
+        "pressure_pa": 80.34706115722656,
+        "free_load_norm": 1.6041513946321264,
+        "newton_residual_limit": 1.6041513946321265e-08,
+        "completed_zero": false
+      }
+    ]
+  }
+]
