@@ -11,6 +11,24 @@ from tensorfem.plate_patch_moment_basis import fixed_field_pressure_interval, re
 from tensorfem.plate_patch_plastic_limit import optimal_ridge_patch_upper_bound
 
 
+def virtual_work_errors(a,b,u,v,candidate,fraction):
+    """Check the certified moment field against four independent virtual displacements."""
+    cores=candidate["core_halfwidths_m"]
+    rectangles=candidate["redistribution_patches_m"]
+    x,wx=quadrature(a/2,u/2,[i for i,_ in cores]+[i/2 for i,_ in rectangles])
+    y,wy=quadrature(b/2,v/2,[i for _,i in cores]+[i/2 for _,i in rectangles])
+    x,y=x[None,:],y[:,None]
+    xx,yy,xy=moment_at(x,y,a,b,u,v,candidate)
+    errors=[]
+    for m,n in [(1,1),(3,1),(1,3),(3,5)]:
+        k,l=m*math.pi/a,n*math.pi/b
+        w=np.cos(k*x)*np.cos(l*y)
+        work=wy@(-(k*k*xx+l*l*yy)*w+2*k*l*xy*np.sin(k*x)*np.sin(l*y))@wx
+        load=4*candidate["pressure_Pa"]*np.sin(k*u/2)*np.sin(l*v/2)/(k*l)
+        errors.append(float(fraction*(work-load)))
+    return errors
+
+
 def study(directory, *, direct_fit=False, crossed_strips=False):
     base=json.loads((directory/"dh36-ridge-grid-crossed.json").read_text())[0]
     geometries=json.loads((directory/"dh36-affine-equilibrium-transfer.json").read_text())
@@ -47,19 +65,7 @@ def study(directory, *, direct_fit=False, crossed_strips=False):
         fraction=cert["fixed_field_lower_Pa"]/candidate["pressure_Pa"]
         lower=max(previous,cert["fixed_field_lower_Pa"])
         upper=optimal_ridge_patch_upper_bound(*args)["pressure"]
-        cores=candidate["core_halfwidths_m"]
-        rectangles=candidate["redistribution_patches_m"]
-        x,wx=quadrature(a/2,u/2,[i for i,_ in cores]+[i/2 for i,_ in rectangles])
-        y,wy=quadrature(b/2,v/2,[i for _,i in cores]+[i/2 for _,i in rectangles])
-        x,y=x[None,:],y[:,None]
-        xx,yy,xy=moment_at(x,y,a,b,u,v,candidate)
-        errors=[]
-        for m,n in [(1,1),(3,1),(1,3),(3,5)]:
-            k,l=m*math.pi/a,n*math.pi/b
-            w=np.cos(k*x)*np.cos(l*y)
-            work=wy@(-(k*k*xx+l*l*yy)*w+2*k*l*xy*np.sin(k*x)*np.sin(l*y))@wx
-            load=4*candidate["pressure_Pa"]*np.sin(k*u/2)*np.sin(l*v/2)/(k*l)
-            errors.append(float(fraction*(work-load)))
+        errors=virtual_work_errors(a,b,u,v,candidate,fraction)
         if max(map(abs,errors))>1e-7 or lower>upper*(1+1e-10):
             raise ArithmeticError("stretched plate exceeds upper bound or violates virtual work")
         rows.append(dict(plate_m=[a,b],patch_m=[u,v],scale=[sx,sy],swap_axes=case["swap_axes"],
