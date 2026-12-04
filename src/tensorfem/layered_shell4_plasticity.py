@@ -152,6 +152,7 @@ class LayeredShell4Step:
     state: LayeredShell4State
     iterations: int
     residual_norm: float
+    displacement_correction: torch.Tensor | None = None
 
 
 def _tensor_from_inplane(value: torch.Tensor, eps_zz: torch.Tensor) -> torch.Tensor:
@@ -438,11 +439,17 @@ def _element_dofs(conn: torch.Tensor) -> torch.Tensor:
 
 def assemble_layered_shell4(model: LayeredShell4Model, displacement: torch.Tensor,
                             committed: LayeredShell4State, *, geometric: bool = False,
-                            sparse_tangent: bool = False):
+                            sparse_tangent: bool = False, displacement_correction: torch.Tensor | None = None):
     """Assemble internal forces and a dense or coalesced COO Newton tangent."""
     model.validate()
     if displacement.shape != (model.n_dofs,):
         raise ValueError("wrong displacement vector length")
+    if displacement_correction is not None and (
+        displacement_correction.shape != displacement.shape
+        or displacement_correction.dtype != displacement.dtype
+        or displacement_correction.device != displacement.device
+    ):
+        raise ValueError("displacement correction must match the primary displacement")
     internal = torch.zeros_like(displacement)
     blocks, dofs = [], []
     if not sparse_tangent:
@@ -450,7 +457,15 @@ def assemble_layered_shell4(model: LayeredShell4Model, displacement: torch.Tenso
     stresses, trial = [], []
     for e, conn in enumerate(model.elements):
         ids = _element_dofs(conn)
-        force, stiffness, stress, points = element_response(model, e, displacement[ids],
+        values = displacement[ids]
+        if displacement_correction is not None:
+            # Translation is a null mode. Form element differences before
+            # adding the low part, so a large common displacement cannot erase it.
+            high = values.reshape(4, 6)
+            low = displacement_correction[ids].reshape(4, 6)
+            translation = (high[:, :3] - high[:1, :3]) + (low[:, :3] - low[:1, :3])
+            values = torch.cat((translation, high[:, 3:] + low[:, 3:]), dim=1).flatten()
+        force, stiffness, stress, points = element_response(model, e, values,
                 committed.points[e], geometric=geometric)
         internal.index_add_(0, ids, force)
         if sparse_tangent:
@@ -468,12 +483,15 @@ def solve_layered_shell4_increment(model: LayeredShell4Model, external_force: to
                                    load_factor: float, fixed_dofs: torch.Tensor,
                                    committed: LayeredShell4State, displacement: torch.Tensor,
                                    *, tolerance=1e-8, max_iterations=25,
-                                   geometric: bool = False, sparse_tangent: bool = False):
+                                   geometric: bool = False, sparse_tangent: bool = False, displacement_correction: torch.Tensor | None = None):
     """Full Newton load increment; committed history is immutable on failure.
 
     With geometric=True the element includes von Karman membrane strain,
     its virtual work, and the stress-dependent transverse tangent. This
     models moderate transverse slopes in the reference facet frame.
+    Supply a zero correction tensor to enable compensated increments. Keep
+    the returned displacement and correction together for subsequent assembly
+    or continuation. Both input tensors remain unchanged.
     """
     if sparse_tangent and model.nodes.device.type != "cpu":
         raise ValueError("sparse layered Shell4 direct solve requires a CPU model")
@@ -484,15 +502,17 @@ def solve_layered_shell4_increment(model: LayeredShell4Model, external_force: to
         equation = torch.full_like(mask, -1, dtype=torch.long)
         equation[free] = torch.arange(len(free), device=free.device)
     load = external_force.to(model.nodes)*load_factor; u = displacement.clone()
+    correction = displacement_correction.clone() if displacement_correction is not None else None
+    assembly_options = {} if correction is None else {"displacement_correction": correction}
     scale = max(float(torch.linalg.vector_norm(load[free])), 1.)
     for iteration in range(1, max_iterations+1):
         internal, tangent, stress, trial = assemble_layered_shell4(
-            model, u, committed, geometric=geometric, sparse_tangent=sparse_tangent)
+            model, u, committed, geometric=geometric, sparse_tangent=sparse_tangent, **assembly_options)
         residual = load-internal; norm = float(torch.linalg.vector_norm(residual[free]))
         if norm <= tolerance*scale:
             alpha = trial.midpoint_alpha
             return LayeredShell4Step(float(load_factor), u, internal-load, stress, alpha,
-                                     trial, iteration, norm)
+                                     trial, iteration, norm, correction)
         try:
             if sparse_tangent:
                 indices = equation[tangent.indices()]
@@ -504,7 +524,20 @@ def solve_layered_shell4_increment(model: LayeredShell4Model, external_force: to
                 increment = torch.linalg.solve(tangent[free][:, free], residual[free])
         except torch.linalg.LinAlgError as error:
             raise RuntimeError("layered Shell4 Newton tangent is singular") from error
-        u = u.index_add(0, free, increment)
+        if correction is None:
+            u = u.index_add(0, free, increment)
+        else:
+            # TwoSum recovers the rounding error in the displacement update.
+            prior = u[free]
+            total = prior + increment
+            part = total - prior
+            error = (prior - (total - part)) + (increment - part)
+            remainder = correction[free] + error
+            updated = total + remainder
+            # TwoSum again: near cancellation the remainder may exceed total.
+            part = updated - total
+            correction[free] = (total - (updated - part)) + (remainder - part)
+            u[free] = updated
     raise RuntimeError(f"layered Shell4 Newton failed after {max_iterations} iterations")
 
 

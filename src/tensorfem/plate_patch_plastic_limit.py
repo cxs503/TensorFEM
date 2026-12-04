@@ -894,6 +894,7 @@ class PatchPath:
     unload_steps_requested: int = 0
     unload_converged_steps: int = 0
     unload_failure: str | None = None
+    displacement_correction: torch.Tensor | None = None
 
     def _interpolate_crossing(self, attribute: str, threshold: float) -> float | None:
         previous: PatchPathPoint | None = None
@@ -1253,7 +1254,7 @@ def run_patch_plastic_path(a: float, b: float, t: float, *, young: float,
                            yield_bracket_Pa: float | None = None, sparse_tangent: bool = False,
                            shear_correction: float = 5.0 / 6.0,
                            max_deflection_factor: float | None = None,
-                           bisection_tolerance: float = 1e-3,
+                           bisection_tolerance: float = 1e-3, compensated_zero_load: bool = False,
                            geometric: bool = False,
                            inplane_restrained: bool = False) -> PatchPath:
     """Integrate the elastoplastic patch-loading path (adaptive load control).
@@ -1395,7 +1396,9 @@ def run_patch_plastic_path(a: float, b: float, t: float, *, young: float,
                     step = solve_layered_shell4_increment(
                         model, info["reference_load"], seg_end, info["fixed_dofs"],
                         state, u, tolerance=tolerance, max_iterations=max_iterations,
-                        geometric=geometric, sparse_tangent=sparse_tangent)
+                        geometric=geometric, sparse_tangent=sparse_tangent,
+                        **({"displacement_correction": torch.zeros_like(u)}
+                           if compensated_zero_load and seg_end == unload_to == 0. else {}))
                 except SparseBackendUnavailable:
                     raise
                 except RuntimeError:
@@ -1409,6 +1412,8 @@ def run_patch_plastic_path(a: float, b: float, t: float, *, young: float,
                 state, u = step.state, step.displacement
                 stress, alpha = _section_samples(step, model)
                 peak_ratio, critical_ratio, capacity_ratio = _section_capacity_check(stress, alpha, model)
+                if compensated_zero_load and seg_end == unload_to == 0.:
+                    path.displacement_correction = step.displacement_correction
                 path.unloading.append(PatchPathPoint(
                     load_factor=seg_end, centre_deflection=float(u[6 * centre + 2]),
                     max_alpha=float(torch.max(alpha)),
@@ -1444,7 +1449,7 @@ def plate_capacity_summary(a: float, b: float, t: float, *, young: float,
                            yield_bracket_Pa: float | None = None, sparse_tangent: bool = False,
                            geometric: bool = False,
                            inplane_restrained: bool = False,
-                           max_deflection_factor: float | None = None) -> dict:
+                           max_deflection_factor: float | None = None, compensated_zero_load: bool = False) -> dict:
     """Patch-pressure capacity of a plate panel at a service temperature.
 
     Returns the analytic elastic/yield-line bounds and the finite element path
@@ -1490,7 +1495,7 @@ def plate_capacity_summary(a: float, b: float, t: float, *, young: float,
                                   exact_thickness=exact_thickness, gauss_thickness=gauss_thickness, sparse_tangent=sparse_tangent,
                                   geometric=geometric,
                                   inplane_restrained=inplane_restrained,
-                                  max_deflection_factor=max_deflection_factor)
+                                  max_deflection_factor=max_deflection_factor, compensated_zero_load=compensated_zero_load)
     # Same-mesh elastic bias: the layered Shell4 element is not an exact thin-plate
     # element, so the transition point is reported both raw and normalised by the
     # element's own elastic surface-stress response (the "consistency regression

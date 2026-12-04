@@ -1,0 +1,113 @@
+{
+  "stiffness_N_m": 3205.1282051282055,
+  "rows": [
+    {
+      "translation_m": 0.0,
+      "prescribed_increment_m": 9.313225746154785e-10,
+      "sparse": false,
+      "measured_increment_m": 9.313225746154784e-10,
+      "iterations": 2,
+      "residual_N": -4.235164736271502e-22,
+      "rounded_residual_N": -4.235164736271502e-22
+    },
+    {
+      "translation_m": 0.0,
+      "prescribed_increment_m": 9.313225746154785e-10,
+      "sparse": true,
+      "measured_increment_m": 9.313225746154785e-10,
+      "iterations": 2,
+      "residual_N": 0.0,
+      "rounded_residual_N": 0.0
+    },
+    {
+      "translation_m": 0.0,
+      "prescribed_increment_m": -2.3283064365386963e-10,
+      "sparse": false,
+      "measured_increment_m": -2.328306436538696e-10,
+      "iterations": 2,
+      "residual_N": 1.0587911840678754e-22,
+      "rounded_residual_N": 1.0587911840678754e-22
+    },
+    {
+      "translation_m": 0.0,
+      "prescribed_increment_m": -2.3283064365386963e-10,
+      "sparse": true,
+      "measured_increment_m": -2.3283064365386963e-10,
+      "iterations": 2,
+      "residual_N": 0.0,
+      "rounded_residual_N": 0.0
+    },
+    {
+      "translation_m": 1073741824.0,
+      "prescribed_increment_m": 9.313225746154785e-10,
+      "sparse": false,
+      "measured_increment_m": 9.313225746154784e-10,
+      "iterations": 2,
+      "residual_N": -4.235164736271502e-22,
+      "rounded_residual_N": -2.985008251972688e-06
+    },
+    {
+      "translation_m": 1073741824.0,
+      "prescribed_increment_m": 9.313225746154785e-10,
+      "sparse": true,
+      "measured_increment_m": 9.313225746154785e-10,
+      "iterations": 2,
+      "residual_N": 0.0,
+      "rounded_residual_N": -2.985008251972688e-06
+    },
+    {
+      "translation_m": 1073741824.0,
+      "prescribed_increment_m": -2.3283064365386963e-10,
+      "sparse": false,
+      "measured_increment_m": -2.328306436538696e-10,
+      "iterations": 2,
+      "residual_N": 1.0587911840678754e-22,
+      "rounded_residual_N": 7.46252062993172e-07
+    },
+    {
+      "translation_m": 1073741824.0,
+      "prescribed_increment_m": -2.3283064365386963e-10,
+      "sparse": true,
+      "measured_increment_m": -2.3283064365386963e-10,
+      "iterations": 2,
+      "residual_N": 0.0,
+      "rounded_residual_N": 7.46252062993172e-07
+    },
+    {
+      "translation_m": -1073741824.0,
+      "prescribed_increment_m": 9.313225746154785e-10,
+      "sparse": false,
+      "measured_increment_m": 9.313225746154784e-10,
+      "iterations": 2,
+      "residual_N": -4.235164736271502e-22,
+      "rounded_residual_N": -2.985008251972688e-06
+    },
+    {
+      "translation_m": -1073741824.0,
+      "prescribed_increment_m": 9.313225746154785e-10,
+      "sparse": true,
+      "measured_increment_m": 9.313225746154785e-10,
+      "iterations": 2,
+      "residual_N": 0.0,
+      "rounded_residual_N": -2.985008251972688e-06
+    },
+    {
+      "translation_m": -1073741824.0,
+      "prescribed_increment_m": -2.3283064365386963e-10,
+      "sparse": false,
+      "measured_increment_m": -2.328306436538696e-10,
+      "iterations": 2,
+      "residual_N": 1.0587911840678754e-22,
+      "rounded_residual_N": 7.46252062993172e-07
+    },
+    {
+      "translation_m": -1073741824.0,
+      "prescribed_increment_m": -2.3283064365386963e-10,
+      "sparse": true,
+      "measured_increment_m": -2.3283064365386963e-10,
+      "iterations": 2,
+      "residual_N": 0.0,
+      "rounded_residual_N": 7.46252062993172e-07
+    }
+  ]
+}
