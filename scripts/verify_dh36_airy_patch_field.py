@@ -24,7 +24,7 @@ def potential(x, side, core):
     return value, -np.clip(x/core, -1., 1.), -inside.astype(float)/core
 
 
-def check(case):
+def check(case, *, exact_principal=False):
     a,b = case['plate_m']
     u,v = case['patch_m']
     strength, thick = 374.2e6, .020
@@ -32,7 +32,7 @@ def check(case):
     candidates = []
     for fx,fy,scale in product((.5, 2/3, .75, .8), (.5, 2/3, .75, .8), (0., 1/16, 1/12, .1, .125)):
         sx,sy,c = fx*u/2, fy*v/2, scale*u*v/8
-        p = airy_patch_lower_bound(a,b,thick,strength,(u,v),(sx,sy),c)['pressure']
+        p = airy_patch_lower_bound(a,b,thick,strength,(u,v),(sx,sy),c, exact_principal=exact_principal)['pressure']
         candidates.append((p,sx,sy,c))
     pressure,sx,sy,c = max(candidates)
     x,wx = axis(a,u,sx)
@@ -44,6 +44,22 @@ def check(case):
     xy = pressure*(np.clip(x,-u/2,u/2)*np.clip(y,-v/2,v/2)/2-c*fx*gy)
     mats = np.stack([np.stack([xx,xy],axis=-1),np.stack([xy,yy],axis=-1)],axis=-2)
     peak = float(np.max(abs(np.linalg.eigvalsh(mats)))/mp)
+    if exact_principal:
+        # Approach both sides of every material knot and evaluate actual tensors
+        # independently using LAPACK. Include regular interior samples as well.
+        def sample(side, load, core):
+            knots = np.unique([0., core, load/2, side/2])
+            return np.concatenate([lo+(hi-lo)*np.linspace(1e-10, 1-1e-10, 41)
+                                   for lo, hi in zip(knots, knots[1:])])
+        xs = sample(a,u,sx)[None,:]
+        ys = sample(b,v,sy)[:,None]
+        fv,fp,fpp = potential(xs,a,sx)
+        gv,gp,gpp = potential(ys,b,sy)
+        shear = pressure*(np.minimum(xs,u/2)*np.minimum(ys,v/2)/2-c*fp*gp)
+        tensor = np.stack([np.stack([pressure*c*fv*gpp,shear],axis=-1),
+                           np.stack([shear,pressure*c*fpp*gv],axis=-1)],axis=-2)
+        peak = float(np.max(abs(np.linalg.eigvalsh(tensor)))/mp)
+        np.testing.assert_allclose(peak, 1., atol=2e-9, rtol=0.)
     residuals = []
     for m,n in ((1,1),(3,1),(1,3),(3,5)):
         k,l = m*math.pi/a, n*math.pi/b
@@ -65,8 +81,9 @@ if __name__ == '__main__':
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('combined_bounds',type=Path)
     parser.add_argument('--check-against',type=Path)
+    parser.add_argument('--exact-principal',action='store_true')
     args = parser.parse_args()
-    rows = [check(case) for case in json.loads(args.combined_bounds.read_text())]
+    rows = [check(case, exact_principal=args.exact_principal) for case in json.loads(args.combined_bounds.read_text())]
     if args.check_against:
         for row, old in zip(rows,json.loads(args.check_against.read_text()),strict=True):
             if row.keys()!=old.keys():
