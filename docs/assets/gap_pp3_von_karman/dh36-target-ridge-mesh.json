@@ -1,0 +1,125 @@
+[
+  {
+    "plate_m": [
+      1.5,
+      1.0
+    ],
+    "patch_m": [
+      0.375,
+      0.5
+    ],
+    "ridge_axis": "y",
+    "end_distance_m": 0.4947941560914795,
+    "roof_upper_Pa": 2371799.816210048,
+    "static_lower_Pa": 2298531.608044008,
+    "levels": [
+      {
+        "level": 0,
+        "triangles": 74,
+        "upper_Pa": 2371799.816210074,
+        "lp_objective_Pa": 2371799.816210048,
+        "unit_work": 1.0,
+        "dihedral_residual": 5.858529633230113e-13
+      },
+      {
+        "level": 1,
+        "triangles": 444,
+        "upper_Pa": 2371799.816216798,
+        "lp_objective_Pa": 2371799.816210582,
+        "unit_work": 1.0,
+        "dihedral_residual": 4.6544095871585595e-10
+      },
+      {
+        "level": 2,
+        "triangles": 2664,
+        "upper_Pa": 2371799.8171804924,
+        "lp_objective_Pa": 2371799.8162011732,
+        "unit_work": 0.9999999999999999,
+        "dihedral_residual": 1.9199815125119535e-08
+      }
+    ],
+    "interval_percent": 3.0891396341836685
+  },
+  {
+    "plate_m": [
+      2.5,
+      1.0
+    ],
+    "patch_m": [
+      0.625,
+      0.5
+    ],
+    "ridge_axis": "x",
+    "end_distance_m": 1.1497863606460699,
+    "roof_upper_Pa": 1893796.4432159413,
+    "static_lower_Pa": 1667750.9698417934,
+    "levels": [
+      {
+        "level": 0,
+        "triangles": 74,
+        "upper_Pa": 1893796.4432160503,
+        "lp_objective_Pa": 1893796.4432159418,
+        "unit_work": 1.0,
+        "dihedral_residual": 8.41994146153527e-13
+      },
+      {
+        "level": 1,
+        "triangles": 444,
+        "upper_Pa": 1893796.4432162587,
+        "lp_objective_Pa": 1893796.4432159509,
+        "unit_work": 0.9999999999999993,
+        "dihedral_residual": 2.858006126750583e-12
+      },
+      {
+        "level": 2,
+        "triangles": 2664,
+        "upper_Pa": 1893796.4432490508,
+        "lp_objective_Pa": 1893796.4432158251,
+        "unit_work": 1.0000000000000004,
+        "dihedral_residual": 5.126454765623129e-10
+      }
+    ],
+    "interval_percent": 11.936101907039697
+  },
+  {
+    "plate_m": [
+      0.75,
+      2.4
+    ],
+    "patch_m": [
+      0.375,
+      0.6
+    ],
+    "ridge_axis": "y",
+    "end_distance_m": 1.0621410022626327,
+    "roof_upper_Pa": 3169279.0233314433,
+    "static_lower_Pa": 2358740.0833752505,
+    "levels": [
+      {
+        "level": 0,
+        "triangles": 74,
+        "upper_Pa": 3169279.0233314764,
+        "lp_objective_Pa": 3169279.0233314396,
+        "unit_work": 0.9999999999999999,
+        "dihedral_residual": 3.962231113197333e-13
+      },
+      {
+        "level": 1,
+        "triangles": 444,
+        "upper_Pa": 3169279.0233327956,
+        "lp_objective_Pa": 3169279.0233314424,
+        "unit_work": 1.0000000000000004,
+        "dihedral_residual": 2.0928247640622845e-11
+      },
+      {
+        "level": 2,
+        "triangles": 2664,
+        "upper_Pa": 3169279.0233931085,
+        "lp_objective_Pa": 3169279.0233314023,
+        "unit_work": 0.9999999999999999,
+        "dihedral_residual": 9.515323917129374e-10
+      }
+    ],
+    "interval_percent": 25.57486841610369
+  }
+]

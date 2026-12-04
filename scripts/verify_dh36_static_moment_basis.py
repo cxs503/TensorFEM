@@ -19,6 +19,31 @@ def quadrature(half_side, half_patch, widths):
     return np.r_[-x[::-1],x], np.r_[wx[::-1],wx]
 
 
+def moment_at(x, y, a, b, u, v, field):
+    """Evaluate the archived strip, twisting and self-equilibrated moments."""
+    cores = field['core_halfwidths_m']
+    subpatches = field.get('redistribution_patches_m', [])
+    def strip(x, span, width):
+        # Integrate curvature twice from the symmetry line, subtract end moment.
+        z=np.minimum(abs(x),width/2)
+        return z*z/2 + z*(abs(x)-z) - width*(2*span-width)/8
+    xx=field['x_strip_pressure_Pa']*strip(x,a,u)*(abs(y)<v/2)
+    yy=field['y_strip_pressure_Pa']*strip(y,b,v)*(abs(x)<u/2)
+    xy=field['twist_pressure_Pa']*np.clip(x,-u/2,u/2)*np.clip(y,-v/2,v/2)/2
+    shifts = field.get('normal_redistribution_N', np.zeros(len(cores)))
+    for (sx,sy),amplitude,shift in zip(cores,field['airy_amplitudes_N'],shifts,strict=True):
+        f,fx,fxx=potential(x,a,sx)
+        g,gy,gyy=potential(y,b,sy)
+        xx+=(amplitude+shift)*f*gyy
+        yy+=(amplitude-shift)*fxx*g
+        xy-=amplitude*fx*gy
+    for (width,height),(px,py) in zip(subpatches,field.get('strip_minus_twist_Pa',[]),strict=True):
+        xx += px*strip(x,a,width)*(abs(y)<height/2)
+        yy += py*strip(y,b,height)*(abs(x)<width/2)
+        xy -= (px+py)*np.clip(x,-width/2,width/2)*np.clip(y,-height/2,height/2)/2
+    return xx, yy, xy
+
+
 def check(previous, *, include_plate_scale=False, refine_directions=False, redistribute=False, support_regions=False, quarter_spans=False, initial_directions=48, inner_regions=False, fit_budget=None, relative_fit_tolerance=None, bisect_control_patches=False, use_previous_field=False, enrich_patch_cores=False, signed_load_components=False, normal_redistribution=False, cross_patch_extents=False, cross_core_extents=False):
     a,b=previous['plate_m']
     u,v=previous['patch_m']
@@ -63,24 +88,7 @@ def check(previous, *, include_plate_scale=False, refine_directions=False, redis
     x,wx=quadrature(a/2,u/2,[s for s,_ in cores]+[w/2 for w,_ in subpatches])
     y,wy=quadrature(b/2,v/2,[s for _,s in cores]+[h/2 for _,h in subpatches])
     x,y=x[None,:],y[:,None]
-    def strip(x, span, width):
-        # Integrate curvature twice from the symmetry line, subtract end moment.
-        z=np.minimum(abs(x),width/2)
-        return z*z/2 + z*(abs(x)-z) - width*(2*span-width)/8
-    xx=field['x_strip_pressure_Pa']*strip(x,a,u)*(abs(y)<v/2)
-    yy=field['y_strip_pressure_Pa']*strip(y,b,v)*(abs(x)<u/2)
-    xy=field['twist_pressure_Pa']*np.clip(x,-u/2,u/2)*np.clip(y,-v/2,v/2)/2
-    shifts = field.get('normal_redistribution_N', np.zeros(len(cores)))
-    for (sx,sy),amplitude,shift in zip(cores,field['airy_amplitudes_N'],shifts,strict=True):
-        f,fx,fxx=potential(x,a,sx)
-        g,gy,gyy=potential(y,b,sy)
-        xx+=(amplitude+shift)*f*gyy
-        yy+=(amplitude-shift)*fxx*g
-        xy-=amplitude*fx*gy
-    for (width,height),(px,py) in zip(subpatches,field.get('strip_minus_twist_Pa',[]),strict=True):
-        xx += px*strip(x,a,width)*(abs(y)<height/2)
-        yy += py*strip(y,b,height)*(abs(x)<width/2)
-        xy -= (px+py)*np.clip(x,-width/2,width/2)*np.clip(y,-height/2,height/2)/2
+    xx, yy, xy = moment_at(x, y, a, b, u, v, field)
     matrix=np.stack([np.stack([xx,xy],axis=-1),np.stack([xy,yy],axis=-1)],axis=-2)
     observed=float(np.max(abs(np.linalg.eigvalsh(matrix)))/(374.2e6*.020**2/4))
     work_errors=[]

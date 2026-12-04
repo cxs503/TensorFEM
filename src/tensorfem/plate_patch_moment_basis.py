@@ -330,3 +330,186 @@ def fixed_field_pressure_interval(a, b, thickness, yield_stress, patch, field, *
     return dict(moment_lower_N=lower, moment_upper_N=upper, fixed_field_lower_Pa=load*mp/upper,
                 fixed_field_upper_Pa=load*mp/lower if lower > 0 else None, subdivisions=count,
                 relative_interval=1 - lower/upper)
+
+
+def refit_ridge_moment_field(a, b, thickness, yield_stress, patch, field, ridge_end_distance):
+    """Fit balanced moment modes along a diagonal of a simply supported Johansen plate.
+
+    Retain a multiple of the supplied field. Release both strip load amplitudes
+    and add Airy and normal redistribution modes whose knots lie along the
+    diagonal outside the central load. The LP proposes fields; the maximum
+    absolute principal moment of all Bernstein tensors certifies each one.
+    """
+    from scipy.optimize import linprog
+
+    u, v = patch
+    d = ridge_end_distance
+    if not (0 < u <= a and 0 < v <= b and 0 < d <= a/2):
+        raise ValueError("invalid plate, central load or ridge end distance")
+    mp = plastic_moment(thickness, yield_stress)
+    cores = list(map(tuple, field["core_halfwidths_m"]))
+    rectangles = list(map(tuple, field.get("redistribution_patches_m", ())))
+    exit_fraction = max(0., min((u/2 - (a/2-d))/d, v/b))
+    # A full-plate load has no unloaded diagonal. In that case sample the whole
+    # diagonal, without repeating a corner or appending duplicate variables.
+    start = 0. if exit_fraction >= 1. else exit_fraction
+    ids = []
+    for t in np.linspace(start, 1., 7)[1:-1]:
+        core = (a/2-d+t*d, t*b/2)
+        if core not in cores:
+            cores.append(core)
+        ids.append(cores.index(core))
+    controls = _moment_controls(a, b, u, v, cores, rectangles, bisect=True, normal_redistribution=True)
+    seed = _seed_coefficients(field, cores, rectangles, True, True) / mp
+    columns = [1, 2] + [3+i for i in ids] + [controls.shape[-1]-len(cores)+i for i in ids]
+    reduced = np.concatenate(((controls@seed)[:,:,None], controls[:,:,columns]), axis=2)
+    del controls
+    def principal_radius(tensors):
+        xx, yy, xy = tensors.T
+        return (np.abs(xx+yy) + np.hypot(xx-yy, 2*xy))/2
+
+    seed_peak = principal_radius(reduced[:,:,0]).max()
+    best = seed / seed_peak
+    best_load = best[:3].sum()
+    load = np.zeros(reduced.shape[2])
+    load[:3] = (seed[:3].sum(), 1., 1.)
+    angles = np.arange(6)*np.pi/6
+    axes = np.column_stack((np.cos(angles)**2, np.sin(angles)**2, np.sin(2*angles)))
+    initial = (axes @ reduced).reshape(-1, len(load))
+    matrix = np.unique(np.concatenate((initial, -initial)), axis=0)
+    for _ in range(15):
+        fit = linprog(-load, A_ub=matrix, b_ub=np.ones(len(matrix)),
+                      bounds=[(0., None)] + [(None, None)]*(len(load)-1), method="highs")
+        if not fit.success:
+            raise ArithmeticError(f"ridge moment fit failed: {fit.message}")
+        tensors = reduced @ fit.x
+        radius = principal_radius(tensors)
+        peak = float(radius.max())
+        if not math.isfinite(peak) or peak <= 0:
+            raise ArithmeticError("invalid ridge field for spectral certification")
+        feasible = -fit.fun/peak
+        if feasible > best_load:
+            best = seed*fit.x[0]
+            best[columns] += fit.x[1:]
+            best /= peak
+            best_load = feasible
+        active = radius > 1. + 1e-9
+        if -fit.fun <= best_load*(1. + 1e-8) or not np.any(active):
+            break
+        matrix = np.vstack((matrix, _principal_cuts(reduced[active], *tensors[active].T)))
+    coeff = mp*best
+    return _ridge_field_from_coefficients(coeff, cores, rectangles)
+
+
+def _ridge_field_from_coefficients(coeff, cores, rectangles):
+    end_airy = 3+len(cores)
+    end_strips = end_airy+2*len(rectangles)
+    return dict(pressure_Pa=float(coeff[:3].sum()), twist_pressure_Pa=float(coeff[0]),
+                x_strip_pressure_Pa=float(coeff[1]), y_strip_pressure_Pa=float(coeff[2]),
+                core_halfwidths_m=cores, airy_amplitudes_N=coeff[3:end_airy].tolist(),
+                redistribution_patches_m=rectangles,
+                strip_minus_twist_Pa=coeff[end_airy:end_strips].reshape(-1,2).tolist(),
+                normal_redistribution_N=coeff[end_strips:].tolist())
+
+def refit_equilibrated_coefficients(a, b, thickness, yield_stress, patch, field, *,
+                                    coefficient_step=.05, iterations=30, additional_core_halfwidths=()):
+    """Refit all archived pressure and self-equilibrated modes in a bounded LP step.
+
+    Additional cores extend the seed field with zero initial amplitudes.
+    Bound each coefficient increment after normalising its maximum Bernstein
+    tensor entry. Only violated principal-axis inequalities are added to the
+    relaxation. Exact spectral rescaling over all controls certifies candidates.
+    """
+    from scipy.optimize import linprog
+
+    if not math.isfinite(coefficient_step) or coefficient_step <= 0 or type(iterations) is not int or iterations < 1:
+        raise ValueError("expected a positive coefficient step and iteration count")
+    u, v = patch
+    if not (0 < u <= a and 0 < v <= b):
+        raise ValueError("expected a positive pressure patch within the plate")
+    mp = plastic_moment(thickness, yield_stress)
+    cores = list(map(tuple, field["core_halfwidths_m"]))
+    for sx, sy in additional_core_halfwidths:
+        if (sx, sy) not in cores:
+            cores.append((sx, sy))
+    rectangles = list(map(tuple, field.get("redistribution_patches_m", ())))
+    if any(not (0 < x <= a/2 and 0 < y <= b/2) for x,y in cores) or any(
+            not (0 < x <= a and 0 < y <= b) for x,y in rectangles):
+        raise ValueError("all moment modes must fit the plate")
+    controls = _moment_controls(a,b,u,v,cores,rectangles,bisect=True,normal_redistribution=True)
+    seed = _seed_coefficients(field,cores,rectangles,True,True)/mp
+    def radii(tensors):
+        xx, yy, xy = tensors.T
+        return (abs(xx+yy)+np.hypot(xx-yy, 2*xy))/2
+
+    tensors = controls @ seed
+    radius = radii(tensors)
+    peak = radius.max()
+    if not math.isfinite(peak) or peak <= 0:
+        raise ValueError("the seed moment field must have positive finite strength")
+    scales = np.max(abs(controls), axis=(0,1))
+    scales[scales == 0] = 1.
+    controls /= scales
+    base = seed*scales/peak
+    load = np.zeros_like(seed)
+    load[:3] = mp/scales[:3]
+    best = base.copy()
+    active = radius >= .999*peak
+    matrix = _principal_cuts(controls[active], *tensors[active].T)
+    for _ in range(iterations):
+        result = linprog(-load/load.max(), A_ub=matrix, b_ub=1-matrix@base,
+                         bounds=(-coefficient_step, coefficient_step), method="highs")
+        if not result.success:
+            raise ArithmeticError(f"equilibrium coefficient fit failed: {result.message}")
+        trial = base + result.x
+        tensors = controls @ trial
+        radius = radii(tensors)
+        peak = radius.max()
+        if not math.isfinite(peak) or peak <= 0:
+            raise ArithmeticError("invalid moment controls in fitted field")
+        feasible = trial/peak
+        if load @ feasible > load @ best:
+            best = feasible
+        if load @ trial <= (load @ best)*(1+1e-6):
+            break
+        active = np.flatnonzero(radius > 1+1e-9)
+        if not len(active):
+            break
+        # Limit rows per iteration, while checking every control for feasibility.
+        active = active[np.argsort(radius[active])[-256:]]
+        matrix = np.vstack((matrix, _principal_cuts(controls[active], *tensors[active].T)))
+    return _ridge_field_from_coefficients(mp*best/scales, cores, rectangles)
+
+
+def transfer_equilibrium_field(field, scale_x, scale_y, *, swap_axes=False):
+    """Carry an equilibrated field and its centred patch to a stretched rectangle.
+
+    Swap x and y first if requested. For D=diag(scale_x,scale_y) the new
+    moment tensor is D M D^T at the mapped location, leaving div div M and
+    thus the applied pressure unchanged. Yield must be certified again.
+    Returns physical coefficients only, since fit diagnostics are geometry-specific.
+    """
+    if not all(math.isfinite(s) and s > 0 for s in (scale_x, scale_y)):
+        raise ValueError("expected positive finite coordinate scales")
+    cores = list(map(tuple, field["core_halfwidths_m"]))
+    rectangles = list(map(tuple, field.get("redistribution_patches_m", ())))
+    normal = "normal_redistribution_N" in field
+    values = _seed_coefficients(field, cores, rectangles, True, normal)
+    pressure_x, pressure_y = values[1:3]
+    def dimensions(pairs):
+        if swap_axes:
+            pairs = [(y,x) for x,y in pairs]
+        return [(scale_x*x,scale_y*y) for x,y in pairs]
+    area_scale = scale_x*scale_y
+    result = dict(pressure_Pa=float(sum(values[:3])), twist_pressure_Pa=float(values[0]),
+                  x_strip_pressure_Pa=float(pressure_y if swap_axes else pressure_x),
+                  y_strip_pressure_Pa=float(pressure_x if swap_axes else pressure_y),
+                  core_halfwidths_m=dimensions(cores),
+                  airy_amplitudes_N=(values[3:3+len(cores)]*area_scale).tolist())
+    if rectangles:
+        strip = np.asarray(field["strip_minus_twist_Pa"])
+        result.update(redistribution_patches_m=dimensions(rectangles),
+                      strip_minus_twist_Pa=(strip[:,::-1] if swap_axes else strip).tolist())
+    if normal:
+        result["normal_redistribution_N"] = (values[-len(cores):]*area_scale*(-1 if swap_axes else 1)).tolist()
+    return result

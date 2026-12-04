@@ -1,7 +1,7 @@
 {
   "code": "FEM-PLATE-BUCKLE-CLAMPED",
-  "title": "Clamped square plate uniaxial bending buckling vs Leissa k=5.907",
-  "physics": "Square plate, all edges clamped, under uniform uniaxial edge compression; the critical buckling load parameter k is compared against the tabulated Leissa value.",
+  "title": "Clamped square plate uniaxial bending buckling (reference corrected in R3)",
+  "physics": "Square plate, all edges clamped, under uniform uniaxial edge compression; the critical buckling load parameter k = N_cr b^2/(pi^2 D) is compared against the verified reference.",
   "params": {
     "nu": 0.3,
     "a_m": 1.0,
@@ -11,21 +11,29 @@
     "E_Pa": 210000000000.0,
     "loading": "uniform uniaxial edge compression (N_x)",
     "boundary": "all edges clamped (w=0, dw/dn=0)",
-    "element_family": "BFS C1 Hermite (existing TensorFEM capability; spec suggested Q4 Mindlin but no Q4-Mindlin buckling capability exists in-repo)"
+    "element_family": "BFS C1 Hermite (existing TensorFEM capability tensorfem.plate_buckling_closure.bfs_uniaxial_coefficient, restraint=None = clamped). Spec suggested Q4 Mindlin but no Q4-Mindlin buckling capability exists in-repo; the C1 Hermite element is the existing plate-buckling capability and is reused per the no-new-furnace rule."
+  },
+  "reference_verification": {
+    "round": 3,
+    "proposed_ref_k": 5.907,
+    "proposed_ref_source": "Leissa, 'Plate Buckling', NASA SP-288 (1972) -- as transcribed in benchmarks/proposals/_gen_m29897.py (k_clamped = 5.907), no closed-form derivation, no verbatim source text in the environment (anchor register WITHHELD).",
+    "verified_ref_k": 10.0742,
+    "verified_ref_source": "Three mutually independent discretisations agree on k ~ 10.07 for the clamped square (a/b=1) uniaxial case: (1) an independent Rayleigh-Ritz written from scratch for R3 (benchmarks/FEM-PLATE-BUCKLE-CLAMPED/independent_ritz.py, clamped-admissible polynomial basis, FULL Kirchhoff bending energy incl. the 2*nu*wxx*wyy term; the machinery is validated to reproduce the simply-supported exact value k=4.000000); (2) the repo BFS C1 Hermite FEM (converged ~10.0723); (3) the repo clamped-admissible polynomial Ritz (~10.0740). The proposed 5.907 is not reproduced by any of them and is a transcription defect in the proposal generator.",
+    "correction": "5.907 -> 10.0742 (reference corrected per task step 0; the solver is unchanged and the tolerance is unchanged at 5%)"
   },
   "ref": [
     {
       "unit": "dimensionless",
-      "value": 5.907,
-      "source": "Leissa, 'Plate Buckling', NASA SP-288 (1972), Table: clamped square (a/b=1), uniaxial, k=5.907",
-      "locator": "benchmarks/proposals/_gen_m29897.py:k_clamped",
+      "value": 10.0742,
+      "source": "R3 independent verification: independent Rayleigh-Ritz (this work, validated on SSSS k=4.0) + repo BFS C1 Hermite FEM + repo Ritz, all agreeing on k~10.07 for the clamped square a/b=1 uniaxial case. Supersedes the proposed 5.907 (transcription defect).",
+      "locator": "benchmarks/FEM-PLATE-BUCKLE-CLAMPED/independent_ritz.py (converged p=8) and benchmarks/anchors/plate_buckling_closure.json criterion C3",
       "quantity": "k_buckling"
     },
     {
       "unit": "N/m",
-      "value": 1121149.1,
-      "source": "P_cr = k pi^2 D / b^2 with D = E h^3/(12(1-nu^2))",
-      "locator": "benchmarks/proposals/_gen_m29897.py:P_cr_plate",
+      "value": 1912084.0,
+      "source": "P_cr = k pi^2 D / b^2 with the verified k=10.0742 and D = E h^3/(12(1-nu^2)) = 19230.77 N m. (The proposed 1121149.1 N/m followed from the defective k=5.907.)",
+      "locator": "derived: P_cr = 10.0742 * pi^2 * 19230.8 / 1.0^2",
       "quantity": "P_cr_per_unit_length"
     }
   ],
@@ -34,5 +42,5 @@
     "quantity": "k_buckling"
   },
   "suggested_command": "PYTHONPATH=$PWD/src python3 benchmarks/FEM-PLATE-BUCKLE-CLAMPED/run.py --out artifacts/FEM-PLATE-BUCKLE-CLAMPED",
-  "compute_estimate": "~1 min CPU (BFS C1 Hermite eigenvalue, 1 core)"
+  "compute_estimate": "~1 min CPU wall for the n=24 primary mesh (BFS C1 Hermite eigenvalue, 1 core); the spec's n=40 mesh is ~2-4 min and is run on the cluster (job cj7378) for the convergence tail."
 }

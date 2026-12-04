@@ -24,3 +24,5 @@ python -m pytest -q tests/test_plate_mechanism_lp_bound.py
 ```
 
 [工况与全部区间](assets/gap_pp3_von_karman/dh36-fixed-field-interval.json) · [初始平衡场](DH36-CROSSED-PATCH-EXTENTS.md)
+
+[按铰线核对静力场和运动学上界之间的差距](DH36-HINGE-WORK-GAP.md)

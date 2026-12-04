@@ -454,3 +454,23 @@ def test_crossed_potential_cores_keep_seed_order_and_rescale():
     assert len(set(new)) == len(new) == 16
     assert updated["initial_field_pressure_Pa"] == pytest.approx(initial["pressure_Pa"])
     assert updated["pressure_Pa"] >= initial["pressure_Pa"]*(1-1e-12)
+
+
+@pytest.mark.parametrize("level", [0,1])
+def test_rotated_ridge_preserves_upper_bound_and_returns_physical_coordinates(level):
+    from scripts.plate_mechanism_lp_bound import ridge_mechanism_upper_bound
+
+    old = ridge_mechanism_upper_bound(2.4,.75,1.,(.6,.375),.7,levels=level,fit_patch_edges=True)
+    rotated = ridge_mechanism_upper_bound(.75,2.4,1.,(.375,.6),.7,levels=level,
+                                          fit_patch_edges=True,ridge_axis="y")
+    assert rotated["pressure"] == pytest.approx(old["pressure"],rel=1e-10)
+    np.testing.assert_allclose(rotated["nodes"].max(axis=0),[.75,2.4])
+    assert any(np.allclose(point,[.375,.7]) for point in rotated["nodes"])
+
+
+def test_ridge_end_distance_is_checked_against_selected_axis():
+    from scripts.plate_mechanism_lp_bound import ridge_mechanism_upper_bound
+    with pytest.raises(ValueError,match="dimensions"):
+        ridge_mechanism_upper_bound(2.4,.75,1.,(.6,.375),.7,ridge_axis="y")
+    with pytest.raises(ValueError,match="axis"):
+        ridge_mechanism_upper_bound(2.4,.75,1.,(.6,.375),.1,ridge_axis="z")

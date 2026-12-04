@@ -1,0 +1,86 @@
+[
+  {
+    "plate_m": [
+      2.0,
+      1.0
+    ],
+    "patch_m": [
+      0.5,
+      0.5
+    ],
+    "lower_field_Pa": 1959638.4083320075,
+    "retained_lower_Pa": 1959638.4083320086,
+    "upper_Pa": 2048944.7109824063,
+    "work_area_m2": 0.18428917575580406,
+    "work_gap_components": {
+      "diagonals_inside_Pa": 5187.659603456868,
+      "diagonals_outside_Pa": 83926.62740180743,
+      "ridge_inside_Pa": 192.01564513497746,
+      "ridge_outside_Pa": 0.0
+    },
+    "closure_Pa": 4.656612873077393e-10
+  },
+  {
+    "plate_m": [
+      2.0,
+      1.0
+    ],
+    "patch_m": [
+      2.0,
+      1.0
+    ],
+    "lower_field_Pa": 524836.2693312635,
+    "retained_lower_Pa": 524836.2693312635,
+    "upper_Pa": 529146.3049704833,
+    "work_area_m2": 0.7828707295040069,
+    "work_gap_components": {
+      "diagonals_inside_Pa": 4160.072136589942,
+      "diagonals_outside_Pa": 0.0,
+      "ridge_inside_Pa": 149.9635026298542,
+      "ridge_outside_Pa": 0.0
+    },
+    "closure_Pa": -5.4569682106375694e-12
+  },
+  {
+    "plate_m": [
+      1.0,
+      1.0
+    ],
+    "patch_m": [
+      1.0,
+      1.0
+    ],
+    "lower_field_Pa": 895610.5936413248,
+    "retained_lower_Pa": 898080.0,
+    "upper_Pa": 898080.0,
+    "work_area_m2": 0.3333333333333333,
+    "work_gap_components": {
+      "diagonals_inside_Pa": 2469.4063586754323,
+      "diagonals_outside_Pa": 0.0,
+      "ridge_inside_Pa": 0.0,
+      "ridge_outside_Pa": 0.0
+    },
+    "closure_Pa": 2.1600499167107046e-10
+  },
+  {
+    "plate_m": [
+      2.0,
+      1.0
+    ],
+    "patch_m": [
+      1.0,
+      0.25
+    ],
+    "lower_field_Pa": 1877051.1846418516,
+    "retained_lower_Pa": 1877051.1846418546,
+    "upper_Pa": 1902762.7207124373,
+    "work_area_m2": 0.21143652680386085,
+    "work_gap_components": {
+      "diagonals_inside_Pa": 4133.689257711496,
+      "diagonals_outside_Pa": 21455.04630366293,
+      "ridge_inside_Pa": 122.80050921117957,
+      "ridge_outside_Pa": 0.0
+    },
+    "closure_Pa": -1.127773430198431e-10
+  }
+]
