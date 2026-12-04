@@ -1,0 +1,46 @@
+{
+  "code": "FEM-ROTATING-DISK",
+  "title": "Rotating annular disk under centrifugal body force: hoop/radial stress and radial displacement vs Timoshenko-Goodier Sec. 32 closed form",
+  "physics": "A thin rotating annular disk (free rims, plane stress) under a linear centrifugal body force b = rho omega^2 (x, y, 0); the hoop and radial stress profiles and the radial displacement are compared against the Timoshenko & Goodier (3rd ed.) Sec. 32 closed form. This is the first body-force (volume-load) correctness case in the registry, complementing the existing surface-traction cases.",
+  "params": {
+    "nu": 0.3,
+    "rpm": 3000.0,
+    "E_Pa": 200000000000.0,
+    "mesh": "ladder (8,4,1)/(16,8,2)/(32,16,2)/(64,32,2) radial x angular x layers; the (16,8,2) mesh is already within the 3% gate",
+    "rho_kg_m3": 7850.0,
+    "omega_rad_s": 314.1592653589793,
+    "thickness_m": 0.02,
+    "element_family": "HEX8 2x2x2 full integration, quarter-annulus mid-plane symmetry",
+    "inner_radius_m": 0.5,
+    "outer_radius_m": 1.0
+  },
+  "ref": [
+    {
+      "unit": "Pa",
+      "value": 673076177.6405408,
+      "source": "Timoshenko & Goodier, 'Theory of Elasticity', 3rd ed. (1970), Sec. 32: closed-form hoop stress at the bore of a rotating annular disk (peak location)",
+      "locator": "src/tensorfem/rotating_disk.py:RotatingDisk.sigma_peak (r_in=0.5 m, r_out=1.0 m, omega=314.159 rad/s)",
+      "quantity": "sigma_theta_peak_bore"
+    },
+    {
+      "unit": "Pa",
+      "value": 438024064.0,
+      "source": "Timoshenko & Goodier, Sec. 32: closed-form hoop stress at the mid-radius r = 0.75 m",
+      "locator": "src/tensorfem/rotating_disk.py:RotatingDisk.sigma_theta (r=0.75 m)",
+      "quantity": "sigma_theta_mid"
+    },
+    {
+      "unit": "m",
+      "value": 0.0015552024124190211,
+      "source": "Timoshenko & Goodier, Sec. 32: closed-form radial displacement at the mid-radius r = 0.75 m",
+      "locator": "src/tensorfem/rotating_disk.py:RotatingDisk.u_r (r=0.75 m)",
+      "quantity": "u_r_mid"
+    }
+  ],
+  "tolerance": {
+    "rel_tol": 0.03,
+    "quantity": "sigma_theta_peak_bore"
+  },
+  "suggested_command": "OMP_NUM_THREADS=4 PYTHONPATH=$PWD/src python3 benchmarks/FEM-ROTATING-DISK/run.py --out artifacts/FEM-ROTATING-DISK",
+  "compute_estimate": "~4 min CPU (HEX8 quarter-annulus ladder, (8,4,1)-(64,32,2), 4 cores)"
+}
