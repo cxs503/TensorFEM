@@ -24,3 +24,5 @@ python -m pytest -q tests/test_dh36_ridge_moment_refit.py tests/test_plate_patch
 ```
 
 [原基底计算](assets/gap_pp3_von_karman/dh36-ridge-grid-control.json) · [交叉基底计算](assets/gap_pp3_von_karman/dh36-ridge-grid-crossed.json)
+
+[对照两轴的屋脊运动学上界](DH36-AXIS-AWARE-RIDGE.md)

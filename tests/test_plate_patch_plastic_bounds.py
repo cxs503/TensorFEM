@@ -231,3 +231,20 @@ def test_sine_patch_work_resolves_subcell_and_off_grid_widths():
         patch = johansen_twist_upper_bound(A, B, T, SY, (u, v), quadrature=16)
         ratio = math.sin(math.pi * u / 2) * math.sin(math.pi * v / 2)
         assert patch["pressure"] * ratio == pytest.approx(full["pressure"])
+
+
+def test_axis_aware_ridge_recovers_rotated_rectangle_and_uniform_square():
+    from tensorfem.plate_patch_plastic_limit import optimal_ridge_patch_upper_bound
+
+    x = optimal_ridge_patch_upper_bound(2.,1.,T,SY,(.5,.5))
+    y = optimal_ridge_patch_upper_bound(1.,2.,T,SY,(.5,.5))
+    assert (x["ridge_axis"],y["ridge_axis"]) == ("x","y")
+    assert x["pressure"] == pytest.approx(y["pressure"],rel=1e-12)
+    assert x["ridge_end_distance"] == pytest.approx(y["ridge_end_distance"],rel=1e-12)
+    square = optimal_ridge_patch_upper_bound(1.,1.,T,SY,(1.,1.))
+    assert square["pressure"] == pytest.approx(24*SY*T*T/4,rel=1e-12)
+    bracket = plastic_bound_bracket(2.,1.,T,SY,(.5,.5),optimize_ridge=True)
+    assert bracket["upper_yield_line"] == x["pressure"]
+    assert bracket["tightest_admissible_upper"] <= x["pressure"]
+    with pytest.raises(ValueError):
+        optimal_ridge_patch_upper_bound(1.,1.,T,SY,(1.5,.25))
