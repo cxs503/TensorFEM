@@ -64,16 +64,17 @@ def _principal_cuts(controls, xx, yy, xy):
 
 def _seed_coefficients(field, cores, subpatches):
     """Read the physical amplitudes only after checking their basis and shapes."""
-    if list(map(tuple, field["core_halfwidths_m"])) != list(map(tuple, cores)) or (
+    seed_cores = list(map(tuple, field["core_halfwidths_m"]))
+    if not seed_cores or seed_cores != list(map(tuple, cores[:len(seed_cores)])) or (
             list(map(tuple, field.get("redistribution_patches_m", ()))) != list(map(tuple, subpatches))):
         raise ValueError("initial field must use the same potential cores and redistribution rectangles")
     loads = np.array([field[k] for k in ("twist_pressure_Pa","x_strip_pressure_Pa","y_strip_pressure_Pa")])
     airy = np.asarray(field["airy_amplitudes_N"])
     strip = np.asarray(field.get("strip_minus_twist_Pa", ()))
-    if loads.shape != (3,) or airy.shape != (len(cores),) or (
+    if loads.shape != (3,) or airy.shape != (len(seed_cores),) or (
             strip.shape != (len(subpatches), 2) and not (not subpatches and strip.shape == (0,))):
         raise ValueError("initial field has the wrong number of amplitudes")
-    values = np.concatenate((loads, airy, strip.ravel())).astype(float)
+    values = np.concatenate((loads, airy, np.zeros(len(cores)-len(seed_cores)), strip.ravel())).astype(float)
     if not np.isfinite(values).all() or np.any(loads < 0.) or not loads.sum() > 0.:
         raise ValueError("initial field needs finite amplitudes and nonnegative pressure components of positive sum")
     return values
@@ -82,7 +83,7 @@ def _seed_coefficients(field, cores, subpatches):
 def static_patch_moment_basis(a, b, thickness, yield_stress, patch, *, include_plate_scale=False,
                               refine_directions=False, redistribution_patches=(), certified_fit_budget=None,
                               initial_directions=48, relative_fit_tolerance=None, bisect_control_patches=False,
-                              initial_field=None):
+                              initial_field=None, additional_core_halfwidths=()):
     """Certify a collapse-pressure lower bound using stripes, twist and equilibrated potentials.
 
     The plate is simply supported on all sides with corners held down. All
@@ -106,6 +107,9 @@ def static_patch_moment_basis(a, b, thickness, yield_stress, patch, *, include_p
     tensors on the current controls, rescale it to the current yield moment
     and initialize the LP with its supporting principal directions. A
     selected_fit of -1 denotes the recertified initial field.
+    additional_core_halfwidths appends equilibrated product potentials with
+    the supplied (x,y) half-widths in metres. Prior fields may omit trailing
+    cores, whose seed amplitudes are then zero.
     """
     from scipy.optimize import linprog
 
@@ -132,6 +136,11 @@ def static_patch_moment_basis(a, b, thickness, yield_stress, patch, *, include_p
         if v < b:
             widths_y.extend(((v+b)/4, b/2))
     cores = list(product(widths_x, widths_y))
+    for sx,sy in additional_core_halfwidths:
+        if not (0. < sx <= a/2 and 0. < sy <= b/2):
+            raise ValueError("additional core half-widths must be positive and within the plate")
+        if (sx,sy) not in cores:
+            cores.append((sx,sy))
     subpatches = list(redistribution_patches)
     for width,height in subpatches:
         if not (0 < width <= a and 0 < height <= b):

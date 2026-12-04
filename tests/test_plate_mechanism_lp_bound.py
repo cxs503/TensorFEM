@@ -301,3 +301,18 @@ def test_initial_moment_field_recertifies_against_new_strength_and_ignores_claim
         static_patch_moment_basis(*args, initial_field=dict(seed, airy_amplitudes_N=[]), **options)
     with pytest.raises(ValueError, match='budget'):
         static_patch_moment_basis(*args, initial_field=seed)
+
+def test_extending_potential_basis_preserves_seed_lower_bound():
+    from tensorfem.plate_patch_moment_basis import static_patch_moment_basis
+
+    args = (2.,1.,.02,374.2e6,(.5,.25))
+    opts = dict(initial_directions=6, refine_directions=True, certified_fit_budget=1)
+    original = static_patch_moment_basis(*args, **opts)
+    extended = static_patch_moment_basis(*args, **opts, initial_field=original,
+                                         additional_core_halfwidths=[(.125,.0625),(.125,.0625)])
+    assert len(extended['airy_amplitudes_N']) == len(original['airy_amplitudes_N'])+1
+    assert extended['initial_field_pressure_Pa'] >= original['pressure_Pa']*(1.-1e-12)
+    assert extended['pressure_Pa'] >= extended['initial_field_pressure_Pa']*(1.-1e-12)
+    for size in ((0.,.25),(1.01,.1),(.5,float('nan'))):
+        with pytest.raises(ValueError, match='half-widths'):
+            static_patch_moment_basis(*args, **opts, additional_core_halfwidths=[size])
