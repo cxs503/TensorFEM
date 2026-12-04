@@ -1,0 +1,42 @@
+{
+  "code": "FEM-BEAM-PLASTIC-BEND",
+  "title": "Elasto-plastic rectangular beam bending: first-yield & fully-plastic moment vs closed form",
+  "physics": "Rectangular beam under end moment, elastic-perfectly-plastic (J2/von Mises); the first-yield moment and the fully-plastic (limit) moment are compared against closed forms.",
+  "params": {
+    "nu": 0.3,
+    "E_Pa": 210000000000.0,
+    "loading": "end moment, displacement/rotation controlled into full plasticity",
+    "sigma_y_Pa": 250000000.0,
+    "constitutive": "J2 von Mises, elastic-perfectly-plastic, associative flow",
+    "cross_section": "rectangular 0.10 (b) x 0.20 (h) m",
+    "element_family": "Q4 plane-stress (uniaxial beam; see notes on the plane-strain-strip suggestion)",
+    "length_m": 0.5,
+    "hardening_Pa": 0.0
+  },
+  "ref": [
+    {
+      "unit": "N m",
+      "value": 166666.7,
+      "source": "Johnson, 'Plasticity for Structural Engineers' (1971): M_y = sigma_y b h^2 / 6",
+      "quantity": "M_y_first_yield"
+    },
+    {
+      "unit": "N m",
+      "value": 250000.0,
+      "source": "Johnson (1971): M_p = sigma_y b h^2 / 4 (rectangular section)",
+      "quantity": "M_p_fully_plastic"
+    },
+    {
+      "unit": "dimensionless",
+      "value": 1.5,
+      "source": "M_p / M_y = 1.5 for a rectangular section (exact)",
+      "quantity": "shape_factor"
+    }
+  ],
+  "tolerance": {
+    "rel_tol": 0.02,
+    "quantity": "M_p_fully_plastic"
+  },
+  "suggested_command": "PYTHONPATH=$PWD/src python3 benchmarks/FEM-BEAM-PLASTIC-BEND/run.py --out artifacts/FEM-BEAM-PLASTIC-BEND",
+  "compute_estimate": "~3 min CPU (Q4 strip, arc-length into full plasticity, 1 core)"
+}

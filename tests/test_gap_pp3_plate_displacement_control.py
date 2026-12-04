@@ -345,3 +345,27 @@ def test_gauss_fibers_supply_loaded_and_unloaded_diagnostics():
               for fiber in layer.quadrature_points]
     assert path.unloading[-1].max_alpha == pytest.approx(max(float(f.alpha) for f in fibers))
     assert path.loading[-1].max_surface_mises > SY
+
+
+def test_sparse_augmented_tangent_can_cross_a_singular_structural_block():
+    from tensorfem.plate_patch_plastic_displacement import _augmented_tangent
+    from tensorfem.sparse_direct import factorize_sparse
+
+    stiffness = torch.diag(torch.tensor([0., 11., 2.]))
+    free = torch.tensor([0, 2])
+    equation = torch.tensor([0, -1, 1])
+    load = torch.tensor([3., 7., 0.])
+    matrix = _augmented_tangent(stiffness.to_sparse(), free, equation, 0, load)
+    expected = torch.tensor([[0., 0., -3.], [0., 2., 0.], [1., 0., 0.]])
+    torch.testing.assert_close(matrix.to_dense(), expected)
+    rhs = torch.tensor([6., 8., .5])
+    torch.testing.assert_close(factorize_sparse(matrix).solve(rhs), torch.tensor([.5, 4., -2.]))
+
+
+def test_sparse_elastic_path_matches_dense():
+    dense = _elastic_only()
+    sparse = _elastic_only(sparse_tangent=True)
+    assert len(sparse.loading) == len(dense.loading)
+    for s, d in zip(sparse.loading, dense.loading):
+        assert s.load_factor == pytest.approx(d.load_factor, rel=1e-10)
+    torch.testing.assert_close(sparse.displacement, dense.displacement, rtol=1e-10, atol=1e-14)
