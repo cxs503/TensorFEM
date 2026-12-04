@@ -297,3 +297,28 @@ def test_virgin_gauss_resultants_defer_to_individual_plastic_fiber_history():
     point = shell._LayerState(mid.plastic_strain, mid.alpha, (mid, changed), torch.zeros((2,3),dtype=D))
     assert shell._virgin_gauss_resultants(
         model, torch.zeros(6, dtype=D), (point,), [0.], model.thickness) is None
+
+
+@pytest.mark.parametrize("sparse", [False, True])
+def test_newton_low_part_recovers_sub_ulp_transverse_displacement(sparse):
+    model = one_element()
+    state = LayeredShell4State.virgin(model)
+    high = model.nodes.new_zeros(24)
+    high[2::6] = 2.**30
+    low = torch.zeros_like(high)
+    dof = 8
+    fixed = torch.arange(24)[torch.arange(24) != dof]
+    # Only one free transverse DOF. Its centre-point Mindlin shear stiffness
+    # on the unit square is kGt*(1/4 + 1/4).
+    stiffness = .5*model.shear_correction*model.young/(2*(1+model.poisson))*model.thickness
+    desired = 2.**-30
+    load = torch.zeros_like(high)
+    load[dof] = stiffness*desired
+    solved = solve_layered_shell4_increment(model,load,1.,fixed,state,high,
+                                            tolerance=1e-14,sparse_tangent=sparse,displacement_correction=low)
+    torch.testing.assert_close(solved.displacement, high, rtol=0., atol=0.)
+    assert solved.displacement_correction[dof].item() == pytest.approx(desired, rel=1e-13, abs=0.)
+    assert not torch.count_nonzero(low)
+    force, *_ = assemble_layered_shell4(model,solved.displacement,state,
+                                        displacement_correction=solved.displacement_correction)
+    assert abs((force-load)[dof].item()) <= 1e-14

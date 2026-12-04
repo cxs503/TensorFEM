@@ -227,6 +227,7 @@ def run_mesh(nx: int, ny: int, results: dict) -> dict:
         load_factors=ladder, nx=nx, ny=ny, layers=LAYERS,
         unload_steps=results["unload_steps_requested"], gauss_thickness=gauss, geometric=True,
         sparse_tangent=results["configuration"].get("sparse_tangent", False),
+        compensated_zero_load=results["configuration"].get("compensated_zero_load", False),
         yield_bracket_Pa=results["configuration"].get("yield_bracket_Pa"), inplane_restrained=True,
     )
     fe = summary["fe"]
@@ -369,7 +370,7 @@ def parse_grids(text: str) -> list[tuple[int, int]]:
 
 
 def main(grids=None, out: str = OUT, *, gauss_thickness=False, yield_bracket_Pa=None, sparse_tangent=False,
-         unload_steps: int = UNLOAD_STEPS, additional_load_pa=()) -> dict:
+         unload_steps: int = UNLOAD_STEPS, additional_load_pa=(), compensated_zero_load=False) -> dict:
     grids = GRIDS if grids is None else grids
     for nx, ny in grids:            # fail fast, before any solve
         check_alignment(nx, ny)
@@ -385,6 +386,8 @@ def main(grids=None, out: str = OUT, *, gauss_thickness=False, yield_bracket_Pa=
         results["configuration"]["yield_bracket_Pa"] = yield_bracket_Pa
     if sparse_tangent:
         results["configuration"]["sparse_tangent"] = True
+    if compensated_zero_load:
+        results["configuration"]["compensated_zero_load"] = True
     if gauss_thickness:
         results["configuration"]["thickness_quadrature"] = "gauss2_per_layer"
     for nx, ny in grids:
@@ -407,7 +410,9 @@ if __name__ == "__main__":
                     help="number of equal pressure decrements from peak load to zero (default: 3)")
     ap.add_argument("--additional-load-pa", type=float, nargs="+", default=(),
                     help="ascending pressure targets to append before unloading (Pa)")
+    ap.add_argument("--compensated-zero-load", action="store_true",
+                    help="retain displacement roundoff on the final zero-pressure Newton step")
     args = ap.parse_args()
     main(parse_grids(args.grids) if args.grids else None, args.out, gauss_thickness=args.gauss_thickness,
          yield_bracket_Pa=args.yield_bracket_pa, sparse_tangent=args.sparse_tangent, unload_steps=args.unload_steps,
-         additional_load_pa=args.additional_load_pa)
+         additional_load_pa=args.additional_load_pa, compensated_zero_load=args.compensated_zero_load)
