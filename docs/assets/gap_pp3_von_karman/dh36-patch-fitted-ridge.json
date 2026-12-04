@@ -1,0 +1,138 @@
+[
+  {
+    "plate_m": [
+      2.0,
+      1.0
+    ],
+    "patch_m": [
+      0.5,
+      0.5
+    ],
+    "ridge_Pa": 2048944.7109824063,
+    "levels": [
+      {
+        "level": 0,
+        "triangles": 74,
+        "pressure_Pa": 2048944.7109824095,
+        "patch_work": 1.0000000000000004,
+        "relative_to_ridge": 1.5543122344752192e-15
+      },
+      {
+        "level": 1,
+        "triangles": 444,
+        "pressure_Pa": 2048944.710982452,
+        "patch_work": 1.0000000000000002,
+        "relative_to_ridge": 2.220446049250313e-14
+      },
+      {
+        "level": 2,
+        "triangles": 2664,
+        "pressure_Pa": 2048944.7109826487,
+        "patch_work": 0.9999999999999999,
+        "relative_to_ridge": 1.1834977442504169e-13
+      }
+    ]
+  },
+  {
+    "plate_m": [
+      2.0,
+      1.0
+    ],
+    "patch_m": [
+      2.0,
+      1.0
+    ],
+    "ridge_Pa": 529146.3049704833,
+    "levels": [
+      {
+        "level": 0,
+        "triangles": 6,
+        "pressure_Pa": 529146.3049704833,
+        "patch_work": 0.9999999999999999,
+        "relative_to_ridge": 0.0
+      },
+      {
+        "level": 1,
+        "triangles": 36,
+        "pressure_Pa": 529146.3049704835,
+        "patch_work": 0.9999999999999997,
+        "relative_to_ridge": 4.440892098500626e-16
+      },
+      {
+        "level": 2,
+        "triangles": 216,
+        "pressure_Pa": 529146.3049704834,
+        "patch_work": 1.0000000000000002,
+        "relative_to_ridge": 2.220446049250313e-16
+      }
+    ]
+  },
+  {
+    "plate_m": [
+      1.0,
+      1.0
+    ],
+    "patch_m": [
+      1.0,
+      1.0
+    ],
+    "ridge_Pa": 898080.0,
+    "levels": [
+      {
+        "level": 0,
+        "triangles": 4,
+        "pressure_Pa": 898079.9999999999,
+        "patch_work": 1.0,
+        "relative_to_ridge": -1.1102230246251565e-16
+      },
+      {
+        "level": 1,
+        "triangles": 24,
+        "pressure_Pa": 898080.0,
+        "patch_work": 0.9999999999999994,
+        "relative_to_ridge": 0.0
+      },
+      {
+        "level": 2,
+        "triangles": 144,
+        "pressure_Pa": 898079.9999999992,
+        "patch_work": 1.0,
+        "relative_to_ridge": -8.881784197001252e-16
+      }
+    ]
+  },
+  {
+    "plate_m": [
+      2.0,
+      1.0
+    ],
+    "patch_m": [
+      1.0,
+      0.25
+    ],
+    "ridge_Pa": 1902762.7207124373,
+    "levels": [
+      {
+        "level": 0,
+        "triangles": 74,
+        "pressure_Pa": 1902762.7207124403,
+        "patch_work": 0.9999999999999999,
+        "relative_to_ridge": 1.5543122344752192e-15
+      },
+      {
+        "level": 1,
+        "triangles": 444,
+        "pressure_Pa": 1902762.720712443,
+        "patch_work": 0.9999999999999997,
+        "relative_to_ridge": 3.1086244689504383e-15
+      },
+      {
+        "level": 2,
+        "triangles": 2664,
+        "pressure_Pa": 1902762.720712312,
+        "patch_work": 1.0000000000000016,
+        "relative_to_ridge": -6.583622536027178e-14
+      }
+    ]
+  }
+]

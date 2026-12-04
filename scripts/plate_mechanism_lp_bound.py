@@ -140,8 +140,55 @@ def mechanism_upper_bound(a: float, b: float, mp: float, patch: tuple[float, flo
     return dict(result, nx=nx, ny=ny)
 
 
+def _fit_patch_edges(nodes, triangles, a, b, patch):
+    """Split ridge facets along the centred rectangular load, sharing intersection nodes."""
+    polygons = list(triangles)
+    for axis, span, width in ((0, a, patch[0]), (1, b, patch[1])):
+        if width == span:
+            continue
+        for bound in ((span-width)/2, (span+width)/2):
+            intersections = {}
+            split = []
+            for polygon in polygons:
+                values = [nodes[i][axis] - bound for i in polygon]
+                if min(values) >= 0 or max(values) <= 0:
+                    split.append(polygon)
+                    continue
+                lower, upper = [], []
+                for k, start in enumerate(polygon):
+                    end = polygon[(k+1) % len(polygon)]
+                    left, right = values[k], values[(k+1) % len(polygon)]
+                    if left <= 0:
+                        lower.append(start)
+                    if left >= 0:
+                        upper.append(start)
+                    if (left < 0 < right) or (right < 0 < left):
+                        edge = tuple(sorted((start, end)))
+                        if edge not in intersections:
+                            point = list(nodes[start])
+                            j = 1-axis
+                            point[j] += (nodes[end][j]-point[j]) * (left/(left-right))
+                            point[axis] = bound
+                            intersections[edge] = len(nodes)
+                            nodes.append(tuple(point))
+                        lower.append(intersections[edge])
+                        upper.append(intersections[edge])
+                split.extend((lower, upper))
+            polygons = split
+    fitted = []
+    for polygon in polygons:
+        if len(polygon) == 3:
+            fitted.append(tuple(polygon))
+            continue
+        centre = len(nodes)
+        nodes.append(tuple(np.mean([nodes[i] for i in polygon], axis=0)))
+        fitted.extend((p, polygon[(i+1) % len(polygon)], centre) for i,p in enumerate(polygon))
+    return fitted
+
+
 def ridge_mechanism_upper_bound(a: float, b: float, mp: float, patch: tuple[float, float],
-                               ridge_end_distance: float, *, levels: int = 0) -> dict:
+                               ridge_end_distance: float, *, levels: int = 0,
+                               fit_patch_edges: bool = False) -> dict:
     """Optimize all free deflections on nested triangles fitted to a central ridge."""
     d = ridge_end_distance
     if not (0 < d <= a/2 and mp > 0 and b > 0
@@ -156,6 +203,8 @@ def ridge_mechanism_upper_bound(a: float, b: float, mp: float, patch: tuple[floa
         nodes.append((a-d, b/2))
         tris = [(0, 1, 5), (0, 5, 4), (1, 2, 5),
                 (2, 3, 4), (2, 4, 5), (3, 0, 4)]
+    if fit_patch_edges:
+        tris = _fit_patch_edges(nodes, tris, a, b, patch)
     for _ in range(levels):
         midpoints = {}
         refined = []

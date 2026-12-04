@@ -316,3 +316,26 @@ def test_extending_potential_basis_preserves_seed_lower_bound():
     for size in ((0.,.25),(1.01,.1),(.5,float('nan'))):
         with pytest.raises(ValueError, match='half-widths'):
             static_patch_moment_basis(*args, **opts, additional_core_halfwidths=[size])
+
+
+def test_patch_fitted_triangles_partition_the_load_and_preserve_ridge():
+    from scripts.plate_mechanism_lp_bound import ridge_mechanism_upper_bound
+
+    for patch in ((.5,.5),(1.,.25),(2.,1.)):
+        base = ridge_mechanism_upper_bound(2.,1.,1.,patch,.75)
+        fit = ridge_mechanism_upper_bound(2.,1.,1.,patch,.75,fit_patch_edges=True)
+        assert fit['pressure'] <= base['pressure'] * (1+1e-10)
+        loaded = total = 0.
+        for tri in fit['tris']:
+            pts = fit['nodes'][list(tri)]
+            e, f = pts[1:] - pts[0]
+            area = (e[0]*f[1]-e[1]*f[0])/2
+            assert area > 0.
+            total += area
+            for axis,span,width in ((0,2.,patch[0]),(1,1.,patch[1])):
+                for line in ((span-width)/2,(span+width)/2):
+                    assert not pts[:,axis].min() < line < pts[:,axis].max()
+            if np.all(abs(pts.mean(axis=0)-[1.,.5]) <= np.asarray(patch)/2):
+                loaded += area
+        assert total == pytest.approx(2.)
+        assert loaded == pytest.approx(patch[0]*patch[1])
