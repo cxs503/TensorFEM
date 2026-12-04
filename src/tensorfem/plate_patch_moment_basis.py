@@ -323,3 +323,79 @@ def fixed_field_pressure_interval(a, b, thickness, yield_stress, patch, field, *
     return dict(moment_lower_N=lower, moment_upper_N=upper, fixed_field_lower_Pa=load*mp/upper,
                 fixed_field_upper_Pa=load*mp/lower if lower > 0 else None, subdivisions=count,
                 relative_interval=1 - lower/upper)
+
+
+def refit_ridge_moment_field(a, b, thickness, yield_stress, patch, field, ridge_end_distance):
+    """Fit balanced moment modes along a diagonal of a simply supported Johansen plate.
+
+    Retain a multiple of the supplied field. Release both strip load amplitudes
+    and add Airy and normal redistribution modes whose knots lie along the
+    diagonal outside the central load. The LP proposes fields; the maximum
+    absolute principal moment of all Bernstein tensors certifies each one.
+    """
+    from scipy.optimize import linprog
+
+    u, v = patch
+    d = ridge_end_distance
+    if not (0 < u <= a and 0 < v <= b and 0 < d <= a/2):
+        raise ValueError("invalid plate, central load or ridge end distance")
+    mp = plastic_moment(thickness, yield_stress)
+    cores = list(map(tuple, field["core_halfwidths_m"]))
+    rectangles = list(map(tuple, field.get("redistribution_patches_m", ())))
+    exit_fraction = max(0., min((u/2 - (a/2-d))/d, v/b))
+    # A full-plate load has no unloaded diagonal. In that case sample the whole
+    # diagonal, without repeating a corner or appending duplicate variables.
+    start = 0. if exit_fraction >= 1. else exit_fraction
+    ids = []
+    for t in np.linspace(start, 1., 7)[1:-1]:
+        core = (a/2-d+t*d, t*b/2)
+        if core not in cores:
+            cores.append(core)
+        ids.append(cores.index(core))
+    controls = _moment_controls(a, b, u, v, cores, rectangles, bisect=True, normal_redistribution=True)
+    seed = _seed_coefficients(field, cores, rectangles, True, True) / mp
+    columns = [1, 2] + [3+i for i in ids] + [controls.shape[-1]-len(cores)+i for i in ids]
+    reduced = np.concatenate(((controls@seed)[:,:,None], controls[:,:,columns]), axis=2)
+    del controls
+    def principal_radius(tensors):
+        xx, yy, xy = tensors.T
+        return (np.abs(xx+yy) + np.hypot(xx-yy, 2*xy))/2
+
+    seed_peak = principal_radius(reduced[:,:,0]).max()
+    best = seed / seed_peak
+    best_load = best[:3].sum()
+    load = np.zeros(reduced.shape[2])
+    load[:3] = (seed[:3].sum(), 1., 1.)
+    angles = np.arange(6)*np.pi/6
+    axes = np.column_stack((np.cos(angles)**2, np.sin(angles)**2, np.sin(2*angles)))
+    initial = (axes @ reduced).reshape(-1, len(load))
+    matrix = np.unique(np.concatenate((initial, -initial)), axis=0)
+    for _ in range(15):
+        fit = linprog(-load, A_ub=matrix, b_ub=np.ones(len(matrix)),
+                      bounds=[(0., None)] + [(None, None)]*(len(load)-1), method="highs")
+        if not fit.success:
+            raise ArithmeticError(f"ridge moment fit failed: {fit.message}")
+        tensors = reduced @ fit.x
+        radius = principal_radius(tensors)
+        peak = float(radius.max())
+        if not math.isfinite(peak) or peak <= 0:
+            raise ArithmeticError("invalid ridge field for spectral certification")
+        feasible = -fit.fun/peak
+        if feasible > best_load:
+            best = seed*fit.x[0]
+            best[columns] += fit.x[1:]
+            best /= peak
+            best_load = feasible
+        active = radius > 1. + 1e-9
+        if -fit.fun <= best_load*(1. + 1e-8) or not np.any(active):
+            break
+        matrix = np.vstack((matrix, _principal_cuts(reduced[active], *tensors[active].T)))
+    coeff = mp*best
+    end_airy = 3+len(cores)
+    end_strips = end_airy+2*len(rectangles)
+    return dict(pressure_Pa=float(coeff[:3].sum()), twist_pressure_Pa=float(coeff[0]),
+                x_strip_pressure_Pa=float(coeff[1]), y_strip_pressure_Pa=float(coeff[2]),
+                core_halfwidths_m=cores, airy_amplitudes_N=coeff[3:end_airy].tolist(),
+                redistribution_patches_m=rectangles,
+                strip_minus_twist_Pa=coeff[end_airy:end_strips].reshape(-1,2).tolist(),
+                normal_redistribution_N=coeff[end_strips:].tolist())

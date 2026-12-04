@@ -27,3 +27,5 @@ python scripts/verify_dh36_principal_hinge_gap.py "$d" > /tmp/dh36-principal.jso
 diff -u "$d/dh36-principal-hinge-gap.json" /tmp/dh36-principal.json
 python -m pytest -q tests/test_dh36_hinge_work_gap.py tests/test_plate_mechanism_lp_bound.py
 ```
+
+[重新拟合并认证沿铰线构造的平衡场](DH36-RIDGE-MOMENT-REFIT.md)
