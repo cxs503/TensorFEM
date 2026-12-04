@@ -226,3 +226,14 @@ def test_joint_principal_moments_preserve_control_and_improve_patch_bound():
     envelope = airy_patch_lower_bound(*args, .25*.125/8)
     assert corner['pressure'] == pytest.approx(1343051.891082)
     assert corner['pressure'] > envelope['pressure']
+
+
+def test_combined_airy_modes_retain_a_static_lower_bound():
+    from tensorfem.plate_patch_moment_basis import static_patch_moment_basis
+
+    pressure = static_patch_moment_basis(2.,1.,.02,374.2e6,(.5,.5))['pressure_Pa']
+    assert 1.53e6 < pressure < 2.049e6
+    rotated = static_patch_moment_basis(1.,2.,.02,374.2e6,(.5,.5))['pressure_Pa']
+    assert rotated == pytest.approx(pressure,rel=1e-9)
+    with pytest.raises(ValueError):
+        static_patch_moment_basis(2.,1.,.02,374.2e6,(.5,1.1))
