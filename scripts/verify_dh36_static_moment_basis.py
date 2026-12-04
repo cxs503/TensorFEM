@@ -19,24 +19,30 @@ def quadrature(half_side, half_patch, widths):
     return np.r_[-x[::-1],x], np.r_[wx[::-1],wx]
 
 
-def check(previous, *, include_plate_scale=False, refine_directions=False, redistribute=False, support_regions=False, quarter_spans=False, initial_directions=48):
+def check(previous, *, include_plate_scale=False, refine_directions=False, redistribute=False, support_regions=False, quarter_spans=False, initial_directions=48, inner_regions=False):
     a,b=previous['plate_m']
     u,v=previous['patch_m']
     subpatches = [(u/2,v),(u,v/2),(u/2,v/2)] if redistribute else []
-    if support_regions or quarter_spans:
+    if support_regions or quarter_spans or inner_regions:
         # Extend the equilibrium basis past the loaded rectangle to the supports.
         widths = sorted({u/2, u, (u+a)/2, a})
         heights = sorted({v/2, v, (v+b)/2, b})
         subpatches = [(w,h) for w in widths for h in heights if (w,h) != (u,v)]
-    if quarter_spans:
+    if quarter_spans or inner_regions:
         # Additional length scales through the unloaded ligaments. Pair each
         # new scale with the original load extent or the full transverse span.
         extra = [(u+t*(a-u),h) for t in (.25,.75) for h in (v,b)]
         extra += [(w,v+t*(b-v)) for t in (.25,.75) for w in (u,a)]
         subpatches = sorted((set(subpatches) | set(extra)) - {(u,v)})
+    if inner_regions:
+        # Complement the exterior ligament modes by redistributing moments
+        # over quarter and three-quarter extents inside the loaded rectangle.
+        extra = [(t*u,h) for t in (.25,.75) for h in (v/2,v)]
+        extra += [(w,t*v) for t in (.25,.75) for w in (u/2,u)]
+        subpatches = sorted(set(subpatches) | set(extra))
     field=static_patch_moment_basis(a,b,.020,374.2e6,(u,v),include_plate_scale=include_plate_scale,
                                     refine_directions=refine_directions,redistribution_patches=subpatches,
-                                    certified_fit_budget=12 if support_regions or quarter_spans else None,
+                                    certified_fit_budget=12 if support_regions or quarter_spans or inner_regions else None,
                                     initial_directions=initial_directions)
     cores=field['core_halfwidths_m']
     x,wx=quadrature(a/2,u/2,[s for s,_ in cores]+[w/2 for w,_ in subpatches])
@@ -90,8 +96,10 @@ if __name__=='__main__':
                    help="add quarter and three-quarter ligament widths to the support regions")
     p.add_argument("--initial-directions", type=int, default=48,
                    help="number of initial yield axes before adding violated principal directions")
+    p.add_argument("--inner-regions", action="store_true",
+                   help="combine support-region fields with quarter and three-quarter load extents")
     args=p.parse_args()
-    result=[check(case, include_plate_scale=args.include_plate_scale, refine_directions=args.refine_directions, redistribute=args.redistribute, support_regions=args.support_regions, quarter_spans=args.quarter_spans, initial_directions=args.initial_directions) for case in json.loads(args.previous.read_bytes())]
+    result=[check(case, include_plate_scale=args.include_plate_scale, refine_directions=args.refine_directions, redistribute=args.redistribute, support_regions=args.support_regions, quarter_spans=args.quarter_spans, initial_directions=args.initial_directions, inner_regions=args.inner_regions) for case in json.loads(args.previous.read_bytes())]
     if args.check_against:
         for row,ref in zip(result,json.loads(args.check_against.read_bytes()),strict=True):
             for actual,expected in ((row,ref),(row['field'],ref['field'])):
