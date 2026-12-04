@@ -19,7 +19,7 @@ def quadrature(half_side, half_patch, widths):
     return np.r_[-x[::-1],x], np.r_[wx[::-1],wx]
 
 
-def check(previous, *, include_plate_scale=False, refine_directions=False, redistribute=False, support_regions=False, quarter_spans=False, initial_directions=48, inner_regions=False, fit_budget=None, relative_fit_tolerance=None, bisect_control_patches=False, use_previous_field=False, enrich_patch_cores=False, signed_load_components=False):
+def check(previous, *, include_plate_scale=False, refine_directions=False, redistribute=False, support_regions=False, quarter_spans=False, initial_directions=48, inner_regions=False, fit_budget=None, relative_fit_tolerance=None, bisect_control_patches=False, use_previous_field=False, enrich_patch_cores=False, signed_load_components=False, normal_redistribution=False):
     a,b=previous['plate_m']
     u,v=previous['patch_m']
     subpatches = [(u/2,v),(u,v/2),(u/2,v/2)] if redistribute else []
@@ -49,6 +49,7 @@ def check(previous, *, include_plate_scale=False, refine_directions=False, redis
                                     relative_fit_tolerance=relative_fit_tolerance, bisect_control_patches=bisect_control_patches,
                                     initial_directions=initial_directions,
                                     additional_core_halfwidths=additional, signed_load_components=signed_load_components,
+                                    normal_redistribution=normal_redistribution,
                                     initial_field=previous["field"] if use_previous_field else None)
     cores=field['core_halfwidths_m']
     x,wx=quadrature(a/2,u/2,[s for s,_ in cores]+[w/2 for w,_ in subpatches])
@@ -61,11 +62,12 @@ def check(previous, *, include_plate_scale=False, refine_directions=False, redis
     xx=field['x_strip_pressure_Pa']*strip(x,a,u)*(abs(y)<v/2)
     yy=field['y_strip_pressure_Pa']*strip(y,b,v)*(abs(x)<u/2)
     xy=field['twist_pressure_Pa']*np.clip(x,-u/2,u/2)*np.clip(y,-v/2,v/2)/2
-    for (sx,sy),amplitude in zip(cores,field['airy_amplitudes_N'],strict=True):
+    shifts = field.get('normal_redistribution_N', np.zeros(len(cores)))
+    for (sx,sy),amplitude,shift in zip(cores,field['airy_amplitudes_N'],shifts,strict=True):
         f,fx,fxx=potential(x,a,sx)
         g,gy,gyy=potential(y,b,sy)
-        xx+=amplitude*f*gyy
-        yy+=amplitude*fxx*g
+        xx+=(amplitude+shift)*f*gyy
+        yy+=(amplitude-shift)*fxx*g
         xy-=amplitude*fx*gy
     for (width,height),(px,py) in zip(subpatches,field.get('strip_minus_twist_Pa',[]),strict=True):
         xx += px*strip(x,a,width)*(abs(y)<height/2)
@@ -109,10 +111,12 @@ if __name__=='__main__':
     p.add_argument("--use-previous-field", action="store_true", help="recertify the preceding coefficients and seed principal cuts")
     p.add_argument('--signed-load-components', action='store_true',
                    help='allow the three unit-patch pressure amplitudes to offset each other')
+    p.add_argument('--normal-redistribution', action='store_true',
+                   help='fit independent equilibrated normal moments without a twisting increment')
     p.add_argument('--fit-budget', type=int)
     p.add_argument('--relative-fit-tolerance', type=float)
     args=p.parse_args()
-    result=[check(case, include_plate_scale=args.include_plate_scale, refine_directions=args.refine_directions, redistribute=args.redistribute, support_regions=args.support_regions, quarter_spans=args.quarter_spans, initial_directions=args.initial_directions, inner_regions=args.inner_regions, fit_budget=args.fit_budget, relative_fit_tolerance=args.relative_fit_tolerance, bisect_control_patches=args.bisect_control_patches, use_previous_field=args.use_previous_field, enrich_patch_cores=args.enrich_patch_cores, signed_load_components=args.signed_load_components) for case in json.loads(args.previous.read_bytes())]
+    result=[check(case, include_plate_scale=args.include_plate_scale, refine_directions=args.refine_directions, redistribute=args.redistribute, support_regions=args.support_regions, quarter_spans=args.quarter_spans, initial_directions=args.initial_directions, inner_regions=args.inner_regions, fit_budget=args.fit_budget, relative_fit_tolerance=args.relative_fit_tolerance, bisect_control_patches=args.bisect_control_patches, use_previous_field=args.use_previous_field, enrich_patch_cores=args.enrich_patch_cores, signed_load_components=args.signed_load_components, normal_redistribution=args.normal_redistribution) for case in json.loads(args.previous.read_bytes())]
     if args.check_against:
         for row,ref in zip(result,json.loads(args.check_against.read_bytes()),strict=True):
             for actual,expected in ((row,ref),(row['field'],ref['field'])):
