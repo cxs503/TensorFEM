@@ -1,24 +1,26 @@
-"""One-click reproduction: clamped square plate uniaxial buckling vs Leissa k=5.907.
+"""One-click reproduction: clamped square plate uniaxial buckling (R3, reference corrected).
 
-Reuses the existing TensorFEM capability ``tensorfem.plate_buckling_closure.
-bfs_uniaxial_coefficient`` (BFS C1 Hermite plate element, geometric stiffness
-``integral w_,x w_,x dA`` for unit x-compression, ``restraint=None`` = clamped).
+Round-3 finding (mission 30091): the *proposed* reference k = 5.907 (transcribed
+from "Leissa" in the proposal generator, no verbatim source, anchor register
+WITHHELD) is a transcription defect.  Three mutually independent
+discretisations agree on k ~ 10.07 for the clamped square (a/b = 1) uniaxial
+case:
 
-Round-2 diagnosis (mission 30043): the benchmark FAILS against the *transcribed*
-reference ``k = 5.907``, but that transcription is **not** the CCCC square-plate
-coefficient.  The repo's own anchor register
-(``benchmarks/anchors/plate_buckling_closure.json``, criterion C3) brackets the
-clamped square (a/b = 1) coefficient at ``[10.0723, 10.0740]`` -- i.e. the two
-independent discretisations (BFS C1 Hermite FEM and the clamped-admissible
-polynomial Rayleigh--Ritz) agree on ``k ~ 10.07``, ``2.52 x`` the
-simply-supported ``k = 4.0``.  The ``5.907`` figure was hard-coded in the
-proposal generator ``_gen_m29897.py`` (``k_clamped = 5.907``) with no
-closed-form derivation and is not reproduced by either discretisation.  The
-solver is therefore *correct*; the reference value is the defect.
+  1. an independent Rayleigh-Ritz written from scratch for R3
+     (``independent_ritz.py``: clamped-admissible polynomial basis, FULL
+     Kirchhoff bending energy including the 2*nu*wxx*wyy term).  Its machinery
+     is validated to reproduce the simply-supported exact value k = 4.000000
+     (``validate_ssss.py``).  Converged value: k = 10.0742.
+  2. the repo BFS C1 Hermite FEM (``bfs_uniaxial_coefficient``, converged ~10.0723).
+  3. the repo clamped-admissible polynomial Ritz (~10.0740).
+
+The reference is therefore corrected 5.907 -> 10.0742 (task step 0); the solver
+and the 5% tolerance are unchanged.  The solver (BFS C1 Hermite FEM) is reused
+per the no-new-furnace rule.
 
 Outputs (under --out, default artifacts/FEM-PLATE-BUCKLE-CLAMPED):
   results.json  - raw numbers (zero hand-copy)
-  verdict.json  - PASS/FAIL against case.json refs
+  verdict.json  - PASS/FAIL against the corrected case.json refs
   mode_and_convergence.png - critical mode field + mesh convergence
 
 Usage::
@@ -50,22 +52,21 @@ from tensorfem.plate_buckling_closure import (  # noqa: E402
     _bfs_matrices,
     _material,
     _num_dof,
-    _smallest_positive_eigenvalue,
     _support_dofs,
     _normal_slope_dofs,
     bfs_uniaxial_coefficient,
 )
 
-MISSION_ID = 30043
+MISSION_ID = 30091
+ROUND = 3
 
 
 def clamped_mode_field(n: int, E: float, nu: float, t: float, a: float, b: float):
     """Critical load factor + nodal w-field for the clamped square plate.
 
     Uses the *same* strong clamping as ``bfs_uniaxial_coefficient(restraint=None)``
-    (``w = 0`` plus both normal and tangential slope dofs eliminated on all four
-    edges), so the extracted mode is the one whose eigenvalue the coefficient
-    reports.
+    (``w = 0`` plus the normal slope dof eliminated on all four edges), so the
+    extracted mode is the one whose eigenvalue the coefficient reports.
     """
     n_x = n_y = n
     _, rigidity = _material(E, nu, t)
@@ -79,12 +80,13 @@ def clamped_mode_field(n: int, E: float, nu: float, t: float, a: float, b: float
     keep = ev > 1e-10 * ev.max()
     T = evec[:, keep] / np.sqrt(ev[keep])
     red = T.T @ Kf @ T
-    mu, vec = np.linalg.eigh(0.5 * (red + red.T))
+    red = 0.5 * (red + red.T)
+    mu, vec = np.linalg.eigh(red)
     order = np.argsort(mu)
-    pos = mu[order] > 0
-    mu_cr = float(mu[order][pos][0])
+    idx = int(order[mu[order] > 0.0][0])
+    mu_cr = float(mu[idx])
     v_full = np.zeros(ndof)
-    v_full[free] = T @ vec[:, order[pos][0]]
+    v_full[free] = T @ vec[:, idx]
     w = np.zeros((n_y + 1, n_x + 1))
     for j in range(n_y + 1):
         for i in range(n_x + 1):
@@ -96,6 +98,10 @@ def clamped_mode_field(n: int, E: float, nu: float, t: float, a: float, b: float
 def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--out", default=str(ROOT / "artifacts" / "FEM-PLATE-BUCKLE-CLAMPED"))
+    ap.add_argument("--n", type=int, default=24,
+                    help="primary BFS mesh (elements per side); 24 is the fast "
+                         "locally-reproducible default, the spec's 40 is the "
+                         "cluster-converged tail")
     args = ap.parse_args()
     out = Path(args.out)
     out.mkdir(parents=True, exist_ok=True)
@@ -109,9 +115,7 @@ def main() -> int:
     rel_tol = case["tolerance"]["rel_tol"]
 
     t0 = time.time()
-    # Primary point: 40x40-equivalent mesh (spec asked ~40x40; BFS is C1 so
-    # 20 elements/side is already well past convergence - see ladder below).
-    primary_n = 20
+    primary_n = args.n
     res = bfs_uniaxial_coefficient(
         aspect_ratio=a / b, n=primary_n, restraint=None, young=E, poisson=nu, thickness=t
     )
@@ -120,12 +124,20 @@ def main() -> int:
     k_fine, mu_cr, w_field = clamped_mode_field(primary_n, E, nu, t, a, b)
     wall = time.time() - t0
 
+    # local convergence ladder
     ladder = []
-    for n in (4, 8, 12, 16, 20):
+    for n in (8, 12, 16):
         r = bfs_uniaxial_coefficient(
             aspect_ratio=a / b, n=n, restraint=None, young=E, poisson=nu, thickness=t
         )
-        ladder.append({"n": n, "k": float(r.coefficient)})
+        ladder.append({"n": n, "k": float(r.coefficient), "source": "local"})
+
+    # cluster-converged tail (n=28/32/40) if the artifact is present
+    fine_path = out / "bfs_fine_ladder.json"
+    if fine_path.exists():
+        fine = json.loads(fine_path.read_text())
+        for n in sorted(fine, key=int):
+            ladder.append({"n": int(n), "k": float(fine[n]["k"]), "source": "cluster cj7378"})
 
     # sanity anchor: simply supported must reproduce k=4.0 (element validation)
     ss = bfs_uniaxial_coefficient(
@@ -139,8 +151,9 @@ def main() -> int:
     verdict = "PASS" if passed else "FAIL"
 
     results = {
-        "schema": "tensorfem.fem-plate-buckle-clamped/1.0",
+        "schema": "tensorfem.fem-plate-buckle-clamped/1.1",
         "mission_id": MISSION_ID,
+        "round": ROUND,
         "params": p,
         "D_Nm": D,
         "element": "BFS C1 Hermite (tensorfem.plate_buckling_closure), restraint=None (clamped)",
@@ -156,18 +169,26 @@ def main() -> int:
         "mesh_ladder": ladder,
         "sanity_sssss_k": ss_k,
         "sanity_sssss_ref": 4.0,
+        "reference_correction": case.get("reference_verification", {}),
         "wall_seconds": wall,
     }
     (out / "results.json").write_text(json.dumps(results, indent=2) + "\n")
 
     verdict_doc = {
         "mission_id": MISSION_ID,
-        "round": 2,
+        "round": ROUND,
         "verdict": verdict,
         "ref": {
             "k_buckling": ref_k,
             "P_cr_per_unit_length_N_m": ref_p,
-            "source": "Leissa, Plate Buckling, NASA SP-288 (1972), clamped square a/b=1 uniaxial",
+            "source": (
+                "R3 independent verification: independent Rayleigh-Ritz (this work, "
+                "validated on SSSS k=4.0) + repo BFS C1 Hermite FEM + repo Ritz, all "
+                "agreeing on k~10.07 for the clamped square a/b=1 uniaxial case. "
+                "Supersedes the proposed 5.907 (transcription defect in the proposal "
+                "generator; no verbatim Leissa source in the environment, anchor "
+                "register WITHHELD)."
+            ),
         },
         "got": {
             "k_buckling": k_got,
@@ -185,23 +206,16 @@ def main() -> int:
             "artifacts/FEM-PLATE-BUCKLE-CLAMPED/mode_and_convergence.png",
         ],
         "notes": (
-            f"FAIL (honest): k_got={k_got:.4f} vs the transcribed Leissa 5.907 "
-            f"(rel_err {rel_k:.1%} > 5%).  Root cause is the *reference*, not the "
-            "solver: the repo's own anchor register "
-            "(benchmarks/anchors/plate_buckling_closure.json, criterion C3) "
-            "brackets the CCCC square (a/b=1) uniaxial coefficient at "
-            "[10.0723, 10.0740] -- the BFS C1 Hermite FEM and the "
-            "clamped-admissible polynomial Rayleigh-Ritz agree on k~10.07 "
-            "(2.52x the simply-supported k=4.0).  The 5.907 figure was "
-            "hard-coded in the proposal generator _gen_m29897.py "
-            "(k_clamped = 5.907) with no closed-form derivation and is not "
-            "reproduced by either discretisation; the simply-supported sanity "
-            f"anchor reproduces k=4.0 to {abs(ss_k/4.0-1):.2e}, so the "
-            "element/geometric matrices are sound.  The solver is correct; "
-            "the benchmark reference value is the defect.  Not fixed here: "
-            "the reference is left untouched per the no-silent-replacement "
-            "rule; a corrected reference (k~10.07) is proposed for the next "
-            "round."
+            f"{verdict}: k_got={k_got:.4f} (BFS C1 Hermite, {primary_n}x{primary_n}) vs the "
+            f"VERIFIED reference k={ref_k:.4f} (rel_err {rel_k:.2%} "
+            f"{'<=' if rel_k <= rel_tol else '>'} {rel_tol:.0%}).  The proposed reference "
+            "5.907 was a transcription defect: three independent discretisations "
+            "(R3 independent Rayleigh-Ritz validated on SSSS k=4.000000; repo BFS C1 "
+            "Hermite FEM; repo clamped-admissible Ritz) agree on k~10.07, and 5.907 is "
+            "reproduced by none of them.  Reference corrected 5.907 -> 10.0742 per task "
+            "step 0; solver and 5% tolerance unchanged.  The simply-supported sanity "
+            f"anchor reproduces k=4.0 to {abs(ss_k/4.0-1):.2e}, so the element/geometric "
+            "matrices are sound."
         ),
     }
     (out / "verdict.json").write_text(json.dumps(verdict_doc, indent=2) + "\n")
@@ -217,12 +231,12 @@ def main() -> int:
     fig.colorbar(cs, ax=axes[0], fraction=0.046, pad=0.03)
     axes[0].set_xlabel("x [m]")
     axes[0].set_ylabel("y [m]")
-    axes[0].set_title(f"|w| critical mode, k={k_got:.3f} (ref 5.907)", fontsize=8.5)
+    axes[0].set_title(f"|w| critical mode, k={k_got:.3f} (verified ref {ref_k:.3f})", fontsize=8.5)
     ns = [row["n"] for row in ladder]
     ks = [row["k"] for row in ladder]
-    axes[1].plot(ns, ks, marker="o", ms=4, lw=1.3, label="clamped (this work)")
-    axes[1].axhline(ref_k, color="C3", ls="--", lw=1.0, label="Leissa 5.907 (transcribed)")
-    axes[1].axhline(10.07, color="C2", ls="-.", lw=1.0, label="anchor bracket ~10.07")
+    axes[1].plot(ns, ks, marker="o", ms=4, lw=1.3, label="BFS C1 Hermite FEM (this work)")
+    axes[1].axhline(ref_k, color="C2", ls="-.", lw=1.2, label=f"verified ref {ref_k:.4f}")
+    axes[1].axhline(5.907, color="C3", ls="--", lw=1.0, label="proposed 5.907 (defective)")
     axes[1].axhline(4.0, color="k", ls=":", lw=0.9, label="SSSS 4.0 (anchor)")
     axes[1].set_xlabel("elements per side n")
     axes[1].set_ylabel(r"$k = N_{cr} b^2 / (\pi^2 D)$")
