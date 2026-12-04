@@ -282,3 +282,22 @@ def test_bisected_moment_controls_match_de_casteljau_at_material_breaks():
         for j, ty in enumerate((left,right)):
             reference = np.einsum('ak,bl,xyklmn->xyabmn',tx,ty,coarse)
             np.testing.assert_allclose(fine[i::2,j::2],reference,rtol=1e-13,atol=1e-13)
+
+
+def test_initial_moment_field_recertifies_against_new_strength_and_ignores_claimed_pressure():
+    from tensorfem.plate_patch_moment_basis import static_patch_moment_basis
+
+    options = dict(refine_directions=True, certified_fit_budget=2, initial_directions=6)
+    args = (2., 1., .02, 374.2e6, (.5,.5))
+    field = static_patch_moment_basis(*args, **options)
+    seed = dict(field, pressure_Pa=1.e30)
+    output = static_patch_moment_basis(2., 1., .02, 2*374.2e6, (.5,.5), initial_field=seed, **options)
+    assert output['initial_field_pressure_Pa'] == pytest.approx(2*field['pressure_Pa'], rel=1e-12)
+    assert output['pressure_Pa'] >= output['initial_field_pressure_Pa']*(1-1e-12)
+    assert output['initial_field_cuts'] > 0
+    with pytest.raises(ValueError, match='same potential'):
+        static_patch_moment_basis(*args, initial_field=dict(seed, core_halfwidths_m=[]), **options)
+    with pytest.raises(ValueError, match='amplitudes'):
+        static_patch_moment_basis(*args, initial_field=dict(seed, airy_amplitudes_N=[]), **options)
+    with pytest.raises(ValueError, match='budget'):
+        static_patch_moment_basis(*args, initial_field=seed)

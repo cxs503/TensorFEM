@@ -52,9 +52,37 @@ def _moment_controls(a, b, u, v, cores, subpatches=(), *, bisect=False):
     return np.concatenate(controls)
 
 
+def _principal_cuts(controls, xx, yy, xy):
+    """Supporting inequalities for the signed largest-magnitude eigenvalues."""
+    angle = .5 * np.arctan2(2*xy, xx-yy)
+    negative = (xx+yy) < 0.
+    angle[negative] += np.pi/2
+    axis = np.column_stack((np.cos(angle)**2, np.sin(angle)**2, np.sin(2*angle)))
+    axis[negative] *= -1.
+    return np.unique(np.einsum("ij,ijk->ik", axis, controls), axis=0)
+
+
+def _seed_coefficients(field, cores, subpatches):
+    """Read the physical amplitudes only after checking their basis and shapes."""
+    if list(map(tuple, field["core_halfwidths_m"])) != list(map(tuple, cores)) or (
+            list(map(tuple, field.get("redistribution_patches_m", ()))) != list(map(tuple, subpatches))):
+        raise ValueError("initial field must use the same potential cores and redistribution rectangles")
+    loads = np.array([field[k] for k in ("twist_pressure_Pa","x_strip_pressure_Pa","y_strip_pressure_Pa")])
+    airy = np.asarray(field["airy_amplitudes_N"])
+    strip = np.asarray(field.get("strip_minus_twist_Pa", ()))
+    if loads.shape != (3,) or airy.shape != (len(cores),) or (
+            strip.shape != (len(subpatches), 2) and not (not subpatches and strip.shape == (0,))):
+        raise ValueError("initial field has the wrong number of amplitudes")
+    values = np.concatenate((loads, airy, strip.ravel())).astype(float)
+    if not np.isfinite(values).all() or np.any(loads < 0.) or not loads.sum() > 0.:
+        raise ValueError("initial field needs finite amplitudes and nonnegative pressure components of positive sum")
+    return values
+
+
 def static_patch_moment_basis(a, b, thickness, yield_stress, patch, *, include_plate_scale=False,
                               refine_directions=False, redistribution_patches=(), certified_fit_budget=None,
-                              initial_directions=48, relative_fit_tolerance=None, bisect_control_patches=False):
+                              initial_directions=48, relative_fit_tolerance=None, bisect_control_patches=False,
+                              initial_field=None):
     """Certify a collapse-pressure lower bound using stripes, twist and equilibrated potentials.
 
     The plate is simply supported on all sides with corners held down. All
@@ -73,7 +101,11 @@ def static_patch_moment_basis(a, b, thickness, yield_stress, patch, *, include_p
     is within that fraction of the current directional LP objective. This
     measures numerical optimization of this Bernstein basis only. With
     bisect_control_patches, impose yield on the Bernstein controls of the
-    four equal subrectangles of each polynomial piece.
+    four equal subrectangles of each polynomial piece. A budgeted fit can
+    start from a prior returned field in the same basis. Re-evaluate its
+    tensors on the current controls, rescale it to the current yield moment
+    and initialize the LP with its supporting principal directions. A
+    selected_fit of -1 denotes the recertified initial field.
     """
     from scipy.optimize import linprog
 
@@ -113,6 +145,21 @@ def static_patch_moment_basis(a, b, thickness, yield_stress, patch, *, include_p
     # A budgeted search may stop at any iteration: rescaling by the exact
     # Bernstein spectral radius certifies each candidate independently.
     best_pressure = -np.inf
+    if initial_field is not None:
+        if certified_fit_budget is None:
+            raise ValueError("using an initial field requires a certified fit budget")
+        seed = _seed_coefficients(initial_field, cores, subpatches) / mp
+        xx, yy, xy = (controls @ seed).T
+        norm = (np.abs(xx+yy) + np.hypot(xx-yy, 2*xy))/2
+        peak = float(norm.max())
+        if not math.isfinite(peak) or peak <= 0.:
+            raise ValueError("initial field has no finite positive principal-moment radius")
+        seed_pressure = float(seed[:3].sum() * mp / peak)
+        best_pressure = seed_pressure
+        best_fit = seed, peak, -1
+        occupied = norm > 0.
+        seed_cuts = _principal_cuts(controls[occupied], xx[occupied], yy[occupied], xy[occupied])
+        matrix = np.concatenate((matrix, seed_cuts))
     for iteration in range(certified_fit_budget or 50):
         fit = linprog([-1.]*3+[0.]*free_modes, A_ub=matrix, b_ub=np.ones(len(matrix)),
                       bounds=[(0., None)]*3+[(None,None)]*free_modes, method="highs")
@@ -142,15 +189,8 @@ def static_patch_moment_basis(a, b, thickness, yield_stress, patch, *, include_p
         if not refine_directions or peak <= 1. + 1.e-6:
             break
         active = norm > 1. + 1.e-6
-        # atan2 gives the major principal axis. A negative trace selects
-        # the minor axis and the opposite sign of the yield inequality.
-        angle = np.arctan2(2*xy[active], (xx-yy)[active])/2
-        negative = (xx+yy)[active] < 0.
-        angle[negative] += np.pi/2
-        axis = np.column_stack((np.cos(angle)**2, np.sin(angle)**2, np.sin(2*angle)))
-        axis[negative] *= -1.
-        cuts = np.einsum("ij,ijk->ik", axis, controls[active])
-        matrix = np.concatenate((matrix, np.unique(cuts, axis=0)))
+        cuts = _principal_cuts(controls[active], xx[active], yy[active], xy[active])
+        matrix = np.concatenate((matrix, cuts))
     else:
         raise RuntimeError("principal-direction refinement did not reach the yield tolerance")
     coefficients = fit.x
@@ -162,6 +202,8 @@ def static_patch_moment_basis(a, b, thickness, yield_stress, patch, *, include_p
                 y_strip_pressure_Pa=float(amplitudes[2]), core_halfwidths_m=cores,
                 airy_amplitudes_N=amplitudes[3:3+len(cores)].tolist(), direction_fit_peak=peak,
                 control_tensors=len(controls),
+                **({"initial_field_pressure_Pa": seed_pressure, "initial_field_cuts": len(seed_cuts)}
+                   if initial_field is not None else {}),
                 **({"bisected_control_patches": True} if bisect_control_patches else {}),
                 **({"relative_fit_tolerance": relative_fit_tolerance,
                     "directional_lp_objective_Pa": relaxed_pressure, "relative_fit_gap": relative_fit_gap,
