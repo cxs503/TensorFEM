@@ -73,16 +73,18 @@ def _principal_cuts(controls, xx, yy, xy):
 def _seed_coefficients(field, cores, subpatches, signed_load_components, normal_redistribution):
     """Read the physical amplitudes only after checking their basis and shapes."""
     seed_cores = list(map(tuple, field["core_halfwidths_m"]))
+    seed_rectangles = list(map(tuple, field.get("redistribution_patches_m", ())))
     if not seed_cores or seed_cores != list(map(tuple, cores[:len(seed_cores)])) or (
-            list(map(tuple, field.get("redistribution_patches_m", ()))) != list(map(tuple, subpatches))):
+            seed_rectangles != list(map(tuple, subpatches[:len(seed_rectangles)]))):
         raise ValueError("initial field must use the same potential cores and redistribution rectangles")
     loads = np.array([field[k] for k in ("twist_pressure_Pa","x_strip_pressure_Pa","y_strip_pressure_Pa")])
     airy = np.asarray(field["airy_amplitudes_N"])
     strip = np.asarray(field.get("strip_minus_twist_Pa", ()))
     if loads.shape != (3,) or airy.shape != (len(seed_cores),) or (
-            strip.shape != (len(subpatches), 2) and not (not subpatches and strip.shape == (0,))):
+            strip.shape != (len(seed_rectangles), 2) and not (not seed_rectangles and strip.shape == (0,))):
         raise ValueError("initial field has the wrong number of amplitudes")
-    values = np.concatenate((loads, airy, np.zeros(len(cores)-len(seed_cores)), strip.ravel())).astype(float)
+    values = np.concatenate((loads, airy, np.zeros(len(cores)-len(seed_cores)),
+                             strip.ravel(), np.zeros(2*(len(subpatches)-len(seed_rectangles))))).astype(float)
     if "normal_redistribution_N" in field:
         extra = np.asarray(field["normal_redistribution_N"], dtype=float)
         if not normal_redistribution or extra.shape != (len(seed_cores),):
@@ -127,7 +129,7 @@ def static_patch_moment_basis(a, b, thickness, yield_stress, patch, *, include_p
     selected_fit of -1 denotes the recertified initial field.
     additional_core_halfwidths appends equilibrated product potentials with
     the supplied (x,y) half-widths in metres. Prior fields may omit trailing
-    cores, whose seed amplitudes are then zero. With signed_load_components
+    cores or trailing redistribution rectangles, whose seed amplitudes are then zero. With signed_load_components
     the twist and two strip pressures can offset each other on the same
     loaded rectangle. Their sum is the applied pressure. With normal_redistribution
     each product potential F may also shift the normal moments by
@@ -194,8 +196,14 @@ def static_patch_moment_basis(a, b, thickness, yield_stress, patch, *, include_p
         matrix = np.concatenate((matrix, seed_cuts))
     load_bound = (None, None) if signed_load_components else (0., None)
     for iteration in range(certified_fit_budget or 50):
-        fit = linprog([-1.]*3+[0.]*free_modes, A_ub=matrix, b_ub=np.ones(len(matrix)),
-                      bounds=[load_bound]*3+[(None,None)]*free_modes, method="highs")
+        objective = [-1.]*3 + [0.]*free_modes
+        constraints = dict(A_ub=matrix, b_ub=np.ones(len(matrix)),
+                           bounds=[load_bound]*3 + [(None,None)]*free_modes)
+        fit = linprog(objective, **constraints, method="highs")
+        # Large crossed-patch bases can stall the default dual simplex solve.
+        # Retry the same relaxation using the interior-point algorithm.
+        if fit.status == 4:
+            fit = linprog(objective, **constraints, method="highs-ipm")
         if not fit.success:
             raise RuntimeError(f"static moment optimization failed: {fit.message}")
         xx, yy, xy = (controls @ fit.x).T

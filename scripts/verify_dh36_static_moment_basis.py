@@ -19,7 +19,7 @@ def quadrature(half_side, half_patch, widths):
     return np.r_[-x[::-1],x], np.r_[wx[::-1],wx]
 
 
-def check(previous, *, include_plate_scale=False, refine_directions=False, redistribute=False, support_regions=False, quarter_spans=False, initial_directions=48, inner_regions=False, fit_budget=None, relative_fit_tolerance=None, bisect_control_patches=False, use_previous_field=False, enrich_patch_cores=False, signed_load_components=False, normal_redistribution=False):
+def check(previous, *, include_plate_scale=False, refine_directions=False, redistribute=False, support_regions=False, quarter_spans=False, initial_directions=48, inner_regions=False, fit_budget=None, relative_fit_tolerance=None, bisect_control_patches=False, use_previous_field=False, enrich_patch_cores=False, signed_load_components=False, normal_redistribution=False, cross_patch_extents=False):
     a,b=previous['plate_m']
     u,v=previous['patch_m']
     subpatches = [(u/2,v),(u,v/2),(u/2,v/2)] if redistribute else []
@@ -40,6 +40,13 @@ def check(previous, *, include_plate_scale=False, refine_directions=False, redis
         extra = [(t*u,h) for t in (.25,.75) for h in (v/2,v)]
         extra += [(w,t*v) for t in (.25,.75) for w in (u/2,u)]
         subpatches = sorted(set(subpatches) | set(extra))
+    if cross_patch_extents:
+        if not subpatches:
+            raise ValueError("crossed extents need an existing set of redistribution patches")
+        widths = {w for w,_ in subpatches}
+        heights = {h for _,h in subpatches}
+        pairs = {(w,h) for w in widths for h in heights}
+        subpatches.extend(sorted(pairs - set(subpatches) - {(u,v)}))
     # Add load-interior curvatures and two fields extending across a full span.
     additional = [(u/4,v/4),(u/8,v/4),(u/4,v/8),(u/8,v/8),(u/4,b/2),(a/2,v/4)] if enrich_patch_cores else []
     field=static_patch_moment_basis(a,b,.020,374.2e6,(u,v),include_plate_scale=include_plate_scale,
@@ -113,10 +120,12 @@ if __name__=='__main__':
                    help='allow the three unit-patch pressure amplitudes to offset each other')
     p.add_argument('--normal-redistribution', action='store_true',
                    help='fit independent equilibrated normal moments without a twisting increment')
+    p.add_argument('--cross-patch-extents', action='store_true',
+                   help='add all pairings of existing redistribution widths and heights')
     p.add_argument('--fit-budget', type=int)
     p.add_argument('--relative-fit-tolerance', type=float)
     args=p.parse_args()
-    result=[check(case, include_plate_scale=args.include_plate_scale, refine_directions=args.refine_directions, redistribute=args.redistribute, support_regions=args.support_regions, quarter_spans=args.quarter_spans, initial_directions=args.initial_directions, inner_regions=args.inner_regions, fit_budget=args.fit_budget, relative_fit_tolerance=args.relative_fit_tolerance, bisect_control_patches=args.bisect_control_patches, use_previous_field=args.use_previous_field, enrich_patch_cores=args.enrich_patch_cores, signed_load_components=args.signed_load_components, normal_redistribution=args.normal_redistribution) for case in json.loads(args.previous.read_bytes())]
+    result=[check(case, include_plate_scale=args.include_plate_scale, refine_directions=args.refine_directions, redistribute=args.redistribute, support_regions=args.support_regions, quarter_spans=args.quarter_spans, initial_directions=args.initial_directions, inner_regions=args.inner_regions, fit_budget=args.fit_budget, relative_fit_tolerance=args.relative_fit_tolerance, bisect_control_patches=args.bisect_control_patches, use_previous_field=args.use_previous_field, enrich_patch_cores=args.enrich_patch_cores, signed_load_components=args.signed_load_components, normal_redistribution=args.normal_redistribution, cross_patch_extents=args.cross_patch_extents) for case in json.loads(args.previous.read_bytes())]
     if args.check_against:
         for row,ref in zip(result,json.loads(args.check_against.read_bytes()),strict=True):
             for actual,expected in ((row,ref),(row['field'],ref['field'])):
