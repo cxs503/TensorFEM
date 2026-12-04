@@ -405,9 +405,10 @@ def _ridge_field_from_coefficients(coeff, cores, rectangles):
                 normal_redistribution_N=coeff[end_strips:].tolist())
 
 def refit_equilibrated_coefficients(a, b, thickness, yield_stress, patch, field, *,
-                                    coefficient_step=.05, iterations=30):
+                                    coefficient_step=.05, iterations=30, additional_core_halfwidths=()):
     """Refit all archived pressure and self-equilibrated modes in a bounded LP step.
 
+    Additional cores extend the seed field with zero initial amplitudes.
     Bound each coefficient increment after normalising its maximum Bernstein
     tensor entry. Only violated principal-axis inequalities are added to the
     relaxation. Exact spectral rescaling over all controls certifies candidates.
@@ -421,6 +422,9 @@ def refit_equilibrated_coefficients(a, b, thickness, yield_stress, patch, field,
         raise ValueError("expected a positive pressure patch within the plate")
     mp = plastic_moment(thickness, yield_stress)
     cores = list(map(tuple, field["core_halfwidths_m"]))
+    for sx, sy in additional_core_halfwidths:
+        if (sx, sy) not in cores:
+            cores.append((sx, sy))
     rectangles = list(map(tuple, field.get("redistribution_patches_m", ())))
     if any(not (0 < x <= a/2 and 0 < y <= b/2) for x,y in cores) or any(
             not (0 < x <= a and 0 < y <= b) for x,y in rectangles):

@@ -28,3 +28,16 @@ def test_joint_update_certifies_square_field_in_all_principal_directions():
     assert candidate["pressure_Pa"] <= certificate["fixed_field_upper_Pa"]+1e-7
     with pytest.raises(ValueError, match="coefficient"):
         refit_equilibrated_coefficients(*args, seed, coefficient_step=0.)
+
+
+def test_joint_fit_appends_each_crossed_core_once():
+    args = (1., 1., .1, 400., (1., 1.))
+    seed = dict(pressure_Pa=8., twist_pressure_Pa=0., x_strip_pressure_Pa=8.,
+                y_strip_pressure_Pa=0., core_halfwidths_m=[[.5, .5]], airy_amplitudes_N=[0.])
+    candidate = refit_equilibrated_coefficients(
+        *args, seed, iterations=3, additional_core_halfwidths=[(.25, .5), (.5, .5), (.25, .5)])
+    assert candidate["core_halfwidths_m"] == [(.5, .5), (.25, .5)]
+    assert len(candidate["normal_redistribution_N"]) == 2
+    assert 8. <= fixed_field_pressure_interval(*args, candidate)["fixed_field_lower_Pa"] <= 24.000001
+    with pytest.raises(ValueError, match="fit the plate"):
+        refit_equilibrated_coefficients(*args, seed, additional_core_halfwidths=[(.6, .25)])

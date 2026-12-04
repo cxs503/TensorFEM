@@ -22,3 +22,5 @@ python scripts/verify_dh36_ridge_moment_refit.py --joint "$d" > /tmp/joint-refit
 diff -u "$d/dh36-joint-refit.json" /tmp/joint-refit.json
 python -m pytest -q tests/test_dh36_ridge_moment_refit.py tests/test_plate_patch_plastic_bounds.py
 ```
+
+[同初值对照：交叉组合位势尺度](DH36-CROSSED-RIDGE-CONTROLS.md)
