@@ -370,3 +370,43 @@ def test_normal_redistribution_extends_seed_without_losing_its_certificate():
     assert replay['initial_field_pressure_Pa'] == pytest.approx(fit['pressure_Pa'])
     with pytest.raises(ValueError, match='initial normal redistribution'):
         static_patch_moment_basis(*args, initial_field=fit, **opts)
+
+
+def test_seed_field_accepts_trailing_redistribution_rectangles_only():
+    from tensorfem.plate_patch_moment_basis import static_patch_moment_basis
+
+    args = (2.,1.,.02,374.2e6,(.5,.5))
+    opts = dict(refine_directions=True, certified_fit_budget=2, initial_directions=6,
+                normal_redistribution=True)
+    original = [(.25,.5)]
+    seed = static_patch_moment_basis(*args, redistribution_patches=original, **opts)
+    fit = static_patch_moment_basis(*args, redistribution_patches=original+[(1.,.25)],
+                                    initial_field=seed, **opts)
+    assert fit['initial_field_pressure_Pa'] >= seed['pressure_Pa']*(1-1e-12)
+    assert len(fit['strip_minus_twist_Pa']) == 2
+    with pytest.raises(ValueError, match='redistribution rectangles'):
+        static_patch_moment_basis(*args, redistribution_patches=[(1.,.25)]+original,
+                                  initial_field=seed, **opts)
+
+
+
+def test_static_field_retries_a_numerical_lp_failure_with_identical_constraints(monkeypatch):
+    import scipy.optimize
+    from tensorfem.plate_patch_moment_basis import static_patch_moment_basis
+
+    original = scipy.optimize.linprog
+    attempts = []
+
+    def simulate_stalled_simplex(objective, *, method, **constraints):
+        attempts.append((method, constraints))
+        if method == "highs":
+            return scipy.optimize.OptimizeResult(success=False, status=4, message="numerical failure")
+        assert constraints["A_ub"] is attempts[0][1]["A_ub"]
+        assert constraints["b_ub"] is attempts[0][1]["b_ub"]
+        assert constraints["bounds"] == attempts[0][1]["bounds"]
+        return original(objective, method=method, **constraints)
+
+    monkeypatch.setattr(scipy.optimize, "linprog", simulate_stalled_simplex)
+    fit = static_patch_moment_basis(A, B, T, SY, PATCH, initial_directions=6)
+    assert [method for method, _ in attempts] == ["highs", "highs-ipm"]
+    assert fit["pressure_Pa"] > 0
