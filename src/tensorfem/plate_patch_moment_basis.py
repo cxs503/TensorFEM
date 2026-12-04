@@ -49,7 +49,7 @@ def _moment_controls(a, b, u, v, cores, subpatches=()):
 
 def static_patch_moment_basis(a, b, thickness, yield_stress, patch, *, include_plate_scale=False,
                               refine_directions=False, redistribution_patches=(), certified_fit_budget=None,
-                              initial_directions=48):
+                              initial_directions=48, relative_fit_tolerance=None):
     """Certify a collapse-pressure lower bound using stripes, twist and equilibrated potentials.
 
     The plate is simply supported on all sides with corners held down. All
@@ -63,13 +63,21 @@ def static_patch_moment_basis(a, b, thickness, yield_stress, patch, *, include_p
     strip-minus-twist fields over a centered rectangle (dimensions in metres).
     With a certified_fit_budget, return the best exactly rescaled feasible
     result encountered in at most that many fits. initial_directions selects
-    the number of evenly spaced initial axes over a half-turn.
+    the number of evenly spaced initial axes over a half-turn. With a budget,
+    relative_fit_tolerance may end the search when the best rescaled pressure
+    is within that fraction of the current directional LP objective. This
+    measures numerical optimization of this Bernstein basis only.
     """
     from scipy.optimize import linprog
 
     if certified_fit_budget is not None and (not refine_directions or
             type(certified_fit_budget) is not int or certified_fit_budget < 1):
         raise ValueError("a certified fit budget needs principal refinement and a positive integer")
+
+    if relative_fit_tolerance is not None and (
+            certified_fit_budget is None or not math.isfinite(relative_fit_tolerance)
+            or not 0 < relative_fit_tolerance < 1):
+        raise ValueError("relative fit tolerance must lie between zero and one and needs a fit budget")
 
     if type(initial_directions) is not int or initial_directions < 3:
         raise ValueError("at least three initial principal directions are needed")
@@ -111,10 +119,17 @@ def static_patch_moment_basis(a, b, thickness, yield_stress, patch, *, include_p
         if not math.isfinite(peak) or peak <= 0:
             raise ArithmeticError("invalid principal-moment certificate")
         if certified_fit_budget is not None:
-            certified_pressure = fit.x[:3].sum() * mp / peak
+            certified_pressure = float(fit.x[:3].sum() * mp / peak)
             if certified_pressure > best_pressure:
                 best_pressure = certified_pressure
                 best_fit = fit.x.copy(), peak, iteration
+            if relative_fit_tolerance is not None:
+                relaxed_pressure = float(-fit.fun * mp)
+                if relaxed_pressure <= 0 or best_pressure > relaxed_pressure*(1+1e-7):
+                    raise ArithmeticError("directional LP objective inconsistent with feasible pressure")
+                relative_fit_gap = max(0., 1-best_pressure/relaxed_pressure)
+                if relative_fit_gap <= relative_fit_tolerance:
+                    break
             if iteration + 1 == certified_fit_budget:
                 break
         if not refine_directions or peak <= 1. + 1.e-6:
@@ -140,6 +155,10 @@ def static_patch_moment_basis(a, b, thickness, yield_stress, patch, *, include_p
                 y_strip_pressure_Pa=float(amplitudes[2]), core_halfwidths_m=cores,
                 airy_amplitudes_N=amplitudes[3:3+len(cores)].tolist(), direction_fit_peak=peak,
                 control_tensors=len(controls),
+                **({"relative_fit_tolerance": relative_fit_tolerance,
+                    "directional_lp_objective_Pa": relaxed_pressure, "relative_fit_gap": relative_fit_gap,
+                    "fit_tolerance_met": relative_fit_gap <= relative_fit_tolerance}
+                   if relative_fit_tolerance is not None else {}),
                 **({"redistribution_patches_m":subpatches,
                     "strip_minus_twist_Pa":amplitudes[3+len(cores):].reshape(-1,2).tolist()}
                    if subpatches else {}),
