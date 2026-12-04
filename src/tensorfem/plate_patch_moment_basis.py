@@ -7,12 +7,12 @@ import numpy as np
 from .plate_patch_plastic_limit import plastic_moment
 
 
-def _moment_controls(a, b, u, v, cores):
+def _moment_controls(a, b, u, v, cores, subpatches=()):
     """Tensor quadratic Bernstein coefficients of the moments per load amplitude."""
     # Map values at the start, midpoint and end to Bernstein coefficients.
     transform = np.array([[1.,0.,0.],[-.5,2.,-.5],[0.,0.,1.]])
-    xs = sorted({0., a/2, u/2, *(sx for sx, _ in cores)})
-    ys = sorted({0., b/2, v/2, *(sy for _, sy in cores)})
+    xs = sorted({0., a/2, u/2, *(sx for sx, _ in cores), *(w/2 for w, _ in subpatches)})
+    ys = sorted({0., b/2, v/2, *(sy for _, sy in cores), *(h/2 for _, h in subpatches)})
     controls = []
 
     def strip(x, span, half_patch):
@@ -24,23 +24,31 @@ def _moment_controls(a, b, u, v, cores):
 
     for (x0,x1), (y0,y1) in product(zip(xs,xs[1:]),zip(ys,ys[1:])):
         x, y = np.meshgrid(np.linspace(x0,x1,3), np.linspace(y0,y1,3), indexing="ij")
-        values = np.zeros((3,3,3,3+len(cores)))
+        values = np.zeros((3,3,3,3+len(cores)+2*len(subpatches)))
         # First three columns carry unit patch pressures independently.
         values[:,:,2,0] = np.minimum(x,u/2)*np.minimum(y,v/2)/2
         values[:,:,0,1] = strip(x,a/2,u/2)*(y1 <= v/2)
         values[:,:,1,2] = strip(y,b/2,v/2)*(x1 <= u/2)
-        # Each remaining column is the rotated Hessian of a C1 product potential.
+        # Rotated Hessians of C1 product potentials carry no additional load.
         for col, (sx,sy) in enumerate(cores,3):
             values[:,:,0,col] = -rounded(x,a/2,sx)/sy*(y1 <= sy)
             values[:,:,1,col] = -rounded(y,b/2,sy)/sx*(x1 <= sx)
             values[:,:,2,col] = -np.minimum(x/sx,1.)*np.minimum(y/sy,1.)
+        for i, (width,height) in enumerate(subpatches):
+            # Either strip and the twisting field carry the same unit patch
+            # pressure, so their difference adds zero external work.
+            col = 3+len(cores)+2*i
+            values[:,:,0,col] = strip(x,a/2,width/2)*(y1 <= height/2)
+            values[:,:,1,col+1] = strip(y,b/2,height/2)*(x1 <= width/2)
+            twist = np.minimum(x,width/2)*np.minimum(y,height/2)/2
+            values[:,:,2,col:col+2] = -twist[:,:,None]
         coeff = np.einsum("ij,jkab,lk->ilab", transform, values, transform)
         controls.append(coeff.reshape(9,3,-1))
     return np.concatenate(controls)
 
 
 def static_patch_moment_basis(a, b, thickness, yield_stress, patch, *, include_plate_scale=False,
-                              refine_directions=False):
+                              refine_directions=False, redistribution_patches=()):
     """Certify a collapse-pressure lower bound using stripes, twist and equilibrated potentials.
 
     The plate is simply supported on all sides with corners held down. All
@@ -50,6 +58,8 @@ def static_patch_moment_basis(a, b, thickness, yield_stress, patch, *, include_p
     a local pressure patch. The default uses only patch-scale cores.
     With refine_directions, add violated principal directions until the yield
     overshoot is at most one part per million before final rescaling.
+    Each (width, height) in redistribution_patches adds two self-equilibrated
+    strip-minus-twist fields over a centered rectangle (dimensions in metres).
     """
     from scipy.optimize import linprog
 
@@ -65,14 +75,19 @@ def static_patch_moment_basis(a, b, thickness, yield_stress, patch, *, include_p
         if v < b:
             widths_y.extend(((v+b)/4, b/2))
     cores = list(product(widths_x, widths_y))
-    controls = _moment_controls(a,b,u,v,cores)
+    subpatches = list(redistribution_patches)
+    for width,height in subpatches:
+        if not (0 < width <= a and 0 < height <= b):
+            raise ValueError("redistribution rectangles must fit within the plate")
+    controls = _moment_controls(a,b,u,v,cores,subpatches)
+    free_modes = controls.shape[-1]-3
     angles = np.pi*np.arange(48)/48
     directions = np.stack([np.cos(angles)**2, np.sin(angles)**2, np.sin(2*angles)],axis=1)
-    projected = (directions @ controls).reshape(-1,3+len(cores))
+    projected = (directions @ controls).reshape(-1,3+free_modes)
     matrix = np.concatenate([projected, -projected])
     for iteration in range(50):
-        fit = linprog([-1.]*3+[0.]*len(cores), A_ub=matrix, b_ub=np.ones(len(matrix)),
-                      bounds=[(0., None)]*3+[(None,None)]*len(cores), method="highs")
+        fit = linprog([-1.]*3+[0.]*free_modes, A_ub=matrix, b_ub=np.ones(len(matrix)),
+                      bounds=[(0., None)]*3+[(None,None)]*free_modes, method="highs")
         if not fit.success:
             raise RuntimeError(f"static moment optimization failed: {fit.message}")
         xx, yy, xy = (controls @ fit.x).T
@@ -100,6 +115,9 @@ def static_patch_moment_basis(a, b, thickness, yield_stress, patch, *, include_p
     return dict(pressure_Pa=float(sum(amplitudes[:3])),
                 twist_pressure_Pa=float(amplitudes[0]), x_strip_pressure_Pa=float(amplitudes[1]),
                 y_strip_pressure_Pa=float(amplitudes[2]), core_halfwidths_m=cores,
-                airy_amplitudes_N=amplitudes[3:].tolist(), direction_fit_peak=peak,
+                airy_amplitudes_N=amplitudes[3:3+len(cores)].tolist(), direction_fit_peak=peak,
                 control_tensors=len(controls),
+                **({"redistribution_patches_m":subpatches,
+                    "strip_minus_twist_Pa":amplitudes[3+len(cores):].reshape(-1,2).tolist()}
+                   if subpatches else {}),
                 **({"direction_refinements": iteration} if refine_directions else {}))

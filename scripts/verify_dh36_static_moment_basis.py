@@ -19,14 +19,15 @@ def quadrature(half_side, half_patch, widths):
     return np.r_[-x[::-1],x], np.r_[wx[::-1],wx]
 
 
-def check(previous, *, include_plate_scale=False, refine_directions=False):
+def check(previous, *, include_plate_scale=False, refine_directions=False, redistribute=False):
     a,b=previous['plate_m']
     u,v=previous['patch_m']
+    subpatches = [(u/2,v),(u,v/2),(u/2,v/2)] if redistribute else []
     field=static_patch_moment_basis(a,b,.020,374.2e6,(u,v),include_plate_scale=include_plate_scale,
-                                    refine_directions=refine_directions)
+                                    refine_directions=refine_directions,redistribution_patches=subpatches)
     cores=field['core_halfwidths_m']
-    x,wx=quadrature(a/2,u/2,[s for s,_ in cores])
-    y,wy=quadrature(b/2,v/2,[s for _,s in cores])
+    x,wx=quadrature(a/2,u/2,[s for s,_ in cores]+[w/2 for w,_ in subpatches])
+    y,wy=quadrature(b/2,v/2,[s for _,s in cores]+[h/2 for _,h in subpatches])
     x,y=x[None,:],y[:,None]
     def strip(x, span, width):
         # Integrate curvature twice from the symmetry line, subtract end moment.
@@ -41,6 +42,10 @@ def check(previous, *, include_plate_scale=False, refine_directions=False):
         xx+=amplitude*f*gyy
         yy+=amplitude*fxx*g
         xy-=amplitude*fx*gy
+    for (width,height),(px,py) in zip(subpatches,field.get('strip_minus_twist_Pa',[]),strict=True):
+        xx += px*strip(x,a,width)*(abs(y)<height/2)
+        yy += py*strip(y,b,height)*(abs(x)<width/2)
+        xy -= (px+py)*np.clip(x,-width/2,width/2)*np.clip(y,-height/2,height/2)/2
     matrix=np.stack([np.stack([xx,xy],axis=-1),np.stack([xy,yy],axis=-1)],axis=-2)
     observed=float(np.max(abs(np.linalg.eigvalsh(matrix)))/(374.2e6*.020**2/4))
     work_errors=[]
@@ -65,8 +70,9 @@ if __name__=='__main__':
     p.add_argument('--check-against',type=Path)
     p.add_argument('--include-plate-scale', action='store_true', help='also fit cores spanning the plate')
     p.add_argument("--refine-directions", action="store_true", help="fit violated principal axes iteratively")
+    p.add_argument("--redistribute", action="store_true", help="fit strip-minus-twist fields on three subpatches")
     args=p.parse_args()
-    result=[check(case, include_plate_scale=args.include_plate_scale, refine_directions=args.refine_directions) for case in json.loads(args.previous.read_bytes())]
+    result=[check(case, include_plate_scale=args.include_plate_scale, refine_directions=args.refine_directions, redistribute=args.redistribute) for case in json.loads(args.previous.read_bytes())]
     if args.check_against:
         for row,ref in zip(result,json.loads(args.check_against.read_bytes()),strict=True):
             for actual,expected in ((row,ref),(row['field'],ref['field'])):
