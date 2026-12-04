@@ -23,3 +23,5 @@ python -m pytest -q tests/test_dh36_ridge_moment_refit.py tests/test_plate_patch
 ```
 
 [三个认证场与虚功残差](assets/gap_pp3_von_karman/dh36-stretched-plate-refit.json) · [先迁移弯矩场的几何对照](DH36-AFFINE-EQUILIBRIUM-TRANSFER.md)
+
+[直接在目标几何上构造平衡场](DH36-TARGET-GEOMETRY-FIELDS.md)
