@@ -34,3 +34,5 @@ python -m pytest -q tests/test_dh36_ridge_moment_refit.py tests/test_plate_patch
 两次独立求解得到相同的完整系数、主弯矩证书和虚功残差。原九矩形归档的十二项虚功残差用共用的积分函数逐项复现。
 
 [完整系数、证书与逐项误差](assets/gap_pp3_von_karman/dh36-stretched-certified-continuation.json) · [九矩形基线](DH36-TARGET-REDISTRIBUTION.md) · [独立屋脊虚功上界](DH36-TARGET-RIDGE-MESH.md)
+
+[把屈服约束放到更小的子矩形，能怎样改变钢板的承载下界？](DH36-STRETCHED-BISECTED-CONTROLS.md)
