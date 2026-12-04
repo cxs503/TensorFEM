@@ -1,0 +1,86 @@
+{
+  "material_SI": {
+    "young": 206000000000.0,
+    "poisson": 0.3,
+    "thickness": 0.02,
+    "yield_stress": 374200000.0,
+    "hardening": 1000000000.0
+  },
+  "steps": [
+    {
+      "step": 1,
+      "prescribed_force_N_per_m": 3984400.0482160067,
+      "prescribed_moment_N": 20528.00036162006,
+      "recovered_strain": 0.000890087378640774,
+      "recovered_curvature_per_m": 0.15258640776698984,
+      "strain_error": -2.4936649967166602e-18,
+      "curvature_error_per_m": -4.440892098500626e-16,
+      "free_strain": 0.0002131262054001909,
+      "free_curvature_per_m": 0.04795339621504299,
+      "free_strain_error": -1.9244588561617704e-18,
+      "free_curvature_error_per_m": -3.7470027081099033e-16,
+      "max_force_residual_N_per_m": 2.7939677238464355e-09,
+      "max_moment_residual_N": 7.275957614183426e-12
+    },
+    {
+      "step": 2,
+      "prescribed_force_N_per_m": -3009031.289510339,
+      "prescribed_moment_N": 23098.500457109592,
+      "recovered_strain": -0.0005721990291262146,
+      "recovered_curvature_per_m": 0.22887961165048493,
+      "strain_error": -1.0842021724855044e-18,
+      "curvature_error_per_m": -5.273559366969494e-16,
+      "free_strain": -6.095584886960364e-05,
+      "free_curvature_per_m": 0.11114453650502339,
+      "free_strain_error": -9.75781955236954e-19,
+      "free_curvature_error_per_m": -5.967448757360216e-16,
+      "max_force_residual_N_per_m": 9.313225746154785e-10,
+      "max_moment_residual_N": 4.206412995699793e-12
+    },
+    {
+      "step": 3,
+      "prescribed_force_N_per_m": 551955.5193328835,
+      "prescribed_moment_N": -33662.01672576512,
+      "recovered_strain": 0.0001907330097085163,
+      "recovered_curvature_per_m": -0.17801747572711085,
+      "strain_error": -2.215296088931007e-16,
+      "curvature_error_per_m": 1.0444700659917316e-12,
+      "free_strain": 9.695415933625211e-05,
+      "free_curvature_per_m": -0.0064392351347351525,
+      "free_strain_error": -4.245058081095432e-16,
+      "free_curvature_error_per_m": 9.047112017879222e-13,
+      "max_force_residual_N_per_m": 1.014326699078083e-06,
+      "max_moment_residual_N": 2.2839230950921774e-08
+    },
+    {
+      "step": 4,
+      "prescribed_force_N_per_m": -6228695.467383969,
+      "prescribed_moment_N": -4294.750937527957,
+      "recovered_strain": -0.0010172427184466856,
+      "recovered_curvature_per_m": -0.03814660194076639,
+      "strain_error": -8.370040771588094e-17,
+      "curvature_error_per_m": 9.811804146941938e-13,
+      "free_strain": 4.103078329328468e-05,
+      "free_curvature_per_m": -0.016255881142691487,
+      "free_strain_error": 1.3240819031479223e-17,
+      "free_curvature_error_per_m": 9.596073935469462e-13,
+      "max_force_residual_N_per_m": 1.4435499906539917e-07,
+      "max_moment_residual_N": 8.803908713161945e-10
+    },
+    {
+      "step": 5,
+      "prescribed_force_N_per_m": 506904.5326167903,
+      "prescribed_moment_N": 3189.2490624682355,
+      "recovered_strain": 0.0001271553398058461,
+      "recovered_curvature_per_m": 9.572854661743513e-13,
+      "strain_error": 2.087089182034596e-17,
+      "curvature_error_per_m": 9.572854661743513e-13,
+      "free_strain": 4.103078329328442e-05,
+      "free_curvature_per_m": -0.016255881142691494,
+      "free_strain_error": 1.2983321015513916e-17,
+      "free_curvature_error_per_m": 9.596004546530423e-13,
+      "max_force_residual_N_per_m": 1.3387762010097504e-09,
+      "max_moment_residual_N": 1.8189894035458565e-12
+    }
+  ]
+}

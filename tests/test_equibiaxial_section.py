@@ -28,3 +28,19 @@ def test_uniform_membrane_reversal_and_repeated_endpoint():
     states = equibiaxial_section_path([(.03,0),(-.02,0),(-.02,0)], **MATERIAL)
     assert [r.membrane_force for r in states] == pytest.approx([2,-2,-2])
     assert [r.bending_moment for r in states] == pytest.approx([0,0,0])
+
+
+def test_force_control_recovers_a_mixed_cyclic_strain_history():
+    from tensorfem.equibiaxial_section import equibiaxial_resultant_path
+    material = dict(MATERIAL, hardening=3.)
+    points = [(0.006,0.022),(-.012,.031),(.016,-.025),(.01,.01)]
+    loads = equibiaxial_section_path(points, **material)
+    result = equibiaxial_resultant_path([(v.membrane_force, v.bending_moment) for v in loads], **material)
+    for state, imposed in zip(result,points,strict=True):
+        assert (state.midplane_strain,state.curvature) == pytest.approx(imposed, abs=1.e-11)
+
+
+def test_unattainable_perfectly_plastic_membrane_target():
+    from tensorfem.equibiaxial_section import equibiaxial_resultant_path
+    with pytest.raises(ValueError, match="stiffness|residual-reducing"):
+        equibiaxial_resultant_path([(3., 0.)], **MATERIAL)
