@@ -19,10 +19,10 @@ def quadrature(half_side, half_patch, widths):
     return np.r_[-x[::-1],x], np.r_[wx[::-1],wx]
 
 
-def check(previous):
+def check(previous, *, include_plate_scale=False):
     a,b=previous['plate_m']
     u,v=previous['patch_m']
-    field=static_patch_moment_basis(a,b,.020,374.2e6,(u,v))
+    field=static_patch_moment_basis(a,b,.020,374.2e6,(u,v),include_plate_scale=include_plate_scale)
     cores=field['core_halfwidths_m']
     x,wx=quadrature(a/2,u/2,[s for s,_ in cores])
     y,wy=quadrature(b/2,v/2,[s for _,s in cores])
@@ -62,8 +62,9 @@ if __name__=='__main__':
     p=argparse.ArgumentParser(description=__doc__)
     p.add_argument('previous',type=Path)
     p.add_argument('--check-against',type=Path)
+    p.add_argument('--include-plate-scale', action='store_true', help='also fit cores spanning the plate')
     args=p.parse_args()
-    result=[check(case) for case in json.loads(args.previous.read_bytes())]
+    result=[check(case, include_plate_scale=args.include_plate_scale) for case in json.loads(args.previous.read_bytes())]
     if args.check_against:
         for row,ref in zip(result,json.loads(args.check_against.read_bytes()),strict=True):
             for actual,expected in ((row,ref),(row['field'],ref['field'])):

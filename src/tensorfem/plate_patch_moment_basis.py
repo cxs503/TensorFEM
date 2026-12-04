@@ -39,12 +39,14 @@ def _moment_controls(a, b, u, v, cores):
     return np.concatenate(controls)
 
 
-def static_patch_moment_basis(a, b, thickness, yield_stress, patch):
-    """Certify a collapse-pressure lower bound using stripes, twist and nine potentials.
+def static_patch_moment_basis(a, b, thickness, yield_stress, patch, *, include_plate_scale=False):
+    """Certify a collapse-pressure lower bound using stripes, twist and equilibrated potentials.
 
     The plate is simply supported on all sides with corners held down. All
     lengths are metres and stresses are pascals. Airy amplitudes have units
     of pressure times length squared. Each core is specified by half-widths.
+    Include the plate half-span and a width midway from the patch edge to redistribute moments outside
+    a local pressure patch. The default uses only patch-scale cores.
     """
     from scipy.optimize import linprog
 
@@ -52,7 +54,14 @@ def static_patch_moment_basis(a, b, thickness, yield_stress, patch):
     if not all(math.isfinite(z) and z > 0 for z in (a,b,thickness,yield_stress,u,v)) or u>a or v>b:
         raise ValueError("expected positive plate dimensions and a patch within the plate")
     mp = plastic_moment(thickness, yield_stress)
-    cores = [(u*x/2, v*y/2) for x,y in product((.4,.7,1.),repeat=2)]
+    widths_x = [u*f/2 for f in (.4, .7, 1.)]
+    widths_y = [v*f/2 for f in (.4, .7, 1.)]
+    if include_plate_scale:
+        if u < a:
+            widths_x.extend(((u+a)/4, a/2))
+        if v < b:
+            widths_y.extend(((v+b)/4, b/2))
+    cores = list(product(widths_x, widths_y))
     controls = _moment_controls(a,b,u,v,cores)
     angles = np.pi*np.arange(48)/48
     directions = np.stack([np.cos(angles)**2, np.sin(angles)**2, np.sin(2*angles)],axis=1)
