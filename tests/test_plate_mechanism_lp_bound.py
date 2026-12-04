@@ -177,3 +177,14 @@ def test_combined_static_field_meets_square_kinematic_limit_and_is_axis_invarian
     assert mixed['pressure'] == pytest.approx(swapped['pressure'])
     assert mixed['p_y'] == pytest.approx(swapped['p_x'])
     assert 0 < mixed['y_strip_fraction'] < 1
+
+
+def test_clipped_affine_work_off_centre():
+    from scripts.plate_mechanism_lp_bound import _clip_load_weights
+
+    # Right triangle x>=1/2 occupies area 1/8 with centroid (2/3,1/6).
+    triangle = np.array([[0., 0.], [1., 0.], [0., 1.]])
+    expected = np.array([1/6, 2/3, 1/6]) / 8
+    for order in ([0, 1, 2], [1, 0, 2]):
+        weights = _clip_load_weights(triangle[order], .5, 1., 0., 1.)
+        np.testing.assert_allclose(weights, expected[order], atol=1e-15)

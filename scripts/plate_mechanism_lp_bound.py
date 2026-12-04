@@ -15,8 +15,8 @@ discrete mechanism and every number this module returns is a valid upper bound
 Minimising that ratio under the normalisation ``int_patch w dA = 1`` is a linear
 program (the dissipation is a sum of absolute values of linear forms), solved
 here with HiGHS through ``scipy.optimize.linprog``.  The discretisation is a
-*restriction* of the admissible set, so the LP value decreases monotonically
-towards the true collapse load as the grid is refined (never below it).
+*restriction* of the admissible set, so nested refinement cannot increase the LP value. Each computed mechanism
+provides an upper bound, including on meshes that cut the patch boundary.
 
 Why this module exists (verification context, GAP-PP-3)
 ------------------------------------------------------
@@ -77,13 +77,13 @@ def _triangulation(nx: int, ny: int) -> list[tuple[int, int, int]]:
     return tris
 
 
-def _clip_area(pts: np.ndarray, x1: float, x2: float, y1: float, y2: float) -> float:
-    """Exact area of ``triangle ∩ rectangle`` (Sutherland-Hodgman)."""
-    poly = [tuple(p) for p in pts]
+def _clip_load_weights(pts: np.ndarray, x1: float, x2: float, y1: float, y2: float) -> np.ndarray:
+    """Integrals of the three linear basis functions on the loaded polygon."""
+    poly = [np.r_[point, basis] for point, basis in zip(pts, np.eye(3))]
     for axis, bound, keep_greater in ((0, x1, True), (0, x2, False),
                                       (1, y1, True), (1, y2, False)):
         if not poly:
-            return 0.0
+            return np.zeros(3)
         out = []
         n = len(poly)
         for k in range(n):
@@ -95,17 +95,19 @@ def _clip_area(pts: np.ndarray, x1: float, x2: float, y1: float, y2: float) -> f
             if cin != nin:
                 denom = nxt[axis] - cur[axis]
                 t = (bound - cur[axis]) / denom if denom else 0.0
-                out.append((cur[0] + t * (nxt[0] - cur[0]),
-                            cur[1] + t * (nxt[1] - cur[1])))
+                out.append(cur + t * (nxt - cur))
         poly = out
-    if len(poly) < 3:
-        return 0.0
-    area = 0.0
-    for k in range(len(poly)):
-        xa, ya = poly[k]
-        xb, yb = poly[(k + 1) % len(poly)]
-        area += xa * yb - xb * ya
-    return 0.5 * abs(area)
+    weights = np.zeros(3)
+    for i in range(1, len(poly) - 1):
+        a, b, c = poly[0], poly[i], poly[i + 1]
+        area = 0.5 * abs((b[0]-a[0])*(c[1]-a[1]) - (b[1]-a[1])*(c[0]-a[0]))
+        weights += (area / 3.0) * (a[2:] + b[2:] + c[2:])
+    return weights
+
+
+def _clip_area(pts: np.ndarray, x1: float, x2: float, y1: float, y2: float) -> float:
+    """Area of the triangle inside the rectangle, by partition of unity."""
+    return float(_clip_load_weights(pts, x1, x2, y1, y2).sum())
 
 
 def _gradient_matrix(P: np.ndarray) -> np.ndarray:
@@ -175,12 +177,10 @@ def mechanism_upper_bound(a: float, b: float, mp: float, patch: tuple[float, flo
     work = np.zeros((1, nvar))
     for ti, t in enumerate(tris):
         P = nodes[list(t)]
-        overlap = _clip_area(P, x1, x2, y1, y2)
-        if overlap <= 0.0:
-            continue
-        for gid in t:
+        weights = _clip_load_weights(P, x1, x2, y1, y2)
+        for gid, weight in zip(t, weights):
             if gid in col:
-                work[0, col[gid]] += overlap / 3.0
+                work[0, col[gid]] += weight
     res = linprog(cost, A_ub=np.array(rows), b_ub=np.array(rhs),
                   A_eq=work, b_eq=np.array([1.0]),
                   bounds=[(None, None)] * nw + [(0.0, None)] * n_hinge,
