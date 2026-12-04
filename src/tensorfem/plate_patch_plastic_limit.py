@@ -738,12 +738,13 @@ def strip_lower_bound(a: float, b: float, t: float, yield_stress: float,
 
 def airy_patch_lower_bound(a: float, b: float, t: float, yield_stress: float,
                            patch: tuple[float, float], core: tuple[float, float],
-                           coefficient: float) -> dict:
+                           coefficient: float, *, exact_principal: bool = False) -> dict:
     """Johansen pressure certified for twist plus a self-equilibrated moment field.
 
     The rotated Hessian of coefficient*f(x)*g(y) carries zero net pressure.
     Each factor is the distance to the corresponding support, rounded to a
     quadratic inside its core half-width. The coefficient has units of m².
+    exact_principal evaluates the one-sided principal moments jointly at corners.
     """
     twist = patch_twist_lower_bound(a, b, t, yield_stress, patch)
     u, v = patch
@@ -764,14 +765,16 @@ def airy_patch_lower_bound(a: float, b: float, t: float, yield_stress: float,
     peak = 0.
     for x0, x1 in segments(a/2, u/2, sx):
         for y0, y1 in segments(b/2, v/2, sy):
-            xx = coefficient*rounded_distance(x0, a/2, sx)/sy if y1 <= sy else 0.
-            yy = coefficient*rounded_distance(y0, b/2, sy)/sx if x1 <= sx else 0.
-            # Twist per unit pressure is bilinear on each box. Independently
-            # bounding its magnitude and both diagonals gives a safe envelope.
-            xy = max(abs(min(x,u/2)*min(y,v/2)/2
-                         - coefficient*min(x/sx,1.)*min(y/sy,1.))
-                     for x in (x0,x1) for y in (y0,y1))
-            peak = max(peak, (xx + yy + math.hypot(xx-yy, 2*xy))/2)
+            for x in (x0, x1):
+                for y in (y0, y1):
+                    # With the conservative envelope use each diagonal's maximum
+                    # on the box. The exact option retains the same physical point.
+                    dx, dy = (x, y) if exact_principal else (x0, y0)
+                    xx = coefficient*rounded_distance(dx, a/2, sx)/sy if y1 <= sy else 0.
+                    yy = coefficient*rounded_distance(dy, b/2, sy)/sx if x1 <= sx else 0.
+                    xy = (min(x,u/2)*min(y,v/2)/2
+                          - coefficient*min(x/sx,1.)*min(y/sy,1.))
+                    peak = max(peak, (xx + yy + math.hypot(xx-yy, 2*xy))/2)
     return {"pressure": twist["m_p"]/peak, "peak_moment_per_pressure_m2": peak}
 
 

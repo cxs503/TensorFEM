@@ -215,3 +215,14 @@ def test_airy_patch_field_yield_scaling_and_transposition():
     assert original == pytest.approx(rotated['pressure'])
     with pytest.raises(ValueError):
         airy_patch_lower_bound(*args, (.2, .2), .002)
+
+
+def test_joint_principal_moments_preserve_control_and_improve_patch_bound():
+    from tensorfem.plate_patch_plastic_limit import airy_patch_lower_bound
+
+    args = (2., 1., .020, 374.2e6, (.5, .5), (.2, 1/6))
+    assert airy_patch_lower_bound(*args, 0.) == airy_patch_lower_bound(*args, 0., exact_principal=True)
+    corner = airy_patch_lower_bound(*args, .25*.125/8, exact_principal=True)
+    envelope = airy_patch_lower_bound(*args, .25*.125/8)
+    assert corner['pressure'] == pytest.approx(1343051.891082)
+    assert corner['pressure'] > envelope['pressure']
