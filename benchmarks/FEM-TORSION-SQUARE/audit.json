@@ -1,0 +1,36 @@
+{
+  "mission_id": "m30092",
+  "round": "R1-independent-audit",
+  "audited_mission": "m30073",
+  "verdict": "PASS",
+  "rerun_got": {
+    "twist_rate_hex8": 1.8248122158903856e-08,
+    "twist_rate_hex20": 1.847343181829244e-08,
+    "J_hex8": 0.14248041400420894,
+    "J_hex20": 0.14074266360327667,
+    "peak_shear_hex8": 4.69586403198324,
+    "peak_shear_hex20": 4.88272737786445
+  },
+  "rel_error": {
+    "twist_rate_hex8": 0.01335902244064185,
+    "twist_rate_hex20": 0.0011769611492420363,
+    "J_hex8": 0.013539902299302266,
+    "J_hex20": 0.0011783480190807273,
+    "peak_shear_hex8": 0.01886568720115278,
+    "peak_shear_hex20": 0.020176763602309557
+  },
+  "ref_check": "All three reference values independently re-derived and cross-checked. (1) J_square=0.14057701495617478: independent closed-form series J=a b^3/3 - (64 b^4/pi^5) sum tanh(n pi a/(2b))/n^5 (500 terms) gives 0.140577014955180, rel diff 7.1e-12 (machine precision); beta=0.140577 vs Timoshenko & Goodier 3rd ed. Sec.117 4-digit table 0.141 (rel 0.30%, consistent with 4-digit rounding). (2) J_2to1=0.4573633542401626: same series (a=2,b=1) gives 0.457363354239168, rel diff 2.2e-12; beta=0.228682 vs table 0.229 (rel 0.14%). (3) tau_max_square=4.7861545014968545: repo max_shear_stress is a half-cell-off-boundary interior-grid scan (strict lower bound); true boundary mid-side peak independently computed = 4.803873 Pa (ref is 0.37% below true peak); alpha=0.208936 vs T&G table 0.208 (rel 0.45%, consistent with 4-digit rounding); FE-recovered peaks are within 3% of BOTH the reference and the true peak (HEX8 2.25% below, HEX20 1.64% above true peak). Independent quadrature of Prandtl function (J=2 int psi dA, 401x401 trapezoid) matches series to 1.5e-5; Prandtl PDE residual lap(psi)=-2 max 1.6e-4; thin-strip asymptote tau_max a b^2/T -> 3.03 for a/b=50. All sources consistent -> reference values are sound.",
+  "tamper_check": "git diff 47303552..7b873805 (m30073 commit vs its parent) shows ONLY 7 new files added (benchmarks/FEM-TORSION-SQUARE/{README,case,gen_report,run,verdict}.json/.py, tests/test_fem_torsion_square_benchmark.py, post_fem_torsion_square_report.py); NO modification of any src/ file (torsion_bar.py, torsion_boundary.py, solid3d.py, hex20.py, sparse_core.py all untouched), NO change to reference values, NO relaxation of tolerance (GATE=0.03 hard-coded in run.py and enforced by make_verdict all_pass=all(v<=GATE)), NO test-tweaking to force a pass. The 'got' values in verdict.json are NOT hardcoded: they are computed live by make_verdict from the FE solver outputs (solve_torsion_bar / torsion_boundary_peak) on the finest meshes of each family. Independent rerun in this worktree (m30092, same code after merge) reproduces the m30073 results bit-for-bit (all 12 got/rel_error diffs = 0.00e+00).",
+  "evidence": [
+    "benchmarks/FEM-TORSION-SQUARE/case.json (machine-inserted spec: ref values + rel_tol=0.03)",
+    "benchmarks/FEM-TORSION-SQUARE/run.py (reference verification + HEX8/HEX20 ladder + boundary peak recovery + verdict)",
+    "benchmarks/FEM-TORSION-SQUARE/verdict.json (PASS, all six rel_errors <= 3%)",
+    "artifacts/FEM-TORSION-SQUARE/results.json (rerun in m30092; bit-for-bit identical to m30073)",
+    "artifacts/FEM-TORSION-SQUARE/fig_convergence.png (twist/J error vs h, 3% gate)",
+    "artifacts/FEM-TORSION-SQUARE/fig_peak_shear.png (centroid vs surface-recovered vs exact peak)",
+    "artifacts/FEM-TORSION-SQUARE/fig_warping.png (FE vs exact mid-plane warping)",
+    "tests/test_fem_torsion_square_benchmark.py (6-test regression gate; 6 passed in m30092 rerun)",
+    "Independent re-derivation: J_square series=0.140577014955180 (rel 7.1e-12), J_2to1 series=0.457363354239168 (rel 2.2e-12), true peak=4.803873 Pa, theta_exact=T/(GJ)=1.849520e-8 rad/m"
+  ],
+  "notes": "PASS confirmed. All six quantities (twist rate, J, peak shear on finest HEX8 8x8x32 and HEX20 4x4x16) are within the 3% gate. Two non-blocking caveats recorded: (a) the tau_max reference is a half-cell-off-boundary lower bound (0.37% below the true boundary peak), not the exact peak -- this is documented in the code and does not affect the verdict since FE peaks are within 3% of both the reference and the true peak; (b) the case spec's claim that 'the 4x4x8 HEX8 mesh is already within the 3% gate' is NOT reproduced (the code's 4-segment mesh is 4x4x16=256 el giving 4.96%; gate reached at 6x6x24 for HEX8) -- recorded in verdict.notes as a mesh-resolution clarification, not a reference-value error. Coarse-mesh failures (HEX8 2x2x8 15.7%, 4x4x16 4.96%; HEX20 1x1x4 14.2%) are retained in results.json as honest negative controls."
+}

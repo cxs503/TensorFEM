@@ -1,0 +1,43 @@
+{
+  "code": "FEM-TORSION-SQUARE",
+  "title": "Saint-Venant torsion of a square prism: twist rate, torsion constant and peak shear vs Timoshenko-Goodier Sec. 117 closed form",
+  "physics": "A square-prism bar under a pure end torque; the exact displacement field warps (u_z = theta w(x,y)) and the shear stress peaks on the lateral surface, where an isoparametric element is weakest. The twist rate, the torsion constant J and the peak shear stress are compared against the Timoshenko & Goodier (3rd ed.) Sec. 117 closed form (J = beta a b^3, tau_max = T/(alpha a b^2)).",
+  "params": {
+    "nu": 0.3,
+    "E_Pa": 1000000000.0,
+    "mesh": "ladder 2/4/6/8 segments per side (HEX8) and 1/2/3/4 (HEX20); the 4x4x8 HEX8 mesh is already within the 3% gate",
+    "side_m": 1.0,
+    "length_m": 4.0,
+    "torque_Nm": 1.0,
+    "element_family": "HEX8 (2x2x2) and HEX20 (3x3x3) full integration"
+  },
+  "ref": [
+    {
+      "unit": "m^4",
+      "value": 0.14057701495617478,
+      "source": "Timoshenko & Goodier, 'Theory of Elasticity', 3rd ed. (1970), Sec. 117: J = beta a^4 with beta = 0.141 for the square section (closed-form series, evaluated by the repo's rectangular_torsion_constant)",
+      "locator": "src/tensorfem/torsion_bar.py:rectangular_torsion_constant (a=b=1.0 m); table cross-check beta = 0.140577 vs 0.141 (rel_err 0.30%)",
+      "quantity": "J_square"
+    },
+    {
+      "unit": "Pa",
+      "value": 4.7861545014968545,
+      "source": "Timoshenko & Goodier, Sec. 117: tau_max = T/(alpha a^3) with alpha = 0.208 for the square section (peak on the mid-side); T = 1 N.m, a = 1 m",
+      "locator": "src/tensorfem/torsion_bar.py:max_shear_stress (a=b=1.0 m, T=1.0 N.m); table cross-check alpha = 0.208936 vs 0.208 (rel_err 0.45%)",
+      "quantity": "tau_max_square"
+    },
+    {
+      "unit": "m^4",
+      "value": 0.4573633542401626,
+      "source": "Timoshenko & Goodier, Sec. 117: J = beta a b^3 with beta = 0.229 for the 2:1 rectangular section (a=2 m, b=1 m)",
+      "locator": "src/tensorfem/torsion_bar.py:rectangular_torsion_constant (a=2.0 m, b=1.0 m); table cross-check beta = 0.228682 vs 0.229 (rel_err 0.14%)",
+      "quantity": "J_2to1_rectangle"
+    }
+  ],
+  "tolerance": {
+    "rel_tol": 0.03,
+    "quantity": "twist_rate"
+  },
+  "suggested_command": "OMP_NUM_THREADS=4 PYTHONPATH=$PWD/src python3 benchmarks/FEM-TORSION-SQUARE/run.py --out artifacts/FEM-TORSION-SQUARE",
+  "compute_estimate": "~5 min CPU (HEX8/HEX20 ladder, 4x4x8-8x8x16, 4 cores)"
+}
