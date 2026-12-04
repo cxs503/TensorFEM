@@ -1,0 +1,105 @@
+{
+  "material_SI": {
+    "young": 206000000000.0,
+    "poisson": 0.3,
+    "thickness": 0.02,
+    "yield_stress": 374200000.0,
+    "hardening": 1000000000.0
+  },
+  "cyclic_bending": [
+    {
+      "reverse_to_surface_yield": -0.15,
+      "reverse_moment_N": -12984.552167273403,
+      "free_curvature_per_m": 0.04711009599823822,
+      "release_moment_N": 7.958078640513122e-13,
+      "reference_moment_error_N": 9.094947017729282e-12,
+      "reference_free_error_per_m": -2.7755575615628914e-17
+    },
+    {
+      "reverse_to_surface_yield": -0.38,
+      "reverse_moment_N": -18633.383010201334,
+      "free_curvature_per_m": 0.046656952236463115,
+      "release_moment_N": 7.389644451905042e-13,
+      "reference_moment_error_N": -7.275957614183426e-11,
+      "reference_free_error_per_m": 4.0939474033052647e-16
+    },
+    {
+      "reverse_to_surface_yield": -0.6,
+      "reverse_moment_N": -22891.21932035166,
+      "free_curvature_per_m": 0.0403853411959672,
+      "release_moment_N": 3.410605131648481e-13,
+      "reference_moment_error_N": -1.1641532182693481e-10,
+      "reference_free_error_per_m": 5.620504062164855e-16
+    },
+    {
+      "reverse_to_surface_yield": -1.7,
+      "reverse_moment_N": -33291.56007670779,
+      "free_curvature_per_m": -0.04647408698765447,
+      "release_moment_N": 4.547473508864641e-13,
+      "reference_moment_error_N": 0.0,
+      "reference_free_error_per_m": 2.7755575615628914e-17
+    }
+  ],
+  "combined_strain_path": [
+    {
+      "midplane_strain": 0.0008900873786407765,
+      "curvature_per_m": 0.15258640776699028,
+      "membrane_force": 3984400.0482160067,
+      "bending_moment": 20528.000361620063,
+      "reference_membrane_N_per_m": 3984400.0482160067,
+      "reference_moment_N": 20528.00036162006,
+      "reference_force_refinement_N_per_m": -9.313225746154785e-10,
+      "reference_moment_refinement_N": 0.0,
+      "force_error_N_per_m": 0.0,
+      "moment_error_N": 3.637978807091713e-12
+    },
+    {
+      "midplane_strain": -0.0005721990291262135,
+      "curvature_per_m": 0.22887961165048545,
+      "membrane_force": -3009031.2895103386,
+      "bending_moment": 23098.500457109592,
+      "reference_membrane_N_per_m": -3009031.289510339,
+      "reference_moment_N": 23098.500457109592,
+      "reference_force_refinement_N_per_m": 9.313225746154785e-10,
+      "reference_moment_refinement_N": 1.0913936421275139e-11,
+      "force_error_N_per_m": 4.656612873077393e-10,
+      "moment_error_N": 0.0
+    },
+    {
+      "midplane_strain": 0.00019073300970873783,
+      "curvature_per_m": -0.17801747572815532,
+      "membrane_force": 551955.5193327032,
+      "bending_moment": -33662.0167257697,
+      "reference_membrane_N_per_m": 551955.5193328835,
+      "reference_moment_N": -33662.01672576512,
+      "reference_force_refinement_N_per_m": 9.830109775066376e-07,
+      "reference_moment_refinement_N": 1.4551915228366852e-11,
+      "force_error_N_per_m": -1.8032733350992203e-07,
+      "moment_error_N": -4.583853296935558e-09
+    },
+    {
+      "midplane_strain": -0.001017242718446602,
+      "curvature_per_m": -0.03814660194174757,
+      "membrane_force": -6228695.467383254,
+      "bending_moment": -4294.750937531309,
+      "reference_membrane_N_per_m": -6228695.467383969,
+      "reference_moment_N": -4294.750937527957,
+      "reference_force_refinement_N_per_m": 9.313225746154785e-10,
+      "reference_moment_refinement_N": 6.366462912410498e-12,
+      "force_error_N_per_m": 7.14324414730072e-07,
+      "moment_error_N": -3.3523974707350135e-09
+    },
+    {
+      "midplane_strain": 0.00012715533980582524,
+      "curvature_per_m": 0.0,
+      "membrane_force": 506904.5326167453,
+      "bending_moment": 3189.249062468691,
+      "reference_membrane_N_per_m": 506904.5326167903,
+      "reference_moment_N": 3189.2490624682355,
+      "reference_force_refinement_N_per_m": 7.905764505267143e-07,
+      "reference_moment_refinement_N": -3.4915501601062715e-09,
+      "force_error_N_per_m": -4.505272954702377e-08,
+      "moment_error_N": 4.5565684558823705e-10
+    }
+  ]
+}
