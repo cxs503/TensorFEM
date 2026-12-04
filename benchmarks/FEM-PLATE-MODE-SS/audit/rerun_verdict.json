@@ -1,0 +1,58 @@
+{
+  "mission_id": "m29915",
+  "round": 1,
+  "verdict": "PASS",
+  "ref": {
+    "omega_11": {
+      "unit": "rad/s",
+      "value": 309.94224,
+      "source": "Navier solution; Leissa, 'Vibration of Plates and Shells' (1969): omega_11 = pi^2 * sqrt(D/(rho*h)) * ((1/a)^2 + (1/b)^2) for a square",
+      "locator": "src/tensorfem/plate_vibration.py:kirchhoff_angular_frequency",
+      "quantity": "omega_11"
+    },
+    "f_11": {
+      "unit": "Hz",
+      "value": 49.32884,
+      "source": "f_11 = omega_11 / (2*pi)",
+      "locator": "benchmarks/FEM-PLATE-MODE-SS/run.py",
+      "quantity": "f_11"
+    }
+  },
+  "got": {
+    "omega_11": {
+      "unit": "rad/s",
+      "value": 310.042451,
+      "solver": "tensorfem.plate_vibration.solve_plate_vibration",
+      "mesh": "40x40",
+      "element": "Q4 Mindlin MITC4",
+      "shear_treatment": "mitc",
+      "boundary": "simple",
+      "mass_type": "consistent (with rotary inertia)"
+    },
+    "f_11": {
+      "unit": "Hz",
+      "value": 49.344789
+    }
+  },
+  "rel_error": {
+    "omega_11": {
+      "unit": "ratio",
+      "value": 0.0003233215,
+      "pct": 0.032332
+    },
+    "f_11": {
+      "unit": "ratio",
+      "value": 0.0003233215,
+      "pct": 0.032332
+    }
+  },
+  "tolerance": {
+    "rel_tol": 0.02,
+    "quantity": "omega_11"
+  },
+  "repro_cmd": "PYTHONPATH=src python3 benchmarks/FEM-PLATE-MODE-SS/run.py",
+  "artifacts": [
+    "FEM-PLATE-MODE-SS/artifacts/results.json"
+  ],
+  "notes": "Q4 Mindlin MITC4 plate, 40x40 mesh, simply-supported (w=0 on all edges). Consistent mass matrix with rotary inertia block. Navier closed form: omega_11 = pi^2*sqrt(D/(rho*h))*((1/a)^2+(1/b)^2). D = E*h^3/(12*(1-nu^2)) = 19230.769231 N.m. Mesh-independent reference (analytical), so FE error is purely discretisation error."
+}

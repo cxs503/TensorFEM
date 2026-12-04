@@ -1,0 +1,39 @@
+{
+  "code": "FEM-PLATE-MODE-SS",
+  "title": "Simply-supported square plate first natural frequency vs Navier closed form",
+  "physics": "Square plate, all edges simply supported, free vibration; the first (1,1) natural frequency is compared against the Navier double-sine closed form.",
+  "params": {
+    "nu": 0.3,
+    "a_m": 1.0,
+    "b_m": 1.0,
+    "h_m": 0.01,
+    "D_Nm": 19230.8,
+    "E_Pa": 210000000000.0,
+    "boundary": "all edges simply supported (w=0, M_n=0)",
+    "rho_kg_m3": 7800.0,
+    "element_family": "Q4 Mindlin MITC4, 40x40 mesh, consistent mass",
+    "shear_treatment": "mitc",
+    "mesh_x": 40,
+    "mesh_y": 40
+  },
+  "ref": [
+    {
+      "unit": "rad/s",
+      "value": 309.942,
+      "source": "Navier solution; Leissa, 'Vibration of Plates and Shells' (1969): omega_11 = pi^2 * sqrt(D/(rho*h)) * ((1/a)^2 + (1/b)^2) for a square",
+      "locator": "src/tensorfem/plate_vibration.py:kirchhoff_angular_frequency",
+      "quantity": "omega_11"
+    },
+    {
+      "unit": "Hz",
+      "value": 49.329,
+      "source": "f_11 = omega_11 / (2*pi)",
+      "locator": "benchmarks/FEM-PLATE-MODE-SS/run.py",
+      "quantity": "f_11"
+    }
+  ],
+  "tolerance": {
+    "rel_tol": 0.02,
+    "quantity": "omega_11"
+  }
+}
