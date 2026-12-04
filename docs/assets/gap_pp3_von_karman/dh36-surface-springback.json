@@ -1,0 +1,120 @@
+{
+  "material_SI": {
+    "young": 206000000000.0,
+    "poisson": 0.3,
+    "thickness": 0.02,
+    "yield_stress": 374200000.0,
+    "hardening": 1000000000.0
+  },
+  "surface_yield_curvature_per_m": 0.12715533980582525,
+  "rows": [
+    {
+      "layers": 5,
+      "applied_to_surface_yield": 1.02,
+      "first_gauss_to_surface_yield": 1.092335020471396,
+      "yielded_depth_each_face_m": 0.00019607843137254945,
+      "peak_moment_N": 25445.600000000006,
+      "reference_moment_N": 25431.119811075805,
+      "residual_per_m": 0.0,
+      "reference_residual_per_m": 7.380678820584352e-05,
+      "signed_residual_error_per_m": -7.380678820584352e-05,
+      "unloaded_moment_N": 0.0
+    },
+    {
+      "layers": 9,
+      "applied_to_surface_yield": 1.02,
+      "first_gauss_to_surface_yield": 1.0492750928370684,
+      "yielded_depth_each_face_m": 0.00019607843137254945,
+      "peak_moment_N": 25445.6,
+      "reference_moment_N": 25431.119811075805,
+      "residual_per_m": 0.0,
+      "reference_residual_per_m": 7.380678820584352e-05,
+      "signed_residual_error_per_m": -7.380678820584352e-05,
+      "unloaded_moment_N": 0.0
+    },
+    {
+      "layers": 17,
+      "applied_to_surface_yield": 1.02,
+      "first_gauss_to_surface_yield": 1.0254956144345881,
+      "yielded_depth_each_face_m": 0.00019607843137254945,
+      "peak_moment_N": 25445.600000000002,
+      "reference_moment_N": 25431.119811075805,
+      "residual_per_m": 0.0,
+      "reference_residual_per_m": 7.380678820584352e-05,
+      "signed_residual_error_per_m": -7.380678820584352e-05,
+      "unloaded_moment_N": 0.0
+    },
+    {
+      "layers": 5,
+      "applied_to_surface_yield": 1.07,
+      "first_gauss_to_surface_yield": 1.092335020471396,
+      "yielded_depth_each_face_m": 0.0006542056074766356,
+      "peak_moment_N": 26692.933333333338,
+      "reference_moment_N": 26526.439110143663,
+      "residual_per_m": 0.0,
+      "reference_residual_per_m": 0.0008486356036366827,
+      "signed_residual_error_per_m": -0.0008486356036366827,
+      "unloaded_moment_N": 0.0
+    },
+    {
+      "layers": 9,
+      "applied_to_surface_yield": 1.07,
+      "first_gauss_to_surface_yield": 1.0492750928370684,
+      "yielded_depth_each_face_m": 0.0006542056074766356,
+      "peak_moment_N": 26537.457245676644,
+      "reference_moment_N": 26526.439110143663,
+      "residual_per_m": 0.000792475204075332,
+      "reference_residual_per_m": 0.0008486356036366827,
+      "signed_residual_error_per_m": -5.616039956135067e-05,
+      "unloaded_moment_N": 1.84297022087776e-14
+    },
+    {
+      "layers": 17,
+      "applied_to_surface_yield": 1.07,
+      "first_gauss_to_surface_yield": 1.0254956144345881,
+      "yielded_depth_each_face_m": 0.0006542056074766356,
+      "peak_moment_N": 26507.887836683854,
+      "reference_moment_N": 26526.439110143663,
+      "residual_per_m": 0.000943193065446425,
+      "reference_residual_per_m": 0.0008486356036366827,
+      "signed_residual_error_per_m": 9.455746180974235e-05,
+      "unloaded_moment_N": -1.3322676295501878e-14
+    },
+    {
+      "layers": 5,
+      "applied_to_surface_yield": 1.7,
+      "first_gauss_to_surface_yield": 1.092335020471396,
+      "yielded_depth_each_face_m": 0.00411764705882353,
+      "peak_moment_N": 33171.99403407265,
+      "reference_moment_N": 33166.78116605993,
+      "residual_per_m": 0.047083525554484106,
+      "reference_residual_per_m": 0.04711009599823823,
+      "signed_residual_error_per_m": -2.657044375412726e-05,
+      "unloaded_moment_N": -2.6645352591003757e-12
+    },
+    {
+      "layers": 9,
+      "applied_to_surface_yield": 1.7,
+      "first_gauss_to_surface_yield": 1.0492750928370684,
+      "yielded_depth_each_face_m": 0.00411764705882353,
+      "peak_moment_N": 33205.00453675815,
+      "reference_moment_N": 33166.78116605993,
+      "residual_per_m": 0.04691526813788324,
+      "reference_residual_per_m": 0.04711009599823823,
+      "signed_residual_error_per_m": -0.00019482786035499022,
+      "unloaded_moment_N": 1.4193091146808001e-12
+    },
+    {
+      "layers": 17,
+      "applied_to_surface_yield": 1.7,
+      "first_gauss_to_surface_yield": 1.0254956144345881,
+      "yielded_depth_each_face_m": 0.00411764705882353,
+      "peak_moment_N": 33146.88560303199,
+      "reference_moment_N": 33166.78116605993,
+      "residual_per_m": 0.04721150542143893,
+      "reference_residual_per_m": 0.04711009599823823,
+      "signed_residual_error_per_m": 0.0001014094232007004,
+      "unloaded_moment_N": -1.6697754290362354e-12
+    }
+  ]
+}
