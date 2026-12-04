@@ -237,3 +237,9 @@ def test_combined_airy_modes_retain_a_static_lower_bound():
     assert rotated == pytest.approx(pressure,rel=1e-9)
     with pytest.raises(ValueError):
         static_patch_moment_basis(2.,1.,.02,374.2e6,(.5,1.1))
+    first = static_patch_moment_basis(2., 1., .02, 374.2e6, (.5, .5),
+                                      refine_directions=True, certified_fit_budget=1)
+    assert first['selected_fit'] == 0 and first['direction_refinements'] == 0
+    assert first['pressure_Pa'] == pytest.approx(pressure)
+    with pytest.raises(ValueError, match="budget"):
+        static_patch_moment_basis(2., 1., .02, 374.2e6, (.5, .5), certified_fit_budget=0)

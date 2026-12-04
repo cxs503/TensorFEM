@@ -48,7 +48,7 @@ def _moment_controls(a, b, u, v, cores, subpatches=()):
 
 
 def static_patch_moment_basis(a, b, thickness, yield_stress, patch, *, include_plate_scale=False,
-                              refine_directions=False, redistribution_patches=()):
+                              refine_directions=False, redistribution_patches=(), certified_fit_budget=None):
     """Certify a collapse-pressure lower bound using stripes, twist and equilibrated potentials.
 
     The plate is simply supported on all sides with corners held down. All
@@ -60,8 +60,14 @@ def static_patch_moment_basis(a, b, thickness, yield_stress, patch, *, include_p
     overshoot is at most one part per million before final rescaling.
     Each (width, height) in redistribution_patches adds two self-equilibrated
     strip-minus-twist fields over a centered rectangle (dimensions in metres).
+    With a certified_fit_budget, return the best exactly rescaled feasible
+    result encountered in at most that many fits.
     """
     from scipy.optimize import linprog
+
+    if certified_fit_budget is not None and (not refine_directions or
+            type(certified_fit_budget) is not int or certified_fit_budget < 1):
+        raise ValueError("a certified fit budget needs principal refinement and a positive integer")
 
     u, v = patch
     if not all(math.isfinite(z) and z > 0 for z in (a,b,thickness,yield_stress,u,v)) or u>a or v>b:
@@ -85,7 +91,10 @@ def static_patch_moment_basis(a, b, thickness, yield_stress, patch, *, include_p
     directions = np.stack([np.cos(angles)**2, np.sin(angles)**2, np.sin(2*angles)],axis=1)
     projected = (directions @ controls).reshape(-1,3+free_modes)
     matrix = np.concatenate([projected, -projected])
-    for iteration in range(50):
+    # A budgeted search may stop at any iteration: rescaling by the exact
+    # Bernstein spectral radius certifies each candidate independently.
+    best_pressure = -np.inf
+    for iteration in range(certified_fit_budget or 50):
         fit = linprog([-1.]*3+[0.]*free_modes, A_ub=matrix, b_ub=np.ones(len(matrix)),
                       bounds=[(0., None)]*3+[(None,None)]*free_modes, method="highs")
         if not fit.success:
@@ -97,6 +106,13 @@ def static_patch_moment_basis(a, b, thickness, yield_stress, patch, *, include_p
         peak = float(norm.max())
         if not math.isfinite(peak) or peak <= 0:
             raise ArithmeticError("invalid principal-moment certificate")
+        if certified_fit_budget is not None:
+            certified_pressure = fit.x[:3].sum() * mp / peak
+            if certified_pressure > best_pressure:
+                best_pressure = certified_pressure
+                best_fit = fit.x.copy(), peak, iteration
+            if iteration + 1 == certified_fit_budget:
+                break
         if not refine_directions or peak <= 1. + 1.e-6:
             break
         active = norm > 1. + 1.e-6
@@ -111,7 +127,10 @@ def static_patch_moment_basis(a, b, thickness, yield_stress, patch, *, include_p
         matrix = np.concatenate((matrix, np.unique(cuts, axis=0)))
     else:
         raise RuntimeError("principal-direction refinement did not reach the yield tolerance")
-    amplitudes = fit.x*(mp/peak)
+    coefficients = fit.x
+    if certified_fit_budget is not None:
+        coefficients, peak, selected_iteration = best_fit
+    amplitudes = coefficients*(mp/peak)
     return dict(pressure_Pa=float(sum(amplitudes[:3])),
                 twist_pressure_Pa=float(amplitudes[0]), x_strip_pressure_Pa=float(amplitudes[1]),
                 y_strip_pressure_Pa=float(amplitudes[2]), core_halfwidths_m=cores,
@@ -120,4 +139,6 @@ def static_patch_moment_basis(a, b, thickness, yield_stress, patch, *, include_p
                 **({"redistribution_patches_m":subpatches,
                     "strip_minus_twist_Pa":amplitudes[3+len(cores):].reshape(-1,2).tolist()}
                    if subpatches else {}),
+                **({"certified_fit_budget": certified_fit_budget, "selected_fit": selected_iteration}
+                   if certified_fit_budget is not None else {}),
                 **({"direction_refinements": iteration} if refine_directions else {}))
