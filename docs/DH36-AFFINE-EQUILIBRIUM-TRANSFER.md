@@ -26,3 +26,5 @@ python -m pytest -q tests/test_dh36_ridge_moment_refit.py tests/test_plate_patch
 ```
 
 [六个压力区间及张量检验](assets/gap_pp3_von_karman/dh36-affine-equilibrium-transfer.json) · [两轴屋脊的参考上界](DH36-AXIS-AWARE-RIDGE.md)
+
+[重新拟合迁移场的承载下界](DH36-STRETCHED-PLATE-REFIT.md)
