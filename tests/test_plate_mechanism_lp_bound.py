@@ -266,3 +266,19 @@ def test_directional_fit_tolerance_is_distinct_from_plate_collapse_interval():
             static_patch_moment_basis(*args, **options, relative_fit_tolerance=invalid)
     with pytest.raises(ValueError, match='budget'):
         static_patch_moment_basis(*args, relative_fit_tolerance=.01)
+
+
+def test_bisected_moment_controls_match_de_casteljau_at_material_breaks():
+    from tensorfem.plate_patch_moment_basis import _moment_controls
+
+    args = (2., 1., .5, .25, [(.2,.1)], [(.5,.5)])
+    xs = [0., .2, .25, 1.]
+    ys = [0., .1, .125, .25, .5]
+    coarse = _moment_controls(*args).reshape(len(xs)-1,len(ys)-1,3,3,3,-1)
+    fine = _moment_controls(*args,bisect=True).reshape(2*(len(xs)-1),2*(len(ys)-1),3,3,3,-1)
+    left = np.array([[1.,0.,0.],[.5,.5,0.],[.25,.5,.25]])
+    right = left[::-1,::-1]
+    for i, tx in enumerate((left,right)):
+        for j, ty in enumerate((left,right)):
+            reference = np.einsum('ak,bl,xyklmn->xyabmn',tx,ty,coarse)
+            np.testing.assert_allclose(fine[i::2,j::2],reference,rtol=1e-13,atol=1e-13)

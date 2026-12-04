@@ -7,12 +7,17 @@ import numpy as np
 from .plate_patch_plastic_limit import plastic_moment
 
 
-def _moment_controls(a, b, u, v, cores, subpatches=()):
+def _moment_controls(a, b, u, v, cores, subpatches=(), *, bisect=False):
     """Tensor quadratic Bernstein coefficients of the moments per load amplitude."""
     # Map values at the start, midpoint and end to Bernstein coefficients.
     transform = np.array([[1.,0.,0.],[-.5,2.,-.5],[0.,0.,1.]])
     xs = sorted({0., a/2, u/2, *(sx for sx, _ in cores), *(w/2 for w, _ in subpatches)})
     ys = sorted({0., b/2, v/2, *(sy for _, sy in cores), *(h/2 for _, h in subpatches)})
+    if bisect:
+        # The polynomial pieces and amplitudes are unchanged. Re-express each
+        # piece on four smaller rectangles before bounding its spectral radius.
+        xs = sorted(xs + [(left+right)/2 for left,right in zip(xs,xs[1:])])
+        ys = sorted(ys + [(left+right)/2 for left,right in zip(ys,ys[1:])])
     controls = []
 
     def strip(x, span, half_patch):
@@ -49,7 +54,7 @@ def _moment_controls(a, b, u, v, cores, subpatches=()):
 
 def static_patch_moment_basis(a, b, thickness, yield_stress, patch, *, include_plate_scale=False,
                               refine_directions=False, redistribution_patches=(), certified_fit_budget=None,
-                              initial_directions=48, relative_fit_tolerance=None):
+                              initial_directions=48, relative_fit_tolerance=None, bisect_control_patches=False):
     """Certify a collapse-pressure lower bound using stripes, twist and equilibrated potentials.
 
     The plate is simply supported on all sides with corners held down. All
@@ -66,7 +71,9 @@ def static_patch_moment_basis(a, b, thickness, yield_stress, patch, *, include_p
     the number of evenly spaced initial axes over a half-turn. With a budget,
     relative_fit_tolerance may end the search when the best rescaled pressure
     is within that fraction of the current directional LP objective. This
-    measures numerical optimization of this Bernstein basis only.
+    measures numerical optimization of this Bernstein basis only. With
+    bisect_control_patches, impose yield on the Bernstein controls of the
+    four equal subrectangles of each polynomial piece.
     """
     from scipy.optimize import linprog
 
@@ -97,7 +104,7 @@ def static_patch_moment_basis(a, b, thickness, yield_stress, patch, *, include_p
     for width,height in subpatches:
         if not (0 < width <= a and 0 < height <= b):
             raise ValueError("redistribution rectangles must fit within the plate")
-    controls = _moment_controls(a,b,u,v,cores,subpatches)
+    controls = _moment_controls(a,b,u,v,cores,subpatches,bisect=bisect_control_patches)
     free_modes = controls.shape[-1]-3
     angles = np.pi*np.arange(initial_directions)/initial_directions
     directions = np.stack([np.cos(angles)**2, np.sin(angles)**2, np.sin(2*angles)],axis=1)
@@ -155,6 +162,7 @@ def static_patch_moment_basis(a, b, thickness, yield_stress, patch, *, include_p
                 y_strip_pressure_Pa=float(amplitudes[2]), core_halfwidths_m=cores,
                 airy_amplitudes_N=amplitudes[3:3+len(cores)].tolist(), direction_fit_peak=peak,
                 control_tensors=len(controls),
+                **({"bisected_control_patches": True} if bisect_control_patches else {}),
                 **({"relative_fit_tolerance": relative_fit_tolerance,
                     "directional_lp_objective_Pa": relaxed_pressure, "relative_fit_gap": relative_fit_gap,
                     "fit_tolerance_met": relative_fit_gap <= relative_fit_tolerance}

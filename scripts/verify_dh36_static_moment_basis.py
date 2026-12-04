@@ -19,7 +19,7 @@ def quadrature(half_side, half_patch, widths):
     return np.r_[-x[::-1],x], np.r_[wx[::-1],wx]
 
 
-def check(previous, *, include_plate_scale=False, refine_directions=False, redistribute=False, support_regions=False, quarter_spans=False, initial_directions=48, inner_regions=False, fit_budget=None, relative_fit_tolerance=None):
+def check(previous, *, include_plate_scale=False, refine_directions=False, redistribute=False, support_regions=False, quarter_spans=False, initial_directions=48, inner_regions=False, fit_budget=None, relative_fit_tolerance=None, bisect_control_patches=False):
     a,b=previous['plate_m']
     u,v=previous['patch_m']
     subpatches = [(u/2,v),(u,v/2),(u/2,v/2)] if redistribute else []
@@ -44,7 +44,7 @@ def check(previous, *, include_plate_scale=False, refine_directions=False, redis
                                     refine_directions=refine_directions,redistribution_patches=subpatches,
                                     certified_fit_budget=(fit_budget if fit_budget is not None else
                                                           (12 if support_regions or quarter_spans or inner_regions else None)),
-                                    relative_fit_tolerance=relative_fit_tolerance,
+                                    relative_fit_tolerance=relative_fit_tolerance, bisect_control_patches=bisect_control_patches,
                                     initial_directions=initial_directions)
     cores=field['core_halfwidths_m']
     x,wx=quadrature(a/2,u/2,[s for s,_ in cores]+[w/2 for w,_ in subpatches])
@@ -100,10 +100,11 @@ if __name__=='__main__':
                    help="number of initial yield axes before adding violated principal directions")
     p.add_argument("--inner-regions", action="store_true",
                    help="combine support-region fields with quarter and three-quarter load extents")
+    p.add_argument('--bisect-control-patches', action='store_true')
     p.add_argument('--fit-budget', type=int)
     p.add_argument('--relative-fit-tolerance', type=float)
     args=p.parse_args()
-    result=[check(case, include_plate_scale=args.include_plate_scale, refine_directions=args.refine_directions, redistribute=args.redistribute, support_regions=args.support_regions, quarter_spans=args.quarter_spans, initial_directions=args.initial_directions, inner_regions=args.inner_regions, fit_budget=args.fit_budget, relative_fit_tolerance=args.relative_fit_tolerance) for case in json.loads(args.previous.read_bytes())]
+    result=[check(case, include_plate_scale=args.include_plate_scale, refine_directions=args.refine_directions, redistribute=args.redistribute, support_regions=args.support_regions, quarter_spans=args.quarter_spans, initial_directions=args.initial_directions, inner_regions=args.inner_regions, fit_budget=args.fit_budget, relative_fit_tolerance=args.relative_fit_tolerance, bisect_control_patches=args.bisect_control_patches) for case in json.loads(args.previous.read_bytes())]
     if args.check_against:
         for row,ref in zip(result,json.loads(args.check_against.read_bytes()),strict=True):
             for actual,expected in ((row,ref),(row['field'],ref['field'])):
