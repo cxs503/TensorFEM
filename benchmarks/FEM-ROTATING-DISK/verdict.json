@@ -1,0 +1,62 @@
+{
+ "mission_id": "m30074",
+ "round": 1,
+ "verdict": "PASS",
+ "ref": {
+  "sigma_theta_peak_bore": {
+   "value": 673076177.6405408,
+   "unit": "Pa",
+   "source": "Timoshenko & Goodier, 'Theory of Elasticity', 3rd ed. (1970), Sec. 32: closed-form hoop stress at the bore of a rotating annular disk (peak location)"
+  },
+  "sigma_theta_mid": {
+   "value": 438024064.0,
+   "unit": "Pa",
+   "source": "Timoshenko & Goodier, Sec. 32: closed-form hoop stress at the mid-radius r = 0.75 m"
+  },
+  "u_r_mid": {
+   "value": 0.0015552024124190211,
+   "unit": "m",
+   "source": "Timoshenko & Goodier, Sec. 32: closed-form radial displacement at the mid-radius r = 0.75 m"
+  }
+ },
+ "got": {
+  "sigma_theta_peak_bore": 666925710.7973102,
+  "sigma_theta_mid": 437670454.19878644,
+  "u_r_mid": 0.001554388866640804
+ },
+ "rel_error": {
+  "sigma_theta_peak_bore": {
+   "value": 0.00913784657301493,
+   "tolerance": 0.03,
+   "unit": "relative",
+   "basis": "|got-ref|/|ref|, finest mesh (64,32,2)"
+  },
+  "sigma_theta_mid": {
+   "value": 0.0008072839605761077,
+   "tolerance": 0.03,
+   "unit": "relative",
+   "basis": "|got-ref|/|ref|, finest mesh (64,32,2)"
+  },
+  "u_r_mid": {
+   "value": 0.00052311247186905,
+   "tolerance": 0.03,
+   "unit": "relative",
+   "basis": "|got-ref|/|ref|, finest mesh (64,32,2)"
+  }
+ },
+ "tolerance": {
+  "rel_tol": 0.03,
+  "quantity": "sigma_theta_peak_bore"
+ },
+ "repro_cmd": "cd <worktree> && OMP_NUM_THREADS=4 PYTHONPATH=$PWD/src python3 benchmarks/FEM-ROTATING-DISK/run.py --out artifacts/FEM-ROTATING-DISK",
+ "artifacts": [
+  "benchmarks/FEM-ROTATING-DISK/case.json",
+  "benchmarks/FEM-ROTATING-DISK/run.py",
+  "benchmarks/FEM-ROTATING-DISK/verify_refs.py",
+  "artifacts/FEM-ROTATING-DISK/results.json",
+  "artifacts/FEM-ROTATING-DISK/fig_hoop_profile.png",
+  "artifacts/FEM-ROTATING-DISK/fig_displacement.png",
+  "artifacts/FEM-ROTATING-DISK/fig_convergence.png"
+ ],
+ "notes": "Gate quantities evaluated on the finest ladder mesh (64,32,2): peak = max centroid hoop stress (exact peak sits on the bore, half an element inside, so the centroid max is a convergent lower bound); sigma_theta_mid = angular-averaged centroid hoop stress interpolated to r=0.75 m; u_r_mid = FEM nodal u_r on the r=0.75 m node ring. Peak rel error by mesh: (8,4,1) 0.0946, (16,8,2) 0.0414, (32,16,2) 0.0191, (64,32,2) 0.0091. NOTE: the design spec claimed the (16,8,2) mesh is already within the 3% gate; by the centroid-max peak metric it is 0.0414 (> 3%), so the gate is met from (32,16,2) upward. References independently re-derived by shooting the axisymmetric equilibrium/compatibility ODEs (verify_refs.py, no repo code in the physics path): all three case.json refs reproduced to < 1e-6 relative, and the repo closed form matches the shooting solution to ~1e-12. Ref note: the design spec's sigma_theta_mid (438024064.0 Pa) and u_r_mid (0.0015552024124190211 m) refs carry last-digit rounding vs the exact closed form (438024095.22110736 Pa and 0.001555202431587378 m; 7.1e-8 and 1.2e-8 relative, negligible against the 3% gate); the peak ref matches the closed form exactly. Spec values kept as the gate references."
+}

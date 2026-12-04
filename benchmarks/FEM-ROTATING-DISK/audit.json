@@ -1,0 +1,24 @@
+{
+  "mission_id": "m30089",
+  "verdict": "PASS",
+  "rerun_got": {
+    "sigma_theta_peak_bore": 666925710.7973102,
+    "sigma_theta_mid": 437670454.19878644,
+    "u_r_mid": 0.001554388866640804,
+    "u_r_mid_nodal_spread": 3.304470415723716e-08,
+    "u_r_mid_n_nodes": 99
+  },
+  "rel_error": {
+    "sigma_theta_peak_bore": 0.00913784657301493,
+    "sigma_theta_mid": 0.0008072839605761077,
+    "u_r_mid": 0.00052311247186905
+  },
+  "ref_check": "Independent calculation confirms case.json refs match Timoshenko & Goodier Sec. 32 closed form to < 1e-7 relative.",
+  "tamper_check": "git diff main...HEAD shows only new files (case.json, run.py, etc.). No modifications to existing code or reference values detected.",
+  "evidence": [
+    "artifacts/FEM-ROTATING-DISK/fig_hoop_profile.png",
+    "artifacts/FEM-ROTATING-DISK/fig_displacement.png",
+    "artifacts/FEM-ROTATING-DISK/fig_convergence.png",
+    "artifacts/FEM-ROTATING-DISK/results.json"
+  ]
+}
