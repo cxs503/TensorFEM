@@ -10,11 +10,13 @@ from scripts.verify_dh36_static_moment_basis import quadrature, moment_at
 from tensorfem.plate_patch_moment_basis import fixed_field_pressure_interval, refit_equilibrated_coefficients, refit_ridge_moment_field
 
 
-def verify(directory, *, joint=False):
+def verify(directory, *, joint=False, ridge_grid=None):
     def read(name):
         return json.loads((directory/name).read_bytes())
     archived = read("dh36-crossed-patch-extents.json")
     old_intervals = read("dh36-ridge-moment-refit.json" if joint else "dh36-fixed-field-interval.json")
+    if ridge_grid:
+        old_intervals = read("dh36-joint-refit.json")
     ridges = {tuple(r["plate_m"]+r["patch_m"]): r for r in read("dh36-ridge-patch-bounds.json")["rows"]
               if r["criterion"] == "johansen"}
     result = []
@@ -25,7 +27,13 @@ def verify(directory, *, joint=False):
         a,b = plate
         u,v = patch
         ridge = ridges[tuple(plate+patch)]
-        if joint:
+        if ridge_grid:
+            seed_cores = {tuple(pair) for pair in row["field"]["core_halfwidths_m"]}
+            ridge_cores = [pair for pair in old["field"]["core_halfwidths_m"] if tuple(pair) not in seed_cores]
+            extra = [(x,y) for x,_ in ridge_cores for _,y in ridge_cores] if ridge_grid == "crossed" else []
+            field = refit_equilibrated_coefficients(a,b,.020,374.2e6,patch,old["field"],
+                                                    additional_core_halfwidths=extra)
+        elif joint:
             field = refit_equilibrated_coefficients(a,b,.020,374.2e6,patch,old["field"])
         else:
             field = refit_ridge_moment_field(a,b,.020,374.2e6,patch,row["field"],ridge["end_distance_m"])
@@ -58,6 +66,9 @@ def verify(directory, *, joint=False):
 if __name__ == "__main__":
     parser=argparse.ArgumentParser(description=__doc__)
     parser.add_argument("archive", type=Path)
-    parser.add_argument("--joint", action="store_true", help="refit all coefficients of the archived ridge field")
+    fit_mode = parser.add_mutually_exclusive_group()
+    fit_mode.add_argument("--joint", action="store_true", help="refit all coefficients of the archived ridge field")
+    fit_mode.add_argument("--ridge-grid", choices=["control", "crossed"],
+                        help="take one further step with unchanged or crossed ridge cores")
     args=parser.parse_args()
-    print(json.dumps(verify(args.archive, joint=args.joint), indent=2, allow_nan=False))
+    print(json.dumps(verify(args.archive, joint=args.joint, ridge_grid=args.ridge_grid), indent=2, allow_nan=False))
