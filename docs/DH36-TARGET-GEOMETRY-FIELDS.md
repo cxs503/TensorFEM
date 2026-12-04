@@ -23,3 +23,5 @@ python -m pytest -q tests/test_dh36_ridge_moment_refit.py tests/test_plate_patch
 ```
 
 [三个认证场与虚功残差](assets/gap_pp3_von_karman/dh36-target-geometry-fields.json) · [先前迁移和拟合的三个场](DH36-STRETCHED-PLATE-REFIT.md)
+
+[比较五矩形与九矩形的压力证书](DH36-TARGET-REDISTRIBUTION.md)

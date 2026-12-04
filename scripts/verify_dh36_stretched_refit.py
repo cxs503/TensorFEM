@@ -11,13 +11,14 @@ from tensorfem.plate_patch_moment_basis import fixed_field_pressure_interval, re
 from tensorfem.plate_patch_plastic_limit import optimal_ridge_patch_upper_bound
 
 
-def study(directory, *, direct_fit=False):
+def study(directory, *, direct_fit=False, crossed_strips=False):
     base=json.loads((directory/"dh36-ridge-grid-crossed.json").read_text())[0]
     geometries=json.loads((directory/"dh36-affine-equilibrium-transfer.json").read_text())
     prior={}
-    if direct_fit:
+    if direct_fit or crossed_strips:
+        baseline="dh36-target-geometry-fields.json" if crossed_strips else "dh36-stretched-plate-refit.json"
         prior={tuple(r["plate_m"]+r["patch_m"]):r["retained_lower_Pa"]
-               for r in json.loads((directory/"dh36-stretched-plate-refit.json").read_text())}
+               for r in json.loads((directory/baseline).read_text())}
     rows=[]
     for case in geometries:
         sx,sy=case["scale"]
@@ -26,8 +27,13 @@ def study(directory, *, direct_fit=False):
         a,b=case["plate_m"]
         u,v=case["patch_m"]
         args=(a,b,.020,374.2e6,(u,v))
-        if direct_fit:
+        if direct_fit or crossed_strips:
             rectangles=[(u/2,v),(u,v/2),(u/2,v/2),(a,v),(u,b)]
+            if crossed_strips:
+                # Cross the two patch extents with the intermediate support span
+                # to redistribute bending between the load and the simple supports.
+                rectangles.extend([(u,(b+v)/2),(u/2,(b+v)/2),
+                                   ((a+u)/2,v),((a+u)/2,v/2)])
             candidate=static_patch_moment_basis(
                 *args,include_plate_scale=True,refine_directions=True,initial_directions=8,
                 certified_fit_budget=4,redistribution_patches=rectangles,
@@ -66,6 +72,8 @@ def study(directory, *, direct_fit=False):
 if __name__=="__main__":
     parser=argparse.ArgumentParser(description=__doc__)
     parser.add_argument("directory",type=Path)
-    parser.add_argument("--direct-fit",action="store_true",help="fit on each target geometry and compare with the archived migrated field")
+    mode=parser.add_mutually_exclusive_group()
+    mode.add_argument("--crossed-strips",action="store_true",help="add four load-to-support redistribution rectangles")
+    mode.add_argument("--direct-fit",action="store_true",help="fit on each target geometry and compare with the archived migrated field")
     args=parser.parse_args()
-    print(json.dumps(study(args.directory,direct_fit=args.direct_fit),indent=2,allow_nan=False))
+    print(json.dumps(study(args.directory,direct_fit=args.direct_fit,crossed_strips=args.crossed_strips),indent=2,allow_nan=False))
