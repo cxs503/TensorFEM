@@ -1,0 +1,61 @@
+{
+  "mission_id": "m29915",
+  "case_code": "FEM-PLATE-MODE-SS",
+  "reference": {
+    "omega_11": {
+      "unit": "rad/s",
+      "value": 309.94224,
+      "source": "Navier double-sine closed form; Leissa (1969)"
+    },
+    "f_11": {
+      "unit": "Hz",
+      "value": 49.32884,
+      "source": "f_11 = omega_11 / (2*pi)"
+    }
+  },
+  "computed": {
+    "omega_11": {
+      "unit": "rad/s",
+      "value": 310.042451,
+      "solver": "tensorfem.plate_vibration.solve_plate_vibration",
+      "mesh": "40x40",
+      "element": "Q4 Mindlin MITC4",
+      "shear_treatment": "mitc",
+      "boundary": "simple",
+      "mass_type": "consistent (with rotary inertia)"
+    },
+    "f_11": {
+      "unit": "Hz",
+      "value": 49.344789
+    }
+  },
+  "errors": {
+    "omega_11": {
+      "unit": "ratio",
+      "relative_error": 0.0003233215,
+      "relative_error_pct": 0.032332
+    },
+    "f_11": {
+      "unit": "ratio",
+      "relative_error": 0.0003233215,
+      "relative_error_pct": 0.032332
+    }
+  },
+  "tolerance": {
+    "rel_tol": 0.02,
+    "quantity": "omega_11"
+  },
+  "verdict": "PASS",
+  "params": {
+    "nu": 0.3,
+    "a_m": 1.0,
+    "b_m": 1.0,
+    "h_m": 0.01,
+    "D_Nm": 19230.769231,
+    "E_Pa": 210000000000.0,
+    "rho_kg_m3": 7800.0,
+    "mesh": "40x40",
+    "shear_treatment": "mitc",
+    "boundary": "simple"
+  }
+}
