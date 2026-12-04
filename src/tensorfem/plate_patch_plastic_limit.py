@@ -82,6 +82,7 @@ __all__ = [
     "strip_lower_bound",
     "patch_twist_lower_bound",
     "combined_patch_lower_bound",
+    "airy_patch_lower_bound",
     "section_moment_capacity",
     "max_section_moment_ratio",
     "limit_load_from_path",
@@ -733,6 +734,45 @@ def strip_lower_bound(a: float, b: float, t: float, yield_stress: float,
     p_x = 8.0 * m_p / (u * (2.0 * a - u))
     p_y = 8.0 * m_p / (v * (2.0 * b - v))
     return {"pressure": p_x + p_y, "p_x": p_x, "p_y": p_y, "m_p": m_p}
+
+
+def airy_patch_lower_bound(a: float, b: float, t: float, yield_stress: float,
+                           patch: tuple[float, float], core: tuple[float, float],
+                           coefficient: float) -> dict:
+    """Johansen pressure certified for twist plus a self-equilibrated moment field.
+
+    The rotated Hessian of coefficient*f(x)*g(y) carries zero net pressure.
+    Each factor is the distance to the corresponding support, rounded to a
+    quadratic inside its core half-width. The coefficient has units of m².
+    """
+    twist = patch_twist_lower_bound(a, b, t, yield_stress, patch)
+    u, v = patch
+    sx, sy = core
+    if not (0 < sx <= u/2 and 0 < sy <= v/2
+            and math.isfinite(coefficient) and coefficient >= 0):
+        raise ValueError("core half-widths must lie inside the patch and coefficient be nonnegative")
+
+    def segments(half_side, half_patch, half_core):
+        knots = sorted({0., half_core, half_patch, half_side})
+        return list(zip(knots, knots[1:]))
+
+    def rounded_distance(x, half_side, half_core):
+        if x < half_core:
+            return half_side - half_core/2 - x*x/(2*half_core)
+        return half_side - x
+
+    peak = 0.
+    for x0, x1 in segments(a/2, u/2, sx):
+        for y0, y1 in segments(b/2, v/2, sy):
+            xx = coefficient*rounded_distance(x0, a/2, sx)/sy if y1 <= sy else 0.
+            yy = coefficient*rounded_distance(y0, b/2, sy)/sx if x1 <= sx else 0.
+            # Twist per unit pressure is bilinear on each box. Independently
+            # bounding its magnitude and both diagonals gives a safe envelope.
+            xy = max(abs(min(x,u/2)*min(y,v/2)/2
+                         - coefficient*min(x/sx,1.)*min(y/sy,1.))
+                     for x in (x0,x1) for y in (y0,y1))
+            peak = max(peak, (xx + yy + math.hypot(xx-yy, 2*xy))/2)
+    return {"pressure": twist["m_p"]/peak, "peak_moment_per_pressure_m2": peak}
 
 
 def combined_patch_lower_bound(a: float, b: float, t: float, yield_stress: float,

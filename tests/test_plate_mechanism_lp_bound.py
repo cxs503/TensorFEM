@@ -202,3 +202,16 @@ def test_central_ridge_point_and_segment_meshes():
         assert fine['pressure'] > 0
     with pytest.raises(ValueError):
         ridge_mechanism_upper_bound(1., 1., 1., (1., 1.), .51)
+
+
+def test_airy_patch_field_yield_scaling_and_transposition():
+    from tensorfem.plate_patch_plastic_limit import airy_patch_lower_bound, patch_twist_lower_bound
+
+    args = (2., 1., .02, 374.2e6, (.5, .25))
+    zero = airy_patch_lower_bound(*args, (.2, .1), 0.)
+    assert zero['pressure'] == pytest.approx(patch_twist_lower_bound(*args)['pressure'])
+    original = airy_patch_lower_bound(*args, (.2, .1), .002)['pressure']
+    rotated = airy_patch_lower_bound(1., 2., .02, 374.2e6, (.25, .5), (.1, .2), .002)
+    assert original == pytest.approx(rotated['pressure'])
+    with pytest.raises(ValueError):
+        airy_patch_lower_bound(*args, (.2, .2), .002)
