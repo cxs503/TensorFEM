@@ -62,7 +62,7 @@ def _principal_cuts(controls, xx, yy, xy):
     return np.unique(np.einsum("ij,ijk->ik", axis, controls), axis=0)
 
 
-def _seed_coefficients(field, cores, subpatches):
+def _seed_coefficients(field, cores, subpatches, signed_load_components):
     """Read the physical amplitudes only after checking their basis and shapes."""
     seed_cores = list(map(tuple, field["core_halfwidths_m"]))
     if not seed_cores or seed_cores != list(map(tuple, cores[:len(seed_cores)])) or (
@@ -75,15 +75,17 @@ def _seed_coefficients(field, cores, subpatches):
             strip.shape != (len(subpatches), 2) and not (not subpatches and strip.shape == (0,))):
         raise ValueError("initial field has the wrong number of amplitudes")
     values = np.concatenate((loads, airy, np.zeros(len(cores)-len(seed_cores)), strip.ravel())).astype(float)
-    if not np.isfinite(values).all() or np.any(loads < 0.) or not loads.sum() > 0.:
-        raise ValueError("initial field needs finite amplitudes and nonnegative pressure components of positive sum")
+    if not np.isfinite(values).all() or not loads.sum() > 0.:
+        raise ValueError("initial field needs finite amplitudes and positive total pressure")
+    if not signed_load_components and np.any(loads < 0.):
+        raise ValueError("initial field needs nonnegative pressure components for this fit")
     return values
 
 
 def static_patch_moment_basis(a, b, thickness, yield_stress, patch, *, include_plate_scale=False,
                               refine_directions=False, redistribution_patches=(), certified_fit_budget=None,
                               initial_directions=48, relative_fit_tolerance=None, bisect_control_patches=False,
-                              initial_field=None, additional_core_halfwidths=()):
+                              initial_field=None, additional_core_halfwidths=(), signed_load_components=False):
     """Certify a collapse-pressure lower bound using stripes, twist and equilibrated potentials.
 
     The plate is simply supported on all sides with corners held down. All
@@ -109,7 +111,9 @@ def static_patch_moment_basis(a, b, thickness, yield_stress, patch, *, include_p
     selected_fit of -1 denotes the recertified initial field.
     additional_core_halfwidths appends equilibrated product potentials with
     the supplied (x,y) half-widths in metres. Prior fields may omit trailing
-    cores, whose seed amplitudes are then zero.
+    cores, whose seed amplitudes are then zero. With signed_load_components
+    the twist and two strip pressures can offset each other on the same
+    loaded rectangle. Their sum is the applied pressure.
     """
     from scipy.optimize import linprog
 
@@ -157,7 +161,7 @@ def static_patch_moment_basis(a, b, thickness, yield_stress, patch, *, include_p
     if initial_field is not None:
         if certified_fit_budget is None:
             raise ValueError("using an initial field requires a certified fit budget")
-        seed = _seed_coefficients(initial_field, cores, subpatches) / mp
+        seed = _seed_coefficients(initial_field, cores, subpatches, signed_load_components) / mp
         xx, yy, xy = (controls @ seed).T
         norm = (np.abs(xx+yy) + np.hypot(xx-yy, 2*xy))/2
         peak = float(norm.max())
@@ -169,9 +173,10 @@ def static_patch_moment_basis(a, b, thickness, yield_stress, patch, *, include_p
         occupied = norm > 0.
         seed_cuts = _principal_cuts(controls[occupied], xx[occupied], yy[occupied], xy[occupied])
         matrix = np.concatenate((matrix, seed_cuts))
+    load_bound = (None, None) if signed_load_components else (0., None)
     for iteration in range(certified_fit_budget or 50):
         fit = linprog([-1.]*3+[0.]*free_modes, A_ub=matrix, b_ub=np.ones(len(matrix)),
-                      bounds=[(0., None)]*3+[(None,None)]*free_modes, method="highs")
+                      bounds=[load_bound]*3+[(None,None)]*free_modes, method="highs")
         if not fit.success:
             raise RuntimeError(f"static moment optimization failed: {fit.message}")
         xx, yy, xy = (controls @ fit.x).T
@@ -213,6 +218,7 @@ def static_patch_moment_basis(a, b, thickness, yield_stress, patch, *, include_p
                 control_tensors=len(controls),
                 **({"initial_field_pressure_Pa": seed_pressure, "initial_field_cuts": len(seed_cuts)}
                    if initial_field is not None else {}),
+                **({"signed_load_components": True} if signed_load_components else {}),
                 **({"bisected_control_patches": True} if bisect_control_patches else {}),
                 **({"relative_fit_tolerance": relative_fit_tolerance,
                     "directional_lp_objective_Pa": relaxed_pressure, "relative_fit_gap": relative_fit_gap,
