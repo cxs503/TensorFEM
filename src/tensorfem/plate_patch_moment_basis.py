@@ -261,3 +261,65 @@ def static_patch_moment_basis(a, b, thickness, yield_stress, patch, *, include_p
                 **({"certified_fit_budget": certified_fit_budget, "selected_fit": selected_iteration}
                    if certified_fit_budget is not None else {}),
                 **({"direction_refinements": iteration} if refine_directions else {}))
+
+
+def fixed_field_pressure_interval(a, b, thickness, yield_stress, patch, field, *, tolerance=1e-8,
+                                  max_subdivisions=4096):
+    """Bracket the collapse pressure attainable by proportional scaling of one field.
+
+    Bernstein control tensors bound the principal-moment radius on each smooth
+    polynomial piece by convexity. Corner values provide attained one-sided
+    limits. Subdivide the piece with the largest outstanding upper bound.
+    """
+    import heapq
+    from numbers import Integral
+
+    if not math.isfinite(tolerance) or tolerance < 0 or not isinstance(max_subdivisions, Integral) or max_subdivisions < 0:
+        raise ValueError("expected finite nonnegative tolerance and a nonnegative subdivision budget")
+    u, v = patch
+    if not (0 < u <= a and 0 < v <= b):
+        raise ValueError("expected a positive patch within the plate")
+    mp = plastic_moment(thickness, yield_stress)
+    cores = list(map(tuple, field["core_halfwidths_m"]))
+    rectangles = list(map(tuple, field.get("redistribution_patches_m", [])))
+    if any(not (0 < x <= a/2 and 0 < y <= b/2) for x, y in cores) or any(
+            not (0 < x <= a and 0 < y <= b) for x, y in rectangles):
+        raise ValueError("field widths must fit within the plate")
+    normal = "normal_redistribution_N" in field
+    coefficients = _seed_coefficients(field, cores, rectangles, True, normal)
+    controls = _moment_controls(a, b, u, v, cores, rectangles, normal_redistribution=normal)
+    blocks = (controls @ coefficients).reshape(-1, 3, 3, 3)
+    del controls
+
+    def radii(tensors):
+        xx, yy, xy = np.moveaxis(tensors, -1, 0)
+        return (np.abs(xx + yy) + np.hypot(xx - yy, 2*xy))/2
+
+    def halve(net, axis):
+        p, q, r = np.moveaxis(net, axis, 0)
+        pq, qr = (p + q)/2, (q + r)/2
+        mid = (pq + qr)/2
+        return np.stack((p, pq, mid), axis=axis), np.stack((mid, qr, r), axis=axis)
+
+    radius = radii(blocks)
+    lower = float(radius[:, ::2, ::2].max())
+    serial = len(blocks)
+    queue = [(-float(peak), i, block) for i, (peak, block) in enumerate(zip(radius.max(axis=(1, 2)), blocks))]
+    heapq.heapify(queue)
+    count = 0
+    while -queue[0][0] - lower > tolerance * (-queue[0][0]) and count < max_subdivisions:
+        _, _, block = heapq.heappop(queue)
+        for half in halve(block, 0):
+            for child in halve(half, 1):
+                local = radii(child)
+                lower = max(lower, float(local[::2, ::2].max()))
+                heapq.heappush(queue, (-float(local.max()), serial, child))
+                serial += 1
+        count += 1
+    upper = max(lower, -queue[0][0])
+    if not math.isfinite(upper) or upper <= 0:
+        raise ValueError("expected finite nonzero moment controls")
+    load = float(coefficients[:3].sum())
+    return dict(moment_lower_N=lower, moment_upper_N=upper, fixed_field_lower_Pa=load*mp/upper,
+                fixed_field_upper_Pa=load*mp/lower if lower > 0 else None, subdivisions=count,
+                relative_interval=1 - lower/upper)

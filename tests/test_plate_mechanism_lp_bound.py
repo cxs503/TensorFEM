@@ -410,3 +410,30 @@ def test_static_field_retries_a_numerical_lp_failure_with_identical_constraints(
     fit = static_patch_moment_basis(A, B, T, SY, PATCH, initial_directions=6)
     assert [method for method, _ in attempts] == ["highs", "highs-ipm"]
     assert fit["pressure_Pa"] > 0
+
+
+def test_fixed_field_pressure_matches_simply_supported_strip():
+    from tensorfem.plate_patch_moment_basis import fixed_field_pressure_interval
+    field = dict(core_halfwidths_m=[(.5,.25)], airy_amplitudes_N=[0.],
+                 twist_pressure_Pa=0., x_strip_pressure_Pa=100., y_strip_pressure_Pa=0.)
+    result = fixed_field_pressure_interval(2., 1., .02, 374.2e6, (2., 1.), field)
+    pressure = 8 * (374.2e6 * .02**2 / 4) / 2**2
+    assert result["fixed_field_lower_Pa"] == pytest.approx(pressure)
+    assert result["fixed_field_upper_Pa"] == pytest.approx(pressure)
+    assert result["subdivisions"] == 0
+
+
+def test_fixed_field_subdivision_tightens_the_recorded_full_plate_field():
+    import json
+    from pathlib import Path
+    from tensorfem.plate_patch_moment_basis import fixed_field_pressure_interval
+    path = Path(__file__).resolve().parents[1] / "docs/assets/gap_pp3_von_karman/dh36-crossed-patch-extents.json"
+    row, = [r for r in json.loads(path.read_bytes()) if r["plate_m"] == r["patch_m"] == [2., 1.]]
+    args = (2., 1., .02, 374.2e6, (2., 1.), row["field"])
+    parent = fixed_field_pressure_interval(*args, max_subdivisions=0)
+    fine = fixed_field_pressure_interval(*args)
+    assert parent["fixed_field_lower_Pa"] <= fine["fixed_field_lower_Pa"]
+    assert fine["fixed_field_upper_Pa"] <= parent["fixed_field_upper_Pa"] + 1e-6
+    assert fine["fixed_field_lower_Pa"] > row["lower_Pa"] + 100.
+    assert fine["relative_interval"] <= 1e-8
+    assert fine["fixed_field_upper_Pa"] < row["upper_Pa"]
