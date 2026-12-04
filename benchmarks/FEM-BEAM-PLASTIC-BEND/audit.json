@@ -1,0 +1,48 @@
+{
+  "mission_id": 29957,
+  "review_of": {
+    "mission_id": 29913,
+    "branch": "agent/m29913",
+    "commit": "eccaae60aef5c61e3bb1f78da052db437a75f91b"
+  },
+  "verdict": "PASS",
+  "rerun": {
+    "job": "cj7252 (cluster n330, rc=0, wall 68.4 s)",
+    "repro_cmd": "PYTHONPATH=$PWD/src python3 benchmarks/FEM-BEAM-PLASTIC-BEND/run.py --out artifacts/FEM-BEAM-PLASTIC-BEND",
+    "config_changed": false,
+    "reproduces_prior_got": "M_y/M_p/shape agree with m29913 verdict.json to <=1.3e-11 (float64 reduction-order noise only)"
+  },
+  "rerun_got": {
+    "M_y_first_yield": 167128.6613020274,
+    "M_p_fully_plastic": 248379.64121921296,
+    "shape_factor": 1.4861582644424611
+  },
+  "rel_error": {
+    "M_y_first_yield": 0.002771967812164162,
+    "M_p_fully_plastic": 0.006481435123148372,
+    "shape_factor": 0.009227823705025914
+  },
+  "tolerance_check": "all three <= 0.02 (M_p 0.648%, M_y 0.277%, shape 0.923%) -> PASS",
+  "ref_check": "4-way independent verification (no repo code): (1) direct closed form sigma_y*b*h^2/6 and /4; (2) elastic/plastic section moduli S=b*h^2/6, Z=b*h^2/4; (3) numerical integration of the stress resultants M=int sigma*y dA with 2e5-point quadrature (elastic linear profile and plastic sign(y) plateau); (4) shape factor Z/S=1.5. All give M_y=166666.6667, M_p=250000.0, sf=1.5, matching case.json and the task spec exactly. Source 'Johnson, Plasticity for Structural Engineers (1971)' is a real Cambridge UP text; the rectangular-section shape factor 1.5 is a standard textbook result. Note: the spec locator benchmarks/proposals/_gen_m29897.py does not exist in this repo (provenance gap, not tampering: values re-derive exactly).",
+  "tamper_check": "git show eccaae60 --stat: m29913 commit adds ONLY the 4 files under benchmarks/FEM-BEAM-PLASTIC-BEND/ (0 files under src/ or tests/). Solver modules tensorfem.j2_plane_stress and tensorfem.continuum_benchmarks are pre-existing on main (j2_plane_stress last touched by m14684). run.py computes refs from the closed forms (lines 84-87) and measures got from the Gauss-integrated FE stress field (moment = int sxx*(y-h/2) dV / L) - no hardcoded got. Tolerance 0.02 in run.py matches the spec. Independent rerun (cj7252) reproduces the reported got values to ~1e-11. No tampering found.",
+  "convergence_sensitivity": {
+    "ny_refinement": {
+      "20": 0.005598,
+      "40": 0.006549,
+      "80": 0.006701
+    },
+    "nx_refinement": {
+      "10": 0.017764,
+      "20": 0.006549,
+      "40": 0.003582
+    },
+    "note": "M_p measured at kappa=10*kappa_y (0.33% below asymptote by closed form); all meshes within 2%. nx converges monotonically; ny non-monotone but bounded <0.7%."
+  },
+  "evidence": [
+    "artifacts/FEM-BEAM-PLASTIC-BEND/report.json (rerun cj7252, single source of truth)",
+    "artifacts/FEM-BEAM-PLASTIC-BEND/fig1_moment_curvature.png",
+    "artifacts/FEM-BEAM-PLASTIC-BEND/fig2_stress_section.png",
+    "benchmarks/FEM-BEAM-PLASTIC-BEND/verdict.json (m29913, reproduced)",
+    "cluster job cj7252 (n330, rc=0)"
+  ]
+}
