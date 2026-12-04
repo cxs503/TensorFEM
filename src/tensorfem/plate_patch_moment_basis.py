@@ -391,6 +391,10 @@ def refit_ridge_moment_field(a, b, thickness, yield_stress, patch, field, ridge_
             break
         matrix = np.vstack((matrix, _principal_cuts(reduced[active], *tensors[active].T)))
     coeff = mp*best
+    return _ridge_field_from_coefficients(coeff, cores, rectangles)
+
+
+def _ridge_field_from_coefficients(coeff, cores, rectangles):
     end_airy = 3+len(cores)
     end_strips = end_airy+2*len(rectangles)
     return dict(pressure_Pa=float(coeff[:3].sum()), twist_pressure_Pa=float(coeff[0]),
@@ -399,3 +403,68 @@ def refit_ridge_moment_field(a, b, thickness, yield_stress, patch, field, ridge_
                 redistribution_patches_m=rectangles,
                 strip_minus_twist_Pa=coeff[end_airy:end_strips].reshape(-1,2).tolist(),
                 normal_redistribution_N=coeff[end_strips:].tolist())
+
+def refit_equilibrated_coefficients(a, b, thickness, yield_stress, patch, field, *,
+                                    coefficient_step=.05, iterations=30):
+    """Refit all archived pressure and self-equilibrated modes in a bounded LP step.
+
+    Bound each coefficient increment after normalising its maximum Bernstein
+    tensor entry. Only violated principal-axis inequalities are added to the
+    relaxation. Exact spectral rescaling over all controls certifies candidates.
+    """
+    from scipy.optimize import linprog
+
+    if not math.isfinite(coefficient_step) or coefficient_step <= 0 or type(iterations) is not int or iterations < 1:
+        raise ValueError("expected a positive coefficient step and iteration count")
+    u, v = patch
+    if not (0 < u <= a and 0 < v <= b):
+        raise ValueError("expected a positive pressure patch within the plate")
+    mp = plastic_moment(thickness, yield_stress)
+    cores = list(map(tuple, field["core_halfwidths_m"]))
+    rectangles = list(map(tuple, field.get("redistribution_patches_m", ())))
+    if any(not (0 < x <= a/2 and 0 < y <= b/2) for x,y in cores) or any(
+            not (0 < x <= a and 0 < y <= b) for x,y in rectangles):
+        raise ValueError("all moment modes must fit the plate")
+    controls = _moment_controls(a,b,u,v,cores,rectangles,bisect=True,normal_redistribution=True)
+    seed = _seed_coefficients(field,cores,rectangles,True,True)/mp
+    def radii(tensors):
+        xx, yy, xy = tensors.T
+        return (abs(xx+yy)+np.hypot(xx-yy, 2*xy))/2
+
+    tensors = controls @ seed
+    radius = radii(tensors)
+    peak = radius.max()
+    if not math.isfinite(peak) or peak <= 0:
+        raise ValueError("the seed moment field must have positive finite strength")
+    scales = np.max(abs(controls), axis=(0,1))
+    scales[scales == 0] = 1.
+    controls /= scales
+    base = seed*scales/peak
+    load = np.zeros_like(seed)
+    load[:3] = mp/scales[:3]
+    best = base.copy()
+    active = radius >= .999*peak
+    matrix = _principal_cuts(controls[active], *tensors[active].T)
+    for _ in range(iterations):
+        result = linprog(-load/load.max(), A_ub=matrix, b_ub=1-matrix@base,
+                         bounds=(-coefficient_step, coefficient_step), method="highs")
+        if not result.success:
+            raise ArithmeticError(f"equilibrium coefficient fit failed: {result.message}")
+        trial = base + result.x
+        tensors = controls @ trial
+        radius = radii(tensors)
+        peak = radius.max()
+        if not math.isfinite(peak) or peak <= 0:
+            raise ArithmeticError("invalid moment controls in fitted field")
+        feasible = trial/peak
+        if load @ feasible > load @ best:
+            best = feasible
+        if load @ trial <= (load @ best)*(1+1e-6):
+            break
+        active = np.flatnonzero(radius > 1+1e-9)
+        if not len(active):
+            break
+        # Limit rows per iteration, while checking every control for feasibility.
+        active = active[np.argsort(radius[active])[-256:]]
+        matrix = np.vstack((matrix, _principal_cuts(controls[active], *tensors[active].T)))
+    return _ridge_field_from_coefficients(mp*best/scales, cores, rectangles)

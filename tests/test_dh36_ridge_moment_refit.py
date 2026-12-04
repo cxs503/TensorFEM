@@ -1,6 +1,6 @@
 import pytest
 
-from tensorfem.plate_patch_moment_basis import fixed_field_pressure_interval, refit_ridge_moment_field
+from tensorfem.plate_patch_moment_basis import fixed_field_pressure_interval, refit_equilibrated_coefficients, refit_ridge_moment_field
 
 
 def test_balanced_ridge_refit_on_uniform_square():
@@ -17,3 +17,14 @@ def test_balanced_ridge_refit_on_uniform_square():
         field["pressure_Pa"], rel=.01)
     with pytest.raises(ValueError, match="ridge"):
         refit_ridge_moment_field(*args, seed, .6)
+
+def test_joint_update_certifies_square_field_in_all_principal_directions():
+    seed = dict(pressure_Pa=8., twist_pressure_Pa=0., x_strip_pressure_Pa=8.,
+                y_strip_pressure_Pa=0., core_halfwidths_m=[[.5,.5]], airy_amplitudes_N=[0.])
+    args = (1.,1.,.1,400.,(1.,1.))
+    candidate = refit_equilibrated_coefficients(*args, seed, iterations=8)
+    certificate = fixed_field_pressure_interval(*args, candidate)
+    assert 8. < candidate["pressure_Pa"] <= 24.+1e-8
+    assert candidate["pressure_Pa"] <= certificate["fixed_field_upper_Pa"]+1e-7
+    with pytest.raises(ValueError, match="coefficient"):
+        refit_equilibrated_coefficients(*args, seed, coefficient_step=0.)

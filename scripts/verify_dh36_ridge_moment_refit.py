@@ -7,14 +7,14 @@ from pathlib import Path
 import numpy as np
 
 from scripts.verify_dh36_static_moment_basis import quadrature, moment_at
-from tensorfem.plate_patch_moment_basis import fixed_field_pressure_interval, refit_ridge_moment_field
+from tensorfem.plate_patch_moment_basis import fixed_field_pressure_interval, refit_equilibrated_coefficients, refit_ridge_moment_field
 
 
-def verify(directory):
+def verify(directory, *, joint=False):
     def read(name):
         return json.loads((directory/name).read_bytes())
     archived = read("dh36-crossed-patch-extents.json")
-    old_intervals = read("dh36-fixed-field-interval.json")
+    old_intervals = read("dh36-ridge-moment-refit.json" if joint else "dh36-fixed-field-interval.json")
     ridges = {tuple(r["plate_m"]+r["patch_m"]): r for r in read("dh36-ridge-patch-bounds.json")["rows"]
               if r["criterion"] == "johansen"}
     result = []
@@ -25,7 +25,10 @@ def verify(directory):
         a,b = plate
         u,v = patch
         ridge = ridges[tuple(plate+patch)]
-        field = refit_ridge_moment_field(a,b,.020,374.2e6,patch,row["field"],ridge["end_distance_m"])
+        if joint:
+            field = refit_equilibrated_coefficients(a,b,.020,374.2e6,patch,old["field"])
+        else:
+            field = refit_ridge_moment_field(a,b,.020,374.2e6,patch,row["field"],ridge["end_distance_m"])
         cert = fixed_field_pressure_interval(a,b,.020,374.2e6,patch,field)
         scale = cert["fixed_field_lower_Pa"]/field["pressure_Pa"]
         cores = field["core_halfwidths_m"]
@@ -55,5 +58,6 @@ def verify(directory):
 if __name__ == "__main__":
     parser=argparse.ArgumentParser(description=__doc__)
     parser.add_argument("archive", type=Path)
+    parser.add_argument("--joint", action="store_true", help="refit all coefficients of the archived ridge field")
     args=parser.parse_args()
-    print(json.dumps(verify(args.archive), indent=2, allow_nan=False))
+    print(json.dumps(verify(args.archive, joint=args.joint), indent=2, allow_nan=False))
