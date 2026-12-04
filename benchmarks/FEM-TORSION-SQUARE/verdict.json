@@ -1,0 +1,43 @@
+{
+  "mission_id": "m30073",
+  "round": 1,
+  "verdict": "PASS",
+  "ref": {
+    "J_square": 0.14057701495617478,
+    "tau_max_square": 4.7861545014968545,
+    "J_2to1_rectangle": 0.4573633542401626,
+    "source": "Timoshenko & Goodier, Theory of Elasticity, 3rd ed. (1970), Sec. 117 (closed-form series, verified to machine precision)"
+  },
+  "got": {
+    "twist_rate_hex8": 1.8248122158903856e-08,
+    "twist_rate_hex20": 1.847343181829244e-08,
+    "J_hex8": 0.14248041400420894,
+    "J_hex20": 0.14074266360327667,
+    "peak_shear_hex8": 4.69586403198324,
+    "peak_shear_hex20": 4.88272737786445
+  },
+  "rel_error": {
+    "twist_rate_hex8": 0.01335902244064185,
+    "twist_rate_hex20": 0.0011769611492420363,
+    "J_hex8": 0.013539902299302266,
+    "J_hex20": 0.0011783480190807273,
+    "peak_shear_hex8": 0.01886568720115278,
+    "peak_shear_hex20": 0.020176763602309557
+  },
+  "tolerance": {
+    "rel_tol": 0.03,
+    "quantity": "twist_rate",
+    "basis": "|got - ref| / |ref| on the finest mesh of each family"
+  },
+  "repro_cmd": "cd /root/tp-agent/work/m30073 && OMP_NUM_THREADS=4 PYTHONPATH=$PWD/src python3 benchmarks/FEM-TORSION-SQUARE/run.py --out artifacts/FEM-TORSION-SQUARE",
+  "artifacts": [
+    "benchmarks/FEM-TORSION-SQUARE/case.json",
+    "benchmarks/FEM-TORSION-SQUARE/run.py",
+    "benchmarks/FEM-TORSION-SQUARE/verdict.json",
+    "artifacts/FEM-TORSION-SQUARE/results.json",
+    "artifacts/FEM-TORSION-SQUARE/fig_convergence.png",
+    "artifacts/FEM-TORSION-SQUARE/fig_peak_shear.png",
+    "artifacts/FEM-TORSION-SQUARE/fig_warping.png"
+  ],
+  "notes": "PASS. All three quantities (twist rate, J, peak shear) are within the 3% gate on the finest meshes of both families: HEX8 8x8x32 (twist 1.34%, J 1.35%, surface peak 1.89%) and HEX20 4x4x16 (twist 0.12%, J 0.12%, Barlow-extrapolated peak 2.02%). The three reference values are verified to machine precision against the repo's closed-form series and the Timoshenko & Goodier 4-digit table (beta 0.140577 vs 0.141, alpha 0.208936 vs 0.208, beta_2to1 0.228682 vs 0.229). SPEC-NOTE: the case spec's claim that 'the 4x4x8 HEX8 mesh is already within the 3% gate' is NOT reproduced -- the code's 4-segment-per-side mesh is 4x4x16 (256 el) and gives 4.96% twist error; an explicit 4x4x8 mesh (128 el) gives the same 4.97%. The 3% gate is reached at 6x6x24 (2.33%) for HEX8 and 3x3x12 (0.33%) for HEX20. This is a mesh-resolution clarification, not a reference-value error. Coarse-mesh failures (HEX8 2x2x8: 15.7%, 4x4x16: 4.96%; HEX20 1x1x4: 14.2%) are retained in results.json as honest negative controls."
+}
