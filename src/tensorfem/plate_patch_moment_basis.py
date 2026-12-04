@@ -472,3 +472,37 @@ def refit_equilibrated_coefficients(a, b, thickness, yield_stress, patch, field,
         active = active[np.argsort(radius[active])[-256:]]
         matrix = np.vstack((matrix, _principal_cuts(controls[active], *tensors[active].T)))
     return _ridge_field_from_coefficients(mp*best/scales, cores, rectangles)
+
+
+def transfer_equilibrium_field(field, scale_x, scale_y, *, swap_axes=False):
+    """Carry an equilibrated field and its centred patch to a stretched rectangle.
+
+    Swap x and y first if requested. For D=diag(scale_x,scale_y) the new
+    moment tensor is D M D^T at the mapped location, leaving div div M and
+    thus the applied pressure unchanged. Yield must be certified again.
+    Returns physical coefficients only, since fit diagnostics are geometry-specific.
+    """
+    if not all(math.isfinite(s) and s > 0 for s in (scale_x, scale_y)):
+        raise ValueError("expected positive finite coordinate scales")
+    cores = list(map(tuple, field["core_halfwidths_m"]))
+    rectangles = list(map(tuple, field.get("redistribution_patches_m", ())))
+    normal = "normal_redistribution_N" in field
+    values = _seed_coefficients(field, cores, rectangles, True, normal)
+    pressure_x, pressure_y = values[1:3]
+    def dimensions(pairs):
+        if swap_axes:
+            pairs = [(y,x) for x,y in pairs]
+        return [(scale_x*x,scale_y*y) for x,y in pairs]
+    area_scale = scale_x*scale_y
+    result = dict(pressure_Pa=float(sum(values[:3])), twist_pressure_Pa=float(values[0]),
+                  x_strip_pressure_Pa=float(pressure_y if swap_axes else pressure_x),
+                  y_strip_pressure_Pa=float(pressure_x if swap_axes else pressure_y),
+                  core_halfwidths_m=dimensions(cores),
+                  airy_amplitudes_N=(values[3:3+len(cores)]*area_scale).tolist())
+    if rectangles:
+        strip = np.asarray(field["strip_minus_twist_Pa"])
+        result.update(redistribution_patches_m=dimensions(rectangles),
+                      strip_minus_twist_Pa=(strip[:,::-1] if swap_axes else strip).tolist())
+    if normal:
+        result["normal_redistribution_N"] = (values[-len(cores):]*area_scale*(-1 if swap_axes else 1)).tolist()
+    return result

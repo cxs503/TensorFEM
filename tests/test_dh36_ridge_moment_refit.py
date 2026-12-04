@@ -41,3 +41,17 @@ def test_joint_fit_appends_each_crossed_core_once():
     assert 8. <= fixed_field_pressure_interval(*args, candidate)["fixed_field_lower_Pa"] <= 24.000001
     with pytest.raises(ValueError, match="fit the plate"):
         refit_equilibrated_coefficients(*args, seed, additional_core_halfwidths=[(.6, .25)])
+
+
+def test_affine_moment_transfer_preserves_legacy_strip_and_twist_fields():
+    from tensorfem.plate_patch_moment_basis import transfer_equilibrium_field
+
+    seed = dict(pressure_Pa=8.,twist_pressure_Pa=1.,x_strip_pressure_Pa=5.,y_strip_pressure_Pa=2.,
+                core_halfwidths_m=[[.25,.5]],airy_amplitudes_N=[.5])
+    field=transfer_equilibrium_field(seed,2.,3.,swap_axes=True)
+    assert field["core_halfwidths_m"] == [(1.,.75)]
+    assert field["airy_amplitudes_N"] == [3.]
+    assert (field["x_strip_pressure_Pa"],field["y_strip_pressure_Pa"]) == (2.,5.)
+    assert "normal_redistribution_N" not in field
+    with pytest.raises(ValueError,match="scales"):
+        transfer_equilibrium_field(seed,0.,3.)
