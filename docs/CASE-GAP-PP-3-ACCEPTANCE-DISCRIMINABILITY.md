@@ -20,10 +20,7 @@
 
 1. 用已合并的 `plastic_bound_bracket()` 给出**可采纳区间**（下界 `strip_lower`；
    上界取 Johansen 机制与金字塔机制的较小者，含扭转项）。
-2. 新增 `criterion_discrimination(upper, lower, tolerance)`：极限载荷只被知道落在
-   `[lower, upper]` 内，因此**任何正确解**对上限的相对误差下界是 `1 - lower/upper`；
-   当该下界 > tolerance 时，判据对任何实现都不可满足（不是实现的问题，是判据的
-   问题）。可判定的充要条件是区间宽度 ≤ `1/(1-tolerance)`（10 % ⇒ 1.111）。
+2. `criterion_discrimination(upper, lower, tolerance)` 检查整个参考区间是否都落入严格容差。若真实极限为 P，已知 lower ≤ P ≤ upper，则 (upper − P)/upper 的范围为 0 至 1 − lower/upper。保证整个区间均满足容差的条件是 upper/lower < 1/(1−tolerance)。区间较宽时，单凭上下界无法判定实际误差。
 3. 新增离散 Johansen 机制 LP（`scripts/plate_mechanism_lp_bound.py`）：在三角化网格上
    优化全部分片线性机构 `min Σ m_p|θ|l / ∫_patch w dA`（`w=0` 于简支边界，因此每个
    返回值都是**严格上界**；网格加密只会向下收敛到真解）。
@@ -44,7 +41,7 @@
 | 区间宽度比（可采纳） | 3.600 |
 
 判据判决（tolerance = 10 %）：宽度 3.600 vs 允许 1.111 ⇒ **not_discriminative**；
-任何正确解对上限的最小相对误差 = **72.2 %**；要把判据变成对求解器的检验，区间还需收紧
+参考区间允许的相对偏差为 **0 至 72.2 %**；要把判据变成对求解器的检验，区间还需收紧
 **3.24 倍**。
 
 机制 LP 校验：
@@ -61,14 +58,14 @@ LP 上界对精确解 24 的收敛）。数据：`artifacts/gap_pp3_acceptance_d
 ## 4. 误差判定
 
 * LP 对精确正方形板极限：24.0000 vs 24 → **0.00 %，< 3 % ✔**（这是对工具的校验）。
-* 判据判决本身是算术恒等式，无基准误差（下界 `1 - lower/upper` 是集合意义上的下确界）。
+* 判据判决本身是算术恒等式，无基准误差（上端点对应零偏差，下端点对应最大偏差）。
 * 本单**没有**给出任何新的 FE 极限载荷，因此不存在「FE vs 解析」的百分比；不声明。
 
 ## 5. 注意点 / 局限（honest）
 
 * **LP 没能收紧区间**：金字塔机构的脊线是「斑角 → 板角」斜线，不在网格边上，因此
   可达分辨率下 LP 上界（63.3 m_p）比闭合式（54.9 m_p）**更松**。结论方向是
-  「闭合式金字塔值仍是最佳可报告参考」，LP 的作用是**独立的正确性校验**（正方形板精确 24），
+  「本次 LP 网格没有改进金字塔参考」，LP 的作用是**独立的正确性校验**（正方形板精确 24），
   而不是收紧工具。
 * **开发中抓到并修掉的真实缺陷**：铰线转角若把两片三角的系数向量**相加**（而不是相减），
   对称机构上系数正好抵消，LP 会输出 `p_u = 0` 这种"零耗散机构"。`theta = |s1 - s2|` 的
@@ -86,3 +83,4 @@ PYTHONPATH=src:scripts python -m pytest tests/test_plate_mechanism_lp_bound.py -
 PYTHONPATH=src:scripts python scripts/gen_gap_pp3_discriminability_figure.py
 PYTHONPATH=src:scripts python scripts/plate_mechanism_lp_bound.py
 ```
+另见[可变中央脊线的斑载荷上界](DH36-RIDGE-PATCH-BOUND.md)。该试验采用 −20 °C 的 DH36 屈服应力 374.2 MPa，比较机制时使用相同的屈服弯矩。
