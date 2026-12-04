@@ -1,0 +1,138 @@
+[
+  {
+    "plate_m": [
+      2.0,
+      1.0
+    ],
+    "patch_m": [
+      0.5,
+      0.5
+    ],
+    "combined_field": {
+      "pressure": 1197440.0,
+      "p_x": 0.0,
+      "p_y": 0.0,
+      "p_twist": 1197440.0,
+      "x_strip_fraction": 0.0,
+      "y_strip_fraction": 0.0,
+      "m_p": 37420.0
+    },
+    "normalized_principal_moment_maxima": [
+      0.0,
+      0.0,
+      0.0,
+      1.0
+    ],
+    "virtual_work_errors_N": [
+      -2.3283064365386963e-10,
+      -3.2014213502407074e-10,
+      -7.8580342233181e-10,
+      8.36735125631094e-10
+    ],
+    "previous_lower_Pa": 1197440.0,
+    "upper_Pa": 2048944.7109824063,
+    "remaining_relative_gap": 0.4155820830197686
+  },
+  {
+    "plate_m": [
+      2.0,
+      1.0
+    ],
+    "patch_m": [
+      2.0,
+      1.0
+    ],
+    "combined_field": {
+      "pressure": 523880.0,
+      "p_x": 74840.0,
+      "p_y": 299360.0,
+      "p_twist": 149680.0,
+      "x_strip_fraction": 1.0,
+      "y_strip_fraction": 1.0,
+      "m_p": 37420.0
+    },
+    "normalized_principal_moment_maxima": [
+      1.0,
+      1.0,
+      1.0,
+      1.0
+    ],
+    "virtual_work_errors_N": [
+      4.656612873077393e-10,
+      2.2992026060819626e-09,
+      3.0850060284137726e-09,
+      1.57160684466362e-09
+    ],
+    "previous_lower_Pa": 374200.0,
+    "upper_Pa": 529146.3049704833,
+    "remaining_relative_gap": 0.009952455343663513
+  },
+  {
+    "plate_m": [
+      1.0,
+      1.0
+    ],
+    "patch_m": [
+      1.0,
+      1.0
+    ],
+    "combined_field": {
+      "pressure": 898080.0,
+      "p_x": 299360.0,
+      "p_y": 299360.0,
+      "p_twist": 299360.0,
+      "x_strip_fraction": 1.0,
+      "y_strip_fraction": 1.0,
+      "m_p": 37420.0
+    },
+    "normalized_principal_moment_maxima": [
+      1.0,
+      1.0,
+      1.0,
+      1.0
+    ],
+    "virtual_work_errors_N": [
+      2.9103830456733704e-10,
+      2.5174813345074654e-09,
+      2.546585164964199e-09,
+      1.5497789718210697e-09
+    ],
+    "previous_lower_Pa": 598720.0,
+    "upper_Pa": 898080.0,
+    "remaining_relative_gap": 0.0
+  },
+  {
+    "plate_m": [
+      2.0,
+      1.0
+    ],
+    "patch_m": [
+      1.0,
+      0.25
+    ],
+    "combined_field": {
+      "pressure": 1247333.3333333333,
+      "p_x": 0.0,
+      "p_y": 349253.33333333314,
+      "p_twist": 898080.0000000001,
+      "x_strip_fraction": 0.0,
+      "y_strip_fraction": 0.5104166666666664,
+      "m_p": 37420.0
+    },
+    "normalized_principal_moment_maxima": [
+      0.5104166666666664,
+      0.4374999999999998,
+      0.5104166666666664,
+      1.0
+    ],
+    "virtual_work_errors_N": [
+      -1.7462298274040222e-10,
+      -3.92901711165905e-10,
+      -7.566995918750763e-10,
+      -4.94765117764473e-10
+    ],
+    "previous_lower_Pa": 1197440.0,
+    "upper_Pa": 1902762.7207124373,
+    "remaining_relative_gap": 0.34446196587964284
+  }
+]

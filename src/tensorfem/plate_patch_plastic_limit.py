@@ -81,6 +81,7 @@ __all__ = [
     "plastic_bound_bracket",
     "strip_lower_bound",
     "patch_twist_lower_bound",
+    "combined_patch_lower_bound",
     "section_moment_capacity",
     "max_section_moment_ratio",
     "limit_load_from_path",
@@ -732,6 +733,44 @@ def strip_lower_bound(a: float, b: float, t: float, yield_stress: float,
     p_x = 8.0 * m_p / (u * (2.0 * a - u))
     p_y = 8.0 * m_p / (v * (2.0 * b - v))
     return {"pressure": p_x + p_y, "p_x": p_x, "p_y": p_y, "m_p": m_p}
+
+
+def combined_patch_lower_bound(a: float, b: float, t: float, yield_stress: float,
+                               patch: tuple[float,float]) -> dict:
+    """Combine two simply supported strip fields and a pure twist field (Johansen).
+
+    Each strip pressure is a fraction of its individual yield pressure.
+    At the patch corner the normalized diagonal moment magnitudes are rx*fx
+    and ry*fy. The allowed normalized twist there is sqrt((1-rx*fx)(1-ry*fy)).
+    Inside the patch the yield determinant is bilinear in x² and y², so its
+    minimum is at a corner of that coordinate rectangle. Outside the patch
+    the twist magnitude stays bounded and the strip moments only decrease.
+    """
+    strip = strip_lower_bound(a, b, t, yield_stress, patch)
+    twist = patch_twist_lower_bound(a, b, t, yield_stress, patch)["pressure"]
+    px, py = strip["p_x"], strip["p_y"]
+    u, v = patch
+    rx, ry = 1-u/(2*a-u), 1-v/(2*b-v)
+    candidates = [(x,y) for x in (0.,1.) for y in (0.,1.)]
+    # In coordinates s=1-rx*fx, q=1-ry*fy the variable part of
+    # the objective is homogeneous of degree one. Any interior stationary
+    # optimum therefore also occurs on the boundary along its scaling ray.
+    for fixed in (0., 1.):
+        if rx > 0.:
+            x = (1-(twist*rx/(2*px))**2*(1-ry*fixed))/rx
+            if 0.<x<1.:
+                candidates.append((x,fixed))
+        if ry > 0.:
+            y = (1-(twist*ry/(2*py))**2*(1-rx*fixed))/ry
+            if 0.<y<1.:
+                candidates.append((fixed,y))
+    def components(pair):
+        x,y = pair
+        return px*x, py*y, twist*math.sqrt((1-rx*x)*(1-ry*y))
+    fx,fy = max(candidates, key=lambda pair: sum(components(pair)))
+    sx,sy,st = components((fx,fy))
+    return dict(pressure=sx+sy+st, p_x=sx, p_y=sy, p_twist=st,
+                x_strip_fraction=fx, y_strip_fraction=fy, m_p=strip["m_p"])
 
 
 def criterion_discrimination(upper: float, lower: float, tolerance: float,

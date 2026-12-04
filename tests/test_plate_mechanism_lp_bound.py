@@ -166,3 +166,14 @@ def test_static_twist_strengthens_central_patch_lower_bound_and_preserves_unifor
     assert uniform['tightest_admissible_lower'] == uniform['lower_strip']
     mises = patch_twist_lower_bound(A,B,T,SY,PATCH,yield_criterion='von_mises')
     assert mises['pressure'] == pytest.approx(new['lower_twist']/3**.5)
+
+
+def test_combined_static_field_meets_square_kinematic_limit_and_is_axis_invariant():
+    from tensorfem.plate_patch_plastic_limit import combined_patch_lower_bound
+    square = combined_patch_lower_bound(1.,1.,T,SY,(1.,1.))
+    assert square['pressure'] == pytest.approx(24*square['m_p'])
+    mixed = combined_patch_lower_bound(A,B,T,SY,(1.,.25))
+    swapped = combined_patch_lower_bound(B,A,T,SY,(.25,1.))
+    assert mixed['pressure'] == pytest.approx(swapped['pressure'])
+    assert mixed['p_y'] == pytest.approx(swapped['p_x'])
+    assert 0 < mixed['y_strip_fraction'] < 1
