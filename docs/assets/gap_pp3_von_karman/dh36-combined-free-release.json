@@ -1,0 +1,220 @@
+{
+  "material_SI": {
+    "young": 206000000000.0,
+    "poisson": 0.3,
+    "thickness": 0.02,
+    "yield_stress": 374200000.0,
+    "hardening": 1000000000.0
+  },
+  "imposed_path": [
+    [
+      0.0008900873786407765,
+      0.15258640776699028
+    ],
+    [
+      -0.0005721990291262135,
+      0.22887961165048545
+    ],
+    [
+      0.00019073300970873783,
+      -0.17801747572815532
+    ],
+    [
+      -0.001017242718446602,
+      -0.03814660194174757
+    ],
+    [
+      0.00012715533980582524,
+      0.0
+    ]
+  ],
+  "continuous": [
+    {
+      "step": 1,
+      "midplane_strain": 0.00021312620540019282,
+      "curvature_per_m": 0.04795339621504337,
+      "fibre_force_N_per_m": 6.548361852765083e-11,
+      "fibre_moment_N": -3.069544618483633e-12
+    },
+    {
+      "step": 2,
+      "midplane_strain": -6.095584886960266e-05,
+      "curvature_per_m": 0.11114453650502398,
+      "fibre_force_N_per_m": -5.056790541857481e-10,
+      "fibre_moment_N": 2.2453150450019166e-12
+    },
+    {
+      "step": 3,
+      "midplane_strain": 9.695415933667662e-05,
+      "curvature_per_m": -0.006439235135639864,
+      "fibre_force_N_per_m": 1.932494342327118e-08,
+      "fibre_moment_N": -4.780531526193954e-11
+    },
+    {
+      "step": 4,
+      "midplane_strain": 4.1030783293271436e-05,
+      "curvature_per_m": -0.016255881143651094,
+      "fibre_force_N_per_m": 6.050504453014582e-08,
+      "fibre_moment_N": -4.5500314627133776e-10
+    },
+    {
+      "step": 5,
+      "midplane_strain": 4.1030783293271436e-05,
+      "curvature_per_m": -0.016255881143651094,
+      "fibre_force_N_per_m": 6.050504453014582e-08,
+      "fibre_moment_N": -4.5500314627133776e-10
+    }
+  ],
+  "shell": [
+    {
+      "layers": 5,
+      "step": 1,
+      "midplane_strain": 0.00021217897782063638,
+      "curvature_per_m": 0.04789182642237222,
+      "force_N_per_m": 1.8189894035458565e-11,
+      "moment_N": 1.680433570072637e-12,
+      "strain_error": -9.472275795564399e-07,
+      "curvature_error_per_m": -6.156979267114837e-05
+    },
+    {
+      "layers": 5,
+      "step": 2,
+      "midplane_strain": -6.035053356998604e-05,
+      "curvature_per_m": 0.1110441843374714,
+      "force_N_per_m": 3.808509063674137e-12,
+      "moment_N": 3.7694292132073315e-12,
+      "strain_error": 6.05315299616621e-07,
+      "curvature_error_per_m": -0.00010035216755258092
+    },
+    {
+      "layers": 5,
+      "step": 3,
+      "midplane_strain": 0.0001036073420715261,
+      "curvature_per_m": -0.006794256816354755,
+      "force_N_per_m": 4.170033207628876e-10,
+      "moment_N": 5.186961971048731e-13,
+      "strain_error": 6.653182734849488e-06,
+      "curvature_error_per_m": -0.0003550216807148912
+    },
+    {
+      "layers": 5,
+      "step": 4,
+      "midplane_strain": 4.476286567196509e-05,
+      "curvature_per_m": -0.017156024672733368,
+      "force_N_per_m": 4.035882739117369e-12,
+      "moment_N": -5.631051180898794e-13,
+      "strain_error": 3.7320823786936535e-06,
+      "curvature_error_per_m": -0.0009001435290822736
+    },
+    {
+      "layers": 5,
+      "step": 5,
+      "midplane_strain": 4.4762865671965104e-05,
+      "curvature_per_m": -0.017156024672733368,
+      "force_N_per_m": 1.0930989446933381e-10,
+      "moment_N": -6.346034808757395e-13,
+      "strain_error": 3.732082378693667e-06,
+      "curvature_error_per_m": -0.0009001435290822736
+    },
+    {
+      "layers": 9,
+      "step": 1,
+      "midplane_strain": 0.00021355748882144105,
+      "curvature_per_m": 0.047975306034713734,
+      "force_N_per_m": -7.116796041373163e-11,
+      "moment_N": -1.3571366253017914e-12,
+      "strain_error": 4.312834212482318e-07,
+      "curvature_error_per_m": 2.1909819670366815e-05
+    },
+    {
+      "layers": 9,
+      "step": 2,
+      "midplane_strain": -6.00860341615226e-05,
+      "curvature_per_m": 0.11112381133847458,
+      "force_N_per_m": 3.518607627484016e-11,
+      "moment_N": 8.673062268371723e-13,
+      "strain_error": 8.6981470808006e-07,
+      "curvature_error_per_m": -2.0725166549398488e-05
+    },
+    {
+      "layers": 9,
+      "step": 3,
+      "midplane_strain": 9.971719059510882e-05,
+      "curvature_per_m": -0.0067117680613898575,
+      "force_N_per_m": -4.934008757118136e-11,
+      "moment_N": -2.877698079828406e-13,
+      "strain_error": 2.763031258432204e-06,
+      "curvature_error_per_m": -0.00027253292574999383
+    },
+    {
+      "layers": 9,
+      "step": 4,
+      "midplane_strain": 4.3363906727374354e-05,
+      "curvature_per_m": -0.016661532691130555,
+      "force_N_per_m": -1.290345608140342e-11,
+      "moment_N": -1.5898393712632242e-13,
+      "strain_error": 2.3331234341029177e-06,
+      "curvature_error_per_m": -0.000405651547479461
+    },
+    {
+      "layers": 9,
+      "step": 5,
+      "midplane_strain": 4.3363906727374354e-05,
+      "curvature_per_m": -0.016661532691130555,
+      "force_N_per_m": -1.290345608140342e-11,
+      "moment_N": -1.5898393712632242e-13,
+      "strain_error": 2.3331234341029177e-06,
+      "curvature_error_per_m": -0.000405651547479461
+    },
+    {
+      "layers": 17,
+      "step": 1,
+      "midplane_strain": 0.0002132470841445565,
+      "curvature_per_m": 0.04796091354311429,
+      "force_N_per_m": -1.4995293895481154e-10,
+      "moment_N": 9.78772618509538e-13,
+      "strain_error": 1.20878744363671e-07,
+      "curvature_error_per_m": 7.517328070923146e-06
+    },
+    {
+      "layers": 17,
+      "step": 2,
+      "midplane_strain": -6.076061706968606e-05,
+      "curvature_per_m": 0.11114540822502504,
+      "force_N_per_m": 2.7483793019200675e-11,
+      "moment_N": -7.083222897108499e-14,
+      "strain_error": 1.9523179991660325e-07,
+      "curvature_error_per_m": 8.717200010582848e-07
+    },
+    {
+      "layers": 17,
+      "step": 3,
+      "midplane_strain": 9.68855600117183e-05,
+      "curvature_per_m": -0.006341798320525631,
+      "force_N_per_m": -3.296918293926865e-12,
+      "moment_N": 1.865174681370263e-14,
+      "strain_error": -6.859932495831376e-08,
+      "curvature_error_per_m": 9.743681511423241e-05
+    },
+    {
+      "layers": 17,
+      "step": 4,
+      "midplane_strain": 4.079066403324097e-05,
+      "curvature_per_m": -0.016180028899521595,
+      "force_N_per_m": -5.3717030823463574e-11,
+      "moment_N": 1.5720758028692217e-13,
+      "strain_error": -2.4011926003046483e-07,
+      "curvature_error_per_m": 7.585224412949912e-05
+    },
+    {
+      "layers": 17,
+      "step": 5,
+      "midplane_strain": 4.079066403324098e-05,
+      "curvature_per_m": -0.0161800288995216,
+      "force_N_per_m": 5.4001247917767614e-12,
+      "moment_N": -3.5571545708990016e-13,
+      "strain_error": -2.4011926003045806e-07,
+      "curvature_error_per_m": 7.585224412949565e-05
+    }
+  ]
+}
