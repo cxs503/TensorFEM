@@ -7,7 +7,7 @@ import numpy as np
 from .plate_patch_plastic_limit import plastic_moment
 
 
-def _moment_controls(a, b, u, v, cores, subpatches=(), *, bisect=False):
+def _moment_controls(a, b, u, v, cores, subpatches=(), *, bisect=False, normal_redistribution=False):
     """Tensor quadratic Bernstein coefficients of the moments per load amplitude."""
     # Map values at the start, midpoint and end to Bernstein coefficients.
     transform = np.array([[1.,0.,0.],[-.5,2.,-.5],[0.,0.,1.]])
@@ -47,6 +47,14 @@ def _moment_controls(a, b, u, v, cores, subpatches=(), *, bisect=False):
             values[:,:,1,col+1] = strip(y,b/2,height/2)*(x1 <= width/2)
             twist = np.minimum(x,width/2)*np.minimum(y,height/2)/2
             values[:,:,2,col:col+2] = -twist[:,:,None]
+        if normal_redistribution:
+            # For F=f(x)g(y), adding (F_yy,-F_xx,0) to (Mxx,Myy,Mxy)
+            # gives div div M = F_xxyy - F_yyxx = 0. Both supported
+            # normal moments vanish because f and g vanish at their ends.
+            extra = values[:,:,:,3:3+len(cores)].copy()
+            extra[:,:,1,:] *= -1.
+            extra[:,:,2,:] = 0.
+            values = np.concatenate((values, extra), axis=-1)
         coeff = np.einsum("ij,jkab,lk->ilab", transform, values, transform)
         controls.append(coeff.reshape(9,3,-1))
     return np.concatenate(controls)
@@ -62,7 +70,7 @@ def _principal_cuts(controls, xx, yy, xy):
     return np.unique(np.einsum("ij,ijk->ik", axis, controls), axis=0)
 
 
-def _seed_coefficients(field, cores, subpatches, signed_load_components):
+def _seed_coefficients(field, cores, subpatches, signed_load_components, normal_redistribution):
     """Read the physical amplitudes only after checking their basis and shapes."""
     seed_cores = list(map(tuple, field["core_halfwidths_m"]))
     if not seed_cores or seed_cores != list(map(tuple, cores[:len(seed_cores)])) or (
@@ -75,6 +83,14 @@ def _seed_coefficients(field, cores, subpatches, signed_load_components):
             strip.shape != (len(subpatches), 2) and not (not subpatches and strip.shape == (0,))):
         raise ValueError("initial field has the wrong number of amplitudes")
     values = np.concatenate((loads, airy, np.zeros(len(cores)-len(seed_cores)), strip.ravel())).astype(float)
+    if "normal_redistribution_N" in field:
+        extra = np.asarray(field["normal_redistribution_N"], dtype=float)
+        if not normal_redistribution or extra.shape != (len(seed_cores),):
+            raise ValueError("incompatible initial normal redistribution modes")
+    else:
+        extra = np.zeros(len(seed_cores))
+    if normal_redistribution:
+        values = np.concatenate((values, extra, np.zeros(len(cores)-len(seed_cores))))
     if not np.isfinite(values).all() or not loads.sum() > 0.:
         raise ValueError("initial field needs finite amplitudes and positive total pressure")
     if not signed_load_components and np.any(loads < 0.):
@@ -85,7 +101,7 @@ def _seed_coefficients(field, cores, subpatches, signed_load_components):
 def static_patch_moment_basis(a, b, thickness, yield_stress, patch, *, include_plate_scale=False,
                               refine_directions=False, redistribution_patches=(), certified_fit_budget=None,
                               initial_directions=48, relative_fit_tolerance=None, bisect_control_patches=False,
-                              initial_field=None, additional_core_halfwidths=(), signed_load_components=False):
+                              initial_field=None, additional_core_halfwidths=(), signed_load_components=False, normal_redistribution=False):
     """Certify a collapse-pressure lower bound using stripes, twist and equilibrated potentials.
 
     The plate is simply supported on all sides with corners held down. All
@@ -113,7 +129,9 @@ def static_patch_moment_basis(a, b, thickness, yield_stress, patch, *, include_p
     the supplied (x,y) half-widths in metres. Prior fields may omit trailing
     cores, whose seed amplitudes are then zero. With signed_load_components
     the twist and two strip pressures can offset each other on the same
-    loaded rectangle. Their sum is the applied pressure.
+    loaded rectangle. Their sum is the applied pressure. With normal_redistribution
+    each product potential F may also shift the normal moments by
+    (F_yy, -F_xx) without changing the twisting moment or applied load.
     """
     from scipy.optimize import linprog
 
@@ -149,7 +167,8 @@ def static_patch_moment_basis(a, b, thickness, yield_stress, patch, *, include_p
     for width,height in subpatches:
         if not (0 < width <= a and 0 < height <= b):
             raise ValueError("redistribution rectangles must fit within the plate")
-    controls = _moment_controls(a,b,u,v,cores,subpatches,bisect=bisect_control_patches)
+    controls = _moment_controls(a,b,u,v,cores,subpatches,bisect=bisect_control_patches,
+                                normal_redistribution=normal_redistribution)
     free_modes = controls.shape[-1]-3
     angles = np.pi*np.arange(initial_directions)/initial_directions
     directions = np.stack([np.cos(angles)**2, np.sin(angles)**2, np.sin(2*angles)],axis=1)
@@ -161,7 +180,7 @@ def static_patch_moment_basis(a, b, thickness, yield_stress, patch, *, include_p
     if initial_field is not None:
         if certified_fit_budget is None:
             raise ValueError("using an initial field requires a certified fit budget")
-        seed = _seed_coefficients(initial_field, cores, subpatches, signed_load_components) / mp
+        seed = _seed_coefficients(initial_field, cores, subpatches, signed_load_components, normal_redistribution) / mp
         xx, yy, xy = (controls @ seed).T
         norm = (np.abs(xx+yy) + np.hypot(xx-yy, 2*xy))/2
         peak = float(norm.max())
@@ -218,6 +237,7 @@ def static_patch_moment_basis(a, b, thickness, yield_stress, patch, *, include_p
                 control_tensors=len(controls),
                 **({"initial_field_pressure_Pa": seed_pressure, "initial_field_cuts": len(seed_cuts)}
                    if initial_field is not None else {}),
+                **({"normal_redistribution_N": amplitudes[-len(cores):].tolist()} if normal_redistribution else {}),
                 **({"signed_load_components": True} if signed_load_components else {}),
                 **({"bisected_control_patches": True} if bisect_control_patches else {}),
                 **({"relative_fit_tolerance": relative_fit_tolerance,
@@ -225,7 +245,7 @@ def static_patch_moment_basis(a, b, thickness, yield_stress, patch, *, include_p
                     "fit_tolerance_met": relative_fit_gap <= relative_fit_tolerance}
                    if relative_fit_tolerance is not None else {}),
                 **({"redistribution_patches_m":subpatches,
-                    "strip_minus_twist_Pa":amplitudes[3+len(cores):].reshape(-1,2).tolist()}
+                    "strip_minus_twist_Pa":amplitudes[3+len(cores):3+len(cores)+2*len(subpatches)].reshape(-1,2).tolist()}
                    if subpatches else {}),
                 **({"initial_directions": initial_directions,
                     "initial_yield_inequalities": 2*initial_directions*len(controls)}

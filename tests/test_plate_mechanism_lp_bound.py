@@ -355,3 +355,18 @@ def test_signed_patch_field_is_recertified_with_positive_total_pressure():
     assert fit['pressure_Pa'] >= fit['initial_field_pressure_Pa']*(1-1e-12)
     assert fit['pressure_Pa'] == pytest.approx(sum(fit[k] for k in (
         'twist_pressure_Pa', 'x_strip_pressure_Pa', 'y_strip_pressure_Pa')))
+
+
+def test_normal_redistribution_extends_seed_without_losing_its_certificate():
+    from tensorfem.plate_patch_moment_basis import static_patch_moment_basis
+
+    args = (2.,1.,.02,374.2e6,(.5,.5))
+    opts = dict(refine_directions=True, certified_fit_budget=4, initial_directions=6)
+    seed = static_patch_moment_basis(*args, **opts)
+    fit = static_patch_moment_basis(*args, initial_field=seed, normal_redistribution=True, **opts)
+    assert fit['pressure_Pa'] >= seed['pressure_Pa']*(1.-1e-12)
+    assert len(fit['normal_redistribution_N']) == len(fit['core_halfwidths_m'])
+    replay = static_patch_moment_basis(*args, initial_field=fit, normal_redistribution=True, **opts)
+    assert replay['initial_field_pressure_Pa'] == pytest.approx(fit['pressure_Pa'])
+    with pytest.raises(ValueError, match='initial normal redistribution'):
+        static_patch_moment_basis(*args, initial_field=fit, **opts)
