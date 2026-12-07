@@ -1,0 +1,145 @@
+{
+  "parent": 5,
+  "subdivisions": [
+    1,
+    2,
+    3,
+    4,
+    5
+  ],
+  "source": "6f0c916575dd0d2e795fabd5780147af1a59fe11",
+  "passed": true,
+  "criterion": "strict decrease and finest stress error < 0.0001",
+  "results": [
+    {
+      "case": "C",
+      "family": "Q8",
+      "mesh": "distortion=1",
+      "cells": 25,
+      "nodes": 96,
+      "free_dofs": 112,
+      "disp_error": 0.0002846157441472111,
+      "stress_error": 0.01009047857188277,
+      "energy_error": 2.3814887107580827e-05,
+      "expected": "documented_defect",
+      "probes": [
+        {
+          "element": 18,
+          "xi": 0.7745966692414834,
+          "eta": 0.0,
+          "y": 0.6920499723331284,
+          "sigma_xx_h": -147.44949469005235,
+          "sigma_xx_exact": -145.33049418995697,
+          "sigma_yy_h": -0.9427597629650961,
+          "tau_xy_h": 0.7374427388900813,
+          "rel_error": 0.01009047857188277
+        }
+      ],
+      "notes": "serendipity span omits xi^2*eta^2 -> distorted quadratic patch"
+    },
+    {
+      "case": "C",
+      "family": "Q8",
+      "mesh": "distortion=1",
+      "cells": 100,
+      "nodes": 341,
+      "free_dofs": 522,
+      "disp_error": 3.210019958180201e-05,
+      "stress_error": 0.0011254949842226768,
+      "energy_error": 2.2097877971916094e-07,
+      "expected": "documented_defect",
+      "probes": [
+        {
+          "element": 66,
+          "xi": 0.7745966692414834,
+          "eta": 0.0,
+          "y": 0.6602541866143192,
+          "sigma_xx_h": -138.8897331356938,
+          "sigma_xx_exact": -138.65337918900704,
+          "sigma_yy_h": -0.09359672923035589,
+          "tau_xy_h": 0.07642572576457951,
+          "rel_error": 0.0011254949842226768
+        }
+      ],
+      "notes": "serendipity span omits xi^2*eta^2 -> distorted quadratic patch"
+    },
+    {
+      "case": "C",
+      "family": "Q8",
+      "mesh": "distortion=1",
+      "cells": 225,
+      "nodes": 736,
+      "free_dofs": 1232,
+      "disp_error": 5.6974201948617985e-06,
+      "stress_error": 0.00039619519805664065,
+      "energy_error": 1.7229133794253015e-08,
+      "expected": "documented_defect",
+      "probes": [
+        {
+          "element": 144,
+          "xi": 0.7745966692414834,
+          "eta": 0.0,
+          "y": 0.6547441804823668,
+          "sigma_xx_h": -137.57947889288891,
+          "sigma_xx_exact": -137.49627790129702,
+          "sigma_yy_h": -0.02581717260198957,
+          "tau_xy_h": 0.022896398941384177,
+          "rel_error": 0.00039619519805664065
+        }
+      ],
+      "notes": "serendipity span omits xi^2*eta^2 -> distorted quadratic patch"
+    },
+    {
+      "case": "C",
+      "family": "Q8",
+      "mesh": "distortion=1",
+      "cells": 400,
+      "nodes": 1281,
+      "free_dofs": 2242,
+      "disp_error": 1.8057924262892058e-06,
+      "stress_error": 0.00017356449672209216,
+      "energy_error": 2.8161213440545757e-09,
+      "expected": "documented_defect",
+      "probes": [
+        {
+          "element": 252,
+          "xi": 0.7745966692414834,
+          "eta": 0.0,
+          "y": 0.6529432878740753,
+          "sigma_xx_h": -137.15453899786746,
+          "sigma_xx_exact": -137.11809045355582,
+          "sigma_yy_h": -0.009776376931881714,
+          "tau_xy_h": 0.009646404398381492,
+          "rel_error": 0.00017356449672209216
+        }
+      ],
+      "notes": "serendipity span omits xi^2*eta^2 -> distorted quadratic patch"
+    },
+    {
+      "case": "C",
+      "family": "Q8",
+      "mesh": "distortion=1",
+      "cells": 625,
+      "nodes": 1976,
+      "free_dofs": 3552,
+      "disp_error": 7.321473516428562e-07,
+      "stress_error": 9.282088219214031e-05,
+      "energy_error": 7.016476685376259e-10,
+      "expected": "documented_defect",
+      "probes": [
+        {
+          "element": 390,
+          "xi": 0.7745966692414834,
+          "eta": 0.0,
+          "y": 0.6521680676555592,
+          "sigma_xx_h": -136.97478659292779,
+          "sigma_xx_exact": -136.95529420766744,
+          "sigma_yy_h": -0.0046490736530699905,
+          "tau_xy_h": 0.0049206062766415926,
+          "rel_error": 9.282088219214031e-05
+        }
+      ],
+      "notes": "serendipity span omits xi^2*eta^2 -> distorted quadratic patch"
+    }
+  ]
+}
