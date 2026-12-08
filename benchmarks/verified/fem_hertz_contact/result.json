@@ -1,11 +1,11 @@
 {
   "benchmark": "fem_hertz_contact",
   "mission": "IN36-N01",
-  "generated_at": "2026-11-13T00:01:20+00:00",
+  "generated_at": "2026-12-08T17:15:33+00:00",
   "environment": {
-    "python": "3.11.6",
-    "torch": "2.7.1",
-    "machine": "loongarch64",
+    "python": "3.12.14",
+    "torch": "2.15.0+cpu",
+    "machine": "x86_64",
     "dtype": "torch.float64",
     "linear_solver": "dense LU inside tensorfem.hertz_axisymmetric active-set Newton"
   },
@@ -42,21 +42,22 @@
       "grading": 2.6,
       "penalty_factor": 28.0,
       "penalty": 2500707377263981.0,
-      "nodes": 25,
-      "dofs": 50,
+      "nodes": 625,
+      "dofs": 1250,
+      "surface_nodes": 25,
       "converged": true,
       "newton_iterations": 2,
-      "contact_radius": 0.0011886130002568035,
-      "peak_pressure": 3551918391.4299426,
-      "contact_force": 10339.142721199032,
-      "pressure_l2_error": 0.053624512936458486,
-      "force_balance_error": 2.273045621628387e-13,
-      "overlap_fraction": 0.027388652411342966,
+      "contact_radius": 0.0011886130002568191,
+      "peak_pressure": 3551918391.4299808,
+      "contact_force": 10339.142721200224,
+      "pressure_l2_error": 0.053624512936406965,
+      "force_balance_error": 3.3462327959262335e-13,
+      "overlap_fraction": 0.027388652411343334,
       "nodes_inside_contact_radius": 7,
-      "seconds": 1.5690858997404575,
-      "contact_radius_rel_error": 0.011011326004783273,
-      "peak_pressure_rel_error": 0.028230549073694267,
-      "contact_force_rel_error": 0.03391427211990328
+      "seconds": 0.44666913599940017,
+      "contact_radius_rel_error": 0.011011326004796596,
+      "peak_pressure_rel_error": 0.02823054907370537,
+      "contact_force_rel_error": 0.03391427212002229
     },
     {
       "radial_elements": 36,
@@ -64,21 +65,22 @@
       "grading": 2.6,
       "penalty_factor": 28.0,
       "penalty": 2500707377263981.0,
-      "nodes": 37,
-      "dofs": 74,
+      "nodes": 1369,
+      "dofs": 2738,
+      "surface_nodes": 37,
       "converged": true,
       "newton_iterations": 3,
-      "contact_radius": 0.0011338464726613224,
-      "peak_pressure": 3498758184.6492724,
-      "contact_force": 10247.43849747222,
-      "pressure_l2_error": 0.040792953836931836,
-      "force_balance_error": 1.00983584525294e-12,
-      "overlap_fraction": 0.026404347310455073,
+      "contact_radius": 0.0011338464726612534,
+      "peak_pressure": 3498758184.6489,
+      "contact_force": 10247.438497470219,
+      "pressure_l2_error": 0.04079295383709815,
+      "force_balance_error": 1.207045833665202e-14,
+      "overlap_fraction": 0.026404347310453602,
       "nodes_inside_contact_radius": 11,
-      "seconds": 5.481708200648427,
-      "contact_radius_rel_error": 0.03557202759560818,
-      "peak_pressure_rel_error": 0.012841414926117789,
-      "contact_force_rel_error": 0.02474384974722188
+      "seconds": 1.9407555329962634,
+      "contact_radius_rel_error": 0.03557202759566691,
+      "peak_pressure_rel_error": 0.012841414926010097,
+      "contact_force_rel_error": 0.024743849747021818
     },
     {
       "radial_elements": 48,
@@ -86,21 +88,22 @@
       "grading": 2.6,
       "penalty_factor": 28.0,
       "penalty": 2500707377263981.0,
-      "nodes": 49,
-      "dofs": 98,
+      "nodes": 2401,
+      "dofs": 4802,
+      "surface_nodes": 49,
       "converged": true,
       "newton_iterations": 3,
-      "contact_radius": 0.0011894765194045995,
-      "peak_pressure": 3455033222.013916,
-      "contact_force": 10217.71012755033,
-      "pressure_l2_error": 0.021496231892914473,
-      "force_balance_error": 6.131118839357652e-13,
-      "overlap_fraction": 0.025878499153430597,
+      "contact_radius": 0.0011894765194049165,
+      "peak_pressure": 3455033222.0138392,
+      "contact_force": 10217.71012755654,
+      "pressure_l2_error": 0.021496231892388813,
+      "force_balance_error": 5.006012246301753e-13,
+      "overlap_fraction": 0.02587849915342496,
       "nodes_inside_contact_radius": 14,
-      "seconds": 18.218167720362544,
-      "contact_radius_rel_error": 0.011745818761008442,
-      "peak_pressure_rel_error": 0.00018365160383626566,
-      "contact_force_rel_error": 0.021771012755033015
+      "seconds": 6.715800805017352,
+      "contact_radius_rel_error": 0.011745818761278226,
+      "peak_pressure_rel_error": 0.0001836516038140612,
+      "contact_force_rel_error": 0.021771012755654073
     }
   ],
   "penalty_study": [],
@@ -111,17 +114,17 @@
       48
     ],
     "pressure_l2_two_level_orders": [
-      0.6745264205161324,
-      2.2268739305920606
+      0.6745264205037076,
+      2.226873930691234
     ],
-    "pressure_l2_observed_order_finest_pair": 2.2268739305920606,
+    "pressure_l2_observed_order_finest_pair": 2.226873930691234,
     "contact_radius_two_level_orders": [
       null,
-      3.851690342494176
+      3.851690342420075
     ],
     "peak_pressure_two_level_orders": [
-      1.9427792611546861,
-      14.76418125874671
+      1.9427792611763388,
+      14.764181259137834
     ],
     "contact_radius_monotone": false,
     "note": "the discrete recovery of (a, p0) from lumped nodal contact pressures is not monotone at these resolutions; the field error is, and it is the quantity whose order is reported"
@@ -148,9 +151,9 @@
     ]
   },
   "verdict": {
-    "contact_radius_rel_error": 0.011745818761008442,
-    "peak_pressure_rel_error": 0.00018365160383626566,
-    "contact_force_rel_error": 0.021771012755033015,
+    "contact_radius_rel_error": 0.011745818761278226,
+    "peak_pressure_rel_error": 0.0001836516038140612,
+    "contact_force_rel_error": 0.021771012755654073,
     "gate_passed": true,
     "failed_gates": []
   },
