@@ -56,3 +56,21 @@ def test_global_force_balance_matches_prescribed_load():
     pre, state, diag = _solve()
     assert abs(state.reaction / pre.load - 1.0) < 1e-6
     assert abs(float(np.sum(state.multiplier)) / pre.load - 1.0) < 1e-6
+
+
+def test_load_control_is_independent_of_length_units():
+    # Scaling lengths by s with constant E scales load and the nodal penalty
+    # multiplier factor by s^2. Both models must find the same delta/R and a/R.
+    results = []
+    for scale in (1.0, 100.0):
+        radius = 10.0 * scale
+        young, nu = 1.0e5, 0.3
+        target_radius = 0.05 * radius
+        load = 4 * young / (1 - nu**2) * target_radius**3 / (3 * radius)
+        _, state, diag = solve_axisymmetric_contact_load_control(
+            load=load, radius=radius, young=young, poisson=nu,
+            nr=24, nz=16, rho_factor=scale**2, max_alm_iterations=320,
+        )
+        assert diag["load_residual"] < 1e-9
+        results.append([state.prescribed_indentation/radius, state.contact_radius_linear/radius])
+    np.testing.assert_allclose(results[0], results[1], rtol=1e-9, atol=0)
