@@ -133,6 +133,7 @@ def run_case(ratio, h_rel, depth_factor, rho_factor=1.0, n_outer_band=26):
         z_axis=z_axis,
         rho_factor=rho_factor,
         load_tol=1e-10,
+        max_alm_iterations=1000,
     )
     wall = time.time() - t0
     row = {

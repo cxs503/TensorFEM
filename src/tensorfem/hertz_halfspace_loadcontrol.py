@@ -669,6 +669,7 @@ def solve_axisymmetric_contact_load_control(
     far_field_tol=1e-4,
     far_field_n_theta=32,
     outer_vertical=None,
+    max_alm_iterations=80,
 ):
     """Load-controlled Hertz contact: find ``delta`` such that reaction == load.
 
@@ -692,6 +693,8 @@ def solve_axisymmetric_contact_load_control(
 
     Returns ``(HertzLoadReference, ContactState, diagnostics)``.
     """
+    if not isinstance(max_alm_iterations, (int, np.integer)) or max_alm_iterations < 1:
+        raise ValueError("max_alm_iterations must be a positive integer")
     ref = hertz_load_reference(load, radius, young, poisson)
     if width is None:
         width = 12.0 * ref.contact_radius
@@ -747,6 +750,7 @@ def solve_axisymmetric_contact_load_control(
             rho=rho,
             force_scale=force_scale,
             alm_tol=alm_tol,
+            max_iterations=max_alm_iterations,
             prescribed=prescribed,
         )
 
