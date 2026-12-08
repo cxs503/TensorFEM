@@ -353,7 +353,8 @@ def figures(
     ax.set_xscale("log")
     ax.set_xlabel("penalty factor (contact stiffness / mean pressure scale)")
     ax.set_ylabel("relative error [%]")
-    ax.set_title("penalty compliance bias at fixed mesh (48x48)")
+    nr, nz = PENALTY_STUDY[0][:2]
+    ax.set_title(f"penalty compliance bias at fixed mesh ({nr}x{nz})")
     ax.legend(fontsize=8)
     fig.tight_layout()
     path = HERE / "hertz_penalty.png"
