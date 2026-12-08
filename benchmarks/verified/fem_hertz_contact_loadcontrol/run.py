@@ -98,6 +98,8 @@ CRITERIA = {
     "penetration_over_delta_max": 1e-5,
     "load_residual_max": 1e-9,
     "equilibrium_residual_rel_max": 1e-4,
+    "compliance_pct": 3.0,
+    "estimator_spread_pct": 2.0,
     "reference": "Hertz 1882 J. reine angew. Math. 92:156; "
                  "Johnson 1985 Contact Mechanics 4.2 DOI:10.1017/cbo9781139171731",
     "case_pool": "FEM-HERTZ-CONTACT (case pool id 104)",
@@ -144,6 +146,7 @@ def run_case(ratio, h_rel, depth_factor, rho_factor=1.0, n_outer_band=26):
         "wall_s": wall,
         "outer_iterations": diag["outer_iterations"],
         "alm_iterations": diag["alm_iterations"],
+        "alm_converged": bool(state.metadata["alm_converged"]),
         "load_residual": diag["load_residual"],
         "penetration_over_delta": diag["penetration_over_indentation"],
         "equilibrium_residual_rel": state.metadata["equilibrium_residual_rel"],
@@ -318,8 +321,8 @@ def build_gates(results):
             quantity=f"|indentation error(h/a={finest:g}) - indentation error(h/a={coarse:g})| (pct points)",
             reference="the indentation error saturates at a mesh-independent plateau; "
                       "refinement must not move it by more than 0.5 pp",
-            value=abs(_abs_pct(row, "indentation")
-                      - _abs_pct(_row(results, ratio, coarse), "indentation")),
+            value=abs(row["error_pct"]["indentation"]
+                      - _row(results, ratio, coarse)["error_pct"]["indentation"]),
             threshold=CRITERIA["refinement_stability_pct"],
             note="a stricter 'monotone decrease' gate was drafted first and FAILED by "
                  "1.4e-3 pp: the error plateaus at -1.01% instead of tending to zero, "
@@ -380,11 +383,39 @@ def build_gates(results):
             id=f"{gid}_d48_to_96",
             quantity=f"change in {field} error between domain depth 48a and 96a (pct points)",
             reference="finite-patch truncation must be resolved by the accepted depth 96a",
-            value=abs(abs(float(hi["error_pct"][field])) - abs(float(lo["error_pct"][field]))),
+            value=abs(float(hi["error_pct"][field]) - float(lo["error_pct"][field])),
             threshold=CRITERIA["truncation_sensitivity_pct"],
         ))
     gates.extend(truncation_gates())
     gates.extend(plateau_gates())
+    params = results["params"]
+    effective_modulus = params["E"] / (1 - params["nu"]**2)
+    for ratio, tag in ((0.05, "aR005"), (0.10, "aR010")):
+        row = _row(results, ratio, finest)
+        gates.append(Gate(
+            id=f"contact_iteration_{tag}", quantity="returned state met inner contact stopping criteria",
+            reference="multiplier increment and penetration below the solver tolerances",
+            value=float(row.get("alm_converged", False)), threshold=1.0, operator=">=",
+            note="Legacy dumps without a recorded convergence flag cannot certify this gate.",
+        ))
+        target_radius = (3 * row["load"] * params["R"] / (4 * effective_modulus))**(1/3)
+        target_delta = target_radius**2 / params["R"]
+        numeric = row["numeric"]
+        gates.append(Gate(
+            id=f"probe_compliance_{tag}", quantity="relative compliance error (%)",
+            reference="Hertz compliance at the prescribed load",
+            value=100 * abs(numeric["indentation"] / target_delta - 1),
+            threshold=CRITERIA["compliance_pct"],
+        ))
+        radii = [numeric[k] for k in ("contact_radius_linear", "contact_radius_fit",
+                                      "contact_radius_fit_consistent")]
+        mean = sum(radii) / len(radii)
+        gates.append(Gate(
+            id=f"probe_estimator_spread_{tag}", quantity="maximum radius deviation from mean (%)",
+            reference="agreement of all three finest-mesh estimators",
+            value=100 * max(abs(r - mean) for r in radii) / mean,
+            threshold=CRITERIA["estimator_spread_pct"],
+        ))
     return gates
 
 

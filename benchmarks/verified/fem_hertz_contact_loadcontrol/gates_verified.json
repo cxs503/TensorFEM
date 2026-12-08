@@ -3,7 +3,7 @@
   "anchor": "fem_hertz_contact_loadcontrol",
   "title": "Load-controlled Hertz contact: contact radius and indentation vs closed form (case pool FEM-HERTZ-CONTACT)",
   "mission": "CASE-FEM-HERTZ-CONTACT",
-  "generated_at": "2026-11-14T12:56:00+00:00",
+  "generated_at": "2026-12-08T18:18:20+00:00",
   "criteria": {
     "contact_radius_pct": 3.0,
     "indentation_pct": 3.0,
@@ -22,7 +22,7 @@
       "id": "contact_radius_aR005",
       "quantity": "|a_FE/a_Hertz - 1|, a/R = 0.05, h/a = 0.0075 (primary linear-zero-crossing estimator)",
       "reference": "a = (3 P R / (4 E*))^(1/3), E* = E/(1-nu^2) (rigid indenter)",
-      "value": 0.4451272465144873,
+      "value": 0.4451272466442391,
       "threshold": 3.0,
       "operator": "<=",
       "passed": true
@@ -31,7 +31,7 @@
       "id": "indentation_aR005",
       "quantity": "|delta_FE/delta_Hertz - 1|, a/R = 0.05, h/a = 0.0075",
       "reference": "delta = a^2 / R",
-      "value": 1.0099514889584937,
+      "value": 1.0099514888968875,
       "threshold": 3.0,
       "operator": "<=",
       "passed": true
@@ -40,7 +40,7 @@
       "id": "refinement_stability_indentation_aR005",
       "quantity": "|indentation error(h/a=0.0075) - indentation error(h/a=0.03)| (pct points)",
       "reference": "the indentation error saturates at a mesh-independent plateau; refinement must not move it by more than 0.5 pp",
-      "value": 0.014269347237316765,
+      "value": 0.014269347186346426,
       "threshold": 0.5,
       "operator": "<=",
       "passed": true,
@@ -50,7 +50,7 @@
       "id": "contact_radius_aR010",
       "quantity": "|a_FE/a_Hertz - 1|, a/R = 0.1, h/a = 0.0075 (primary linear-zero-crossing estimator)",
       "reference": "a = (3 P R / (4 E*))^(1/3), E* = E/(1-nu^2) (rigid indenter)",
-      "value": 0.4907667417983763,
+      "value": 0.4907667418571293,
       "threshold": 3.0,
       "operator": "<=",
       "passed": true
@@ -59,7 +59,7 @@
       "id": "indentation_aR010",
       "quantity": "|delta_FE/delta_Hertz - 1|, a/R = 0.1, h/a = 0.0075",
       "reference": "delta = a^2 / R",
-      "value": 1.0097763874904464,
+      "value": 1.0097763874333476,
       "threshold": 3.0,
       "operator": "<=",
       "passed": true
@@ -68,7 +68,7 @@
       "id": "refinement_stability_indentation_aR010",
       "quantity": "|indentation error(h/a=0.0075) - indentation error(h/a=0.03)| (pct points)",
       "reference": "the indentation error saturates at a mesh-independent plateau; refinement must not move it by more than 0.5 pp",
-      "value": 0.013455717677857137,
+      "value": 0.013455717627863795,
       "threshold": 0.5,
       "operator": "<=",
       "passed": true,
@@ -78,7 +78,7 @@
       "id": "peak_pressure_aR005",
       "quantity": "|p0_FE/p0_Hertz - 1| from the mass-matrix consistent pressure field",
       "reference": "p0 = 3 P / (2 pi a^2)",
-      "value": 0.629699927751326,
+      "value": 0.6296999282236371,
       "threshold": 5.0,
       "operator": "<=",
       "passed": true
@@ -87,7 +87,7 @@
       "id": "penetration_aR005",
       "quantity": "max penetration / prescribed indentation (constraint violation)",
       "reference": "ALM fixed point: penetration -> 0",
-      "value": 1.5573684749678542e-07,
+      "value": 1.557368479172698e-07,
       "threshold": 1e-05,
       "operator": "<=",
       "passed": true,
@@ -97,7 +97,7 @@
       "id": "load_residual_aR005",
       "quantity": "|sum(lambda) / P - 1| (load-control equilibrium)",
       "reference": "prescribed P",
-      "value": 2.272244728374062e-12,
+      "value": 2.2790727598476222e-12,
       "threshold": 1e-09,
       "operator": "<=",
       "passed": true
@@ -106,7 +106,7 @@
       "id": "equilibrium_residual_aR005",
       "quantity": "|| (K u)_free + lambda || / ||lambda|| (free-dof force balance)",
       "reference": "discrete equilibrium of the assembled system",
-      "value": 3.107669907263974e-06,
+      "value": 3.107669878379518e-06,
       "threshold": 0.0001,
       "operator": "<=",
       "passed": true,
@@ -116,7 +116,7 @@
       "id": "rho_spread_contact_radius",
       "quantity": "spread of contact_radius over rho*E/a in {0.3, 1, 3} (% of mean)",
       "reference": "the ALM parameter must not change the converged state",
-      "value": 0.01864766604534853,
+      "value": 0.018647666045807684,
       "threshold": 0.1,
       "operator": "<=",
       "passed": true
@@ -125,7 +125,7 @@
       "id": "rho_spread_indentation",
       "quantity": "spread of indentation over rho*E/a in {0.3, 1, 3} (% of mean)",
       "reference": "the ALM parameter must not change the converged state",
-      "value": 0.0003405569791886205,
+      "value": 0.0003405569760627133,
       "threshold": 0.1,
       "operator": "<=",
       "passed": true
@@ -134,7 +134,7 @@
       "id": "truncation_indentation_d48_to_96",
       "quantity": "change in indentation error between domain depth 48a and 96a (pct points)",
       "reference": "finite-patch truncation must be resolved by the accepted depth 96a",
-      "value": 0.6283633823631951,
+      "value": 0.628363382379149,
       "threshold": 1.0,
       "operator": "<=",
       "passed": true
@@ -143,7 +143,7 @@
       "id": "truncation_contact_radius_d48_to_96",
       "quantity": "change in contact_radius_linear error between domain depth 48a and 96a (pct points)",
       "reference": "finite-patch truncation must be resolved by the accepted depth 96a",
-      "value": 0.0005212346468885798,
+      "value": 0.0005212346482541541,
       "threshold": 1.0,
       "operator": "<=",
       "passed": true
@@ -151,7 +151,7 @@
     {
       "id": "truncation_extrapolated_indentation",
       "quantity": "|e_inf(delta)|: Richardson limit of the indentation error as depth/ a -> inf (a/R = 0.05, h/a = 0.015)",
-      "reference": "delta = a^2/R (Hertz 1882; Johnson 1985 §4.2) at infinite half-space",
+      "reference": "delta = a^2/R (Hertz 1882; Johnson 1985 \u00a74.2) at infinite half-space",
       "value": 0.42780983887758905,
       "threshold": 3.0,
       "operator": "<=",
@@ -242,48 +242,67 @@
       "passed": true
     },
     {
-      "id": "probe_compliance_aR005",
-      "quantity": "|(delta/P)_FE / (delta/P)_Hertz - 1|, a/R = 0.05, h/a = 0.0075",
-      "reference": "Hertz compliance: delta/P = (9/(16 R E*^2))^(1/3) P^(-1/3)",
-      "value": 1.0099514889584937,
-      "threshold": 3.0,
-      "operator": "<=",
-      "passed": true,
-      "note": "probe: post-hoc grade of the compliance metric from result.json"
+      "id": "contact_iteration_aR005",
+      "quantity": "returned state met inner contact stopping criteria",
+      "reference": "multiplier increment and penetration below the solver tolerances",
+      "value": 0.0,
+      "threshold": 1.0,
+      "operator": ">=",
+      "passed": false,
+      "note": "Legacy dumps without a recorded convergence flag cannot certify this gate."
     },
     {
-      "id": "probe_compliance_aR010",
-      "quantity": "|(delta/P)_FE / (delta/P)_Hertz - 1|, a/R = 0.10, h/a = 0.0075",
-      "reference": "Hertz compliance: delta/P = (9/(16 R E*^2))^(1/3) P^(-1/3)",
-      "value": 1.0097763874904464,
+      "id": "probe_compliance_aR005",
+      "quantity": "relative compliance error (%)",
+      "reference": "Hertz compliance at the prescribed load",
+      "value": 1.0099514888968875,
       "threshold": 3.0,
       "operator": "<=",
-      "passed": true,
-      "note": "probe: post-hoc grade of the compliance metric from result.json"
+      "passed": true
     },
     {
       "id": "probe_estimator_spread_aR005",
-      "quantity": "spread of {a_linear, a_fit, a_fit_consistent} as % of mean, a/R = 0.05, h/a = 0.0075",
-      "reference": "all three contact-radius estimators must agree on the finest mesh",
-      "value": 1.133011598853185,
+      "quantity": "maximum radius deviation from mean (%)",
+      "reference": "agreement of all three finest-mesh estimators",
+      "value": 1.1330115989024423,
       "threshold": 2.0,
       "operator": "<=",
-      "passed": true,
-      "note": "probe: post-hoc grade from probes/estimators_probe.json"
+      "passed": true
+    },
+    {
+      "id": "contact_iteration_aR010",
+      "quantity": "returned state met inner contact stopping criteria",
+      "reference": "multiplier increment and penetration below the solver tolerances",
+      "value": 0.0,
+      "threshold": 1.0,
+      "operator": ">=",
+      "passed": false,
+      "note": "Legacy dumps without a recorded convergence flag cannot certify this gate."
+    },
+    {
+      "id": "probe_compliance_aR010",
+      "quantity": "relative compliance error (%)",
+      "reference": "Hertz compliance at the prescribed load",
+      "value": 1.0097763874333476,
+      "threshold": 3.0,
+      "operator": "<=",
+      "passed": true
     },
     {
       "id": "probe_estimator_spread_aR010",
-      "quantity": "spread of {a_linear, a_fit, a_fit_consistent} as % of mean, a/R = 0.10, h/a = 0.0075",
-      "reference": "all three contact-radius estimators must agree on the finest mesh",
-      "value": 1.1479432544847727,
+      "quantity": "maximum radius deviation from mean (%)",
+      "reference": "agreement of all three finest-mesh estimators",
+      "value": 1.1479432545006436,
       "threshold": 2.0,
       "operator": "<=",
-      "passed": true,
-      "note": "probe: post-hoc grade from probes/estimators_probe.json"
+      "passed": true
     }
   ],
-  "passed": true,
-  "failed_gates": [],
+  "passed": false,
+  "failed_gates": [
+    "contact_iteration_aR005",
+    "contact_iteration_aR010"
+  ],
   "undefined_terms": [],
   "artifacts": {
     "result": "benchmarks/verified/fem_hertz_contact_loadcontrol/result.json",
@@ -291,18 +310,12 @@
       "docs/assets/case-fem-hertz-contact/hertz_loadcontrol_convergence.png",
       "docs/assets/case-fem-hertz-contact/hertz_loadcontrol_pressure.png",
       "docs/assets/case-fem-hertz-contact/hertz_loadcontrol_truncation_rho.png"
-    ],
-    "probes": [
-      "benchmarks/verified/fem_hertz_contact_loadcontrol/probes/compliance_probe.json",
-      "benchmarks/verified/fem_hertz_contact_loadcontrol/probes/estimators_probe.json",
-      "benchmarks/verified/fem_hertz_contact_loadcontrol/probes/truncation_probe.json"
     ]
   },
   "limitations": [
     "Rigid parabolic indenter on an elastic half-space: the FE model is the Hertz reduction itself, so this grades the discretisation and the contact algorithm, not a deformable-body generalisation.",
     "The contact radius is estimated from the computed pressure field (linear zero crossing between the last two active nodes); at a/R = 0.02 the patch edge falls between coarse nodes and the estimator degrades -- recorded as probe_low_load, deliberately outside the gates.",
     "Depth truncation is a modelling error, not a discretisation error: it is quantified by the truncation ladder rather than eliminated.",
-    "No friction; no material or geometric nonlinearity (linear elasticity, small strain).",
-    "The consistent-pressure contact-radius estimator is noisy on coarse meshes (h/a >= 0.015); the spread gate only applies to the finest mesh (h/a = 0.0075)."
+    "No friction; no material or geometric nonlinearity (linear elasticity, small strain)."
   ]
 }
