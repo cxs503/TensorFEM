@@ -47,6 +47,7 @@ if _REPO_SRC.resolve() not in Path(tensorfem.__file__).resolve().parents:
         f"this checkout ({_REPO_SRC})"
     )
 
+from tensorfem.refinement_gate import evaluate_reference_ladder
 from tensorfem.shell4_rank import element_rank_census  # noqa: E402
 from tensorfem.shell_benchmarks import scordelis_lo_roof  # noqa: E402
 
@@ -162,32 +163,13 @@ def ladder(plate_shear: str) -> list[dict]:
 
 
 def convergence(rows: list[dict]) -> dict:
-    """Honest convergence statement from the error sequence.
-
-    The reference is a published constant here, so the ladder is judged on the
-    *error* sequence: a decreasing sequence admits an observed order and a
-    Richardson limit; a sequence that turns back up must say so instead.
-    """
-    errs = [r["relative_error"] for r in rows]
-    h = [r["nx"] for r in rows]
-    decreasing = all(errs[k] < errs[k - 1] for k in range(1, len(errs)))
-    order = None
-    limit = None
-    limit_err = None
-    if decreasing:
-        order = math.log(errs[-2] / errs[-1]) / math.log(h[-1] / h[-2])
-        v_last = rows[-1]["probe_displacement"]
-        v_prev = rows[-2]["probe_displacement"]
-        ratio = h[-1] / h[-2]
-        if order > 0 and abs(ratio ** order - 1.0) > 1e-12:
-            limit = round(v_last + (v_last - v_prev) / (ratio ** order - 1.0), 9)
-            limit_err = round(abs(limit / REFERENCE - 1.0) * 100, 4)
-    return {
-        "error_monotone_decreasing": decreasing,
-        "observed_order_finest_pair": None if order is None else round(order, 4),
-        "richardson_limit": limit,
-        "richardson_error_pct": limit_err,
-    }
+    """Grade displacement differences with the roof benchmark's registered criteria."""
+    levels = [(1.0 / row["nx"], row["probe_displacement"], row["mesh"]) for row in rows]
+    return evaluate_reference_ladder(
+        levels, reference_value=REFERENCE, tolerance=0.03, min_order=1.0,
+        coarsest_sanity=0.5, qoi="vertical displacement at free-edge midpoint",
+        reference_label="Scordelis & Lo (1960)",
+    )
 
 
 def main() -> None:
@@ -218,7 +200,7 @@ def main() -> None:
         }
 
     payload = {
-        "schema": "fem-shell-scordelis-shear-study/1",
+        "schema": "fem-shell-scordelis-shear-study/2",
         "problem": PROBLEM,
         "tolerance_pct": 3.0,
         "element": "flat-facet four-node shell (Q4 membrane + Mindlin Q4 plate, 6 dof/node)",
@@ -233,8 +215,9 @@ def main() -> None:
             f"{census['sri']['spurious_modes']} spurious zero-energy mechanisms and moves the "
             f"finest-mesh error from {verdicts['sri']['finest_mesh_error']*100:.1f}% to "
             f"{verdicts['mitc']['finest_mesh_error']*100:.2f}% "
-            f"(passes the 3% gate from 16x16 on: "
-            f"{ladders['mitc'][2]['relative_error_pct']:.2f}%). Equal-order full shear "
+            f"(pointwise error below 3% from 16x16 on: "
+            f"{ladders['mitc'][2]['relative_error_pct']:.2f}%). The complete MITC refinement "
+            f"assessment is {verdicts['mitc']['convergence']['status']}. Equal-order full shear "
             f"integration (the locking control) misses by "
             f"{verdicts['full']['finest_mesh_error']*100:.1f}% and still carries "
             f"{census['full']['spurious_modes']} spurious mechanism, confirming the shear block "
