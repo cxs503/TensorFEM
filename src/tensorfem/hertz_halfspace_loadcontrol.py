@@ -199,7 +199,9 @@ def two_zone_axis(r_inner, r_outer, n_inner, n_outer, *, growth=1.35):
         raise ValueError("invalid two-zone axis parameters")
     inner = np.linspace(0.0, r_inner, n_inner + 1)
     # geometric growth of the element size, normalised to span r_inner..r_outer
-    sizes = growth ** np.arange(n_outer)
+    if not math.isfinite(growth) or growth <= 0:
+        raise ValueError("growth must be finite and positive")
+    sizes = float(growth) ** np.arange(n_outer)
     sizes /= sizes.sum()
     outer = r_inner + (r_outer - r_inner) * np.concatenate(([0.0], np.cumsum(sizes)))
     return np.concatenate([inner[:-1], outer])
@@ -211,7 +213,9 @@ def graded_depth(depth, band, n_fine, n_grow, *, growth=1.6):
     if depth <= 0 or n_fine < 2 or n_grow < 2 or not (0 < band < depth):
         raise ValueError("invalid depth grading parameters")
     fine = np.linspace(0.0, band, n_fine + 1)
-    sizes = growth ** np.arange(n_grow)
+    if not math.isfinite(growth) or growth <= 0:
+        raise ValueError("growth must be finite and positive")
+    sizes = float(growth) ** np.arange(n_grow)
     sizes /= sizes.sum()
     rest = band + (depth - band) * np.concatenate(([0.0], np.cumsum(sizes)))
     return -np.concatenate([fine[:-1], rest])

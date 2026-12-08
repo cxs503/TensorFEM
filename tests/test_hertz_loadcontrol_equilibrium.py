@@ -90,3 +90,23 @@ def test_active_set_completion_enforces_contact_after_short_alm_budget():
     assert np.min(state.multiplier) >= 0
     assert np.max(np.abs(state.surface_gap * state.multiplier)) < 1e-9 * load * ref.indentation
     assert state.metadata["equilibrium_residual_rel"] < 1e-8
+
+
+def test_integer_mesh_growth_and_invalid_ratios():
+    import numpy as np
+    import pytest
+    from tensorfem.hertz_halfspace_loadcontrol import graded_depth, two_zone_axis
+
+    for generate, arguments, sign in [
+        (two_zone_axis, (1, 4, 2, 3), 1),
+        (graded_depth, (4, 1, 2, 3), -1),
+    ]:
+        for ratio in (1, 2):
+            nodes = sign * generate(*arguments, growth=ratio)
+            np.testing.assert_array_equal(nodes, sign * generate(*arguments, growth=float(ratio)))
+            np.testing.assert_allclose(nodes[[0, 2, -1]], [0, 1, 4])
+            widths = np.diff(nodes[2:])
+            np.testing.assert_allclose(widths[1:] / widths[:-1], ratio)
+        for ratio in (0, -1, float("inf"), float("nan")):
+            with pytest.raises(ValueError, match="growth"):
+                generate(*arguments, growth=ratio)
