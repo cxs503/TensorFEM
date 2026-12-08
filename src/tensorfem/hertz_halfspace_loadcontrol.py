@@ -434,6 +434,7 @@ def _contact_state_fixed_indentation(
     iterations = 0
     max_penetration = 0.0
     best = None
+    alm_converged = False
     # The nodal multiplier update is under-relaxed (relaxation = 0.5): the edge
     # node of a node-to-node discretisation otherwise chatters between two
     # active sets (observed: k = 33 <-> 34 with a 0.14% delta penetration swing),
@@ -478,9 +479,10 @@ def _contact_state_fixed_indentation(
         if best is None or max_penetration < best[0]:
             best = (max_penetration, lam.copy(), u.copy(), gap.copy())
         if delta_lam < alm_tol and max_penetration < alm_tol * abs(float(obstacle[0])):
+            alm_converged = True
             break
 
-    if best is not None and best[0] < max_penetration:
+    if not alm_converged and best is not None and best[0] < max_penetration:
         # accept the least-penetrating iterate (chatting edge node)
         max_penetration, lam, u, gap = best
     gap = obstacle - u[cz_all]
@@ -570,7 +572,7 @@ def _contact_state_fixed_indentation(
         maximum_penetration=max_penetration,
         displacement=u,
         metadata={
-            "alm_converged": bool(iterations < max_iterations),
+            "alm_converged": alm_converged,
             "alm_relaxation": relaxation,
             "contact_radius_fit_consistent": a_fit_c,
             "peak_pressure_consistent": float(np.max(pressure_consistent)),
