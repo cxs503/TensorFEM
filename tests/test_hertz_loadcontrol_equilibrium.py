@@ -74,3 +74,19 @@ def test_load_control_is_independent_of_length_units():
         assert diag["load_residual"] < 1e-9
         results.append([state.prescribed_indentation/radius, state.contact_radius_linear/radius])
     np.testing.assert_allclose(results[0], results[1], rtol=1e-9, atol=0)
+
+
+def test_active_set_completion_enforces_contact_after_short_alm_budget():
+    radius, young, nu = 10., 1.e5, .3
+    load = 4 * young / (1 - nu**2) * (.05 * radius)**3 / (3 * radius)
+    ref, state, diag = solve_axisymmetric_contact_load_control(
+        load=load, radius=radius, young=young, poisson=nu, nr=24, nz=16,
+        max_alm_iterations=2, polish_contact=True)
+    assert not state.metadata["alm_converged"]
+    assert state.metadata["contact_converged"]
+    assert state.metadata["polish_iterations"] > 0
+    assert diag["load_residual"] < 1e-8
+    assert np.min(state.surface_gap) >= -1e-10 * ref.indentation
+    assert np.min(state.multiplier) >= 0
+    assert np.max(np.abs(state.surface_gap * state.multiplier)) < 1e-9 * load * ref.indentation
+    assert state.metadata["equilibrium_residual_rel"] < 1e-8
