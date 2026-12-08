@@ -110,3 +110,17 @@ def test_integer_mesh_growth_and_invalid_ratios():
         for ratio in (0, -1, float("inf"), float("nan")):
             with pytest.raises(ValueError, match="growth"):
                 generate(*arguments, growth=ratio)
+
+
+def test_row_sum_recovers_uniform_pressure_on_graded_rings():
+    from tensorfem.hertz_halfspace_loadcontrol import row_sum_surface_pressure
+
+    radii = np.array([0., .2, .7, 2.])
+    force = np.zeros_like(radii)
+    points, weights = np.polynomial.legendre.leggauss(2)
+    for i, width in enumerate(np.diff(radii)):
+        t = (points + 1) / 2
+        ring_load = 7 * np.pi * width * weights * (radii[i] + t * width)
+        force[i] += ring_load @ (1 - t)
+        force[i + 1] += ring_load @ t
+    np.testing.assert_allclose(row_sum_surface_pressure(radii, force), 7.)
