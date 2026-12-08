@@ -766,7 +766,7 @@ def solve_axisymmetric_contact_load_control(
         s1 = response(d1, prescribed)
         history.append((d1, s1.reaction))
         if s1.reaction <= 0:
-            d1 = max(1e-8, 0.25 * d1)
+            d1 = max(np.finfo(float).eps * radius, 0.25 * d1)
             s1 = response(d1, prescribed)
             history.append((d1, s1.reaction))
         factor = 1.10 if s1.reaction < load else 0.90
@@ -780,7 +780,9 @@ def solve_axisymmetric_contact_load_control(
             if abs(s2.reaction - s1.reaction) < 1e-14 * load:
                 break
             d3 = d2 - (s2.reaction - load) * (d2 - d1) / (s2.reaction - s1.reaction)
-            d3 = float(min(max(d3, 1e-10), 1.0))
+            # Limit a secant jump relative to the previous displacement so
+            # that changing length units preserves the same load-control path.
+            d3 = float(np.clip(d3, 0.1 * d2, 10.0 * d2))
             s3 = response(d3, prescribed)
             history.append((d3, s3.reaction))
             d1, s1 = d2, s2
