@@ -32,6 +32,8 @@ def main():
     for n in (24, 36, 48):
         row = json.loads((args.cache / f"nr{n}_nz{n}_g2.6_pf28.json").read_text())
         row.pop("seconds")
+        nodes = (n + 1)**2
+        row.update(nodes=nodes, dofs=2*nodes, surface_nodes=len(row["pressure_profile"]["radius"]))
         row["patch_l2"] = [patch_error(row["pressure_profile"], radius, peak, k) for k in (4096, 8192)]
         levels.append(row)
     gates = json.loads(args.gates.read_text())["gates"]

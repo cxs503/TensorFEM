@@ -119,11 +119,19 @@ def level_key(nr: int, nz: int, grading: float, penalty: float) -> str:
     return f"nr{nr}_nz{nz}_g{grading:g}_pf{penalty:g}.json"
 
 
+def read_level(path: Path) -> dict:
+    """Recover the full structured mesh dimensions from legacy surface-only counts."""
+    record = read_json(path)
+    nodes = (record["radial_elements"] + 1) * (record["axial_elements"] + 1)
+    record.update(nodes=nodes, dofs=2 * nodes, surface_nodes=len(record["pressure_profile"]["radius"]))
+    return record
+
+
 def solve_level(nr: int, nz: int, grading: float, penalty: float) -> dict:
     """Solve one mesh level (cached: a Hertz mesh takes 10--70 s)."""
     path = CACHE / level_key(nr, nz, grading, penalty)
     if path.exists():
-        return read_json(path)
+        return read_level(path)
     oracle = hertz_oracle()
     start = time.perf_counter()
     result = solve_axisymmetric_hertz(
@@ -148,8 +156,9 @@ def solve_level(nr: int, nz: int, grading: float, penalty: float) -> dict:
         "grading": grading,
         "penalty_factor": penalty,
         "penalty": float(penalty * oracle["model_young_modulus"] / oracle["contact_radius"]),
-        "nodes": len(radii),
-        "dofs": 2 * len(radii),
+        "nodes": result.displacement.numel() // 2,
+        "dofs": result.displacement.numel(),
+        "surface_nodes": len(radii),
         "converged": bool(result.converged),
         "newton_iterations": int(result.iterations),
         "contact_radius": float(result.contact_radius),
@@ -379,17 +388,17 @@ def run(levels_override: list[int] | None, penalty_factors: list[float]) -> dict
         print(json.dumps({"partial": True, "cached": cached, "needed": needed}, indent=1))
         return None
 
-    levels = [graded(read_json(CACHE / name), oracle) for name in needed]
+    levels = [graded(read_level(CACHE / name), oracle) for name in needed]
     penalty_levels = [
-        graded(read_json(CACHE / level_key(*lv)), oracle)
+        graded(read_level(CACHE / level_key(*lv)), oracle)
         for lv in PENALTY_STUDY
         if (CACHE / level_key(*lv)).exists()
     ]
-    profiled = [read_json(CACHE / name) for name in needed]
+    profiled = [read_level(CACHE / name) for name in needed]
     cheapest = min(profiled, key=lambda lv: lv["radial_elements"])
     order = convergence_audit(levels)
     raw_penalty = [
-        read_json(CACHE / level_key(*lv))
+        read_level(CACHE / level_key(*lv))
         for lv in PENALTY_STUDY
         if (CACHE / level_key(*lv)).exists()
     ]
