@@ -10,15 +10,15 @@ from tensorfem.hertz_halfspace_loadcontrol import (
 )
 
 
-def evaluate(refine_radius, refine_depth):
+def evaluate(refine_radius, refine_depth, *, radial_cells=200, depth_cells=24):
     radius, young, poisson = 10.0, 1.0e5, 0.3
     # Prescribed load for a/R = 0.02 in the chosen consistent units.
     load = 4 * (young / (1 - poisson**2)) * 0.2**3 / (3 * radius)
     reference_radius = (3 * load * radius * (1 - poisson**2) / (4 * young)) ** (1 / 3)
     reference_depth = reference_radius**2 / radius
 
-    r_axis = two_zone_axis(0.6 if refine_radius else 3.0, 96.0, 200, 26)
-    z_axis = graded_depth(96.0, 0.8 if refine_depth else 4.0, 24, 16)
+    r_axis = two_zone_axis(0.6 if refine_radius else 3.0, 96.0, radial_cells, 26)
+    z_axis = graded_depth(96.0, 0.8 if refine_depth else 4.0, depth_cells, 16)
     _, state, diagnostics = solve_axisymmetric_contact_load_control(
         load=load, radius=radius, young=young, poisson=poisson,
         r_axis=r_axis, z_axis=z_axis, load_tol=1e-10, rho_factor=1.0,
