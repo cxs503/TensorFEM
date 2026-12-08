@@ -1,5 +1,5 @@
 {
-  "schema": "fem-shell-scordelis-shear-study/1",
+  "schema": "fem-shell-scordelis-shear-study/2",
   "problem": {
     "name": "Scordelis-Lo cylindrical roof",
     "length": 50.0,
@@ -20,7 +20,7 @@
     "sri": {
       "plate_shear": "sri",
       "lambda_max": 56962221.512511,
-      "null_tolerance": 5.696222151251129e-05,
+      "null_tolerance": 5.69622215125113e-05,
       "zero_modes": 9,
       "rigid_body_modes": 6,
       "rigid_basis_residual_over_lambda_max": 0.0,
@@ -39,52 +39,52 @@
       "spurious_mechanisms": [
         {
           "blocks": {
-            "ux": 0.174371,
-            "uy": 0.199825,
-            "w": 0.804296,
-            "rx": 0.378086,
-            "ry": 0.329925,
-            "rz": 0.175993
+            "ux": 0.062925,
+            "uy": 0.072111,
+            "w": 0.07351,
+            "rx": 0.746426,
+            "ry": 0.651346,
+            "rz": 0.06351
           },
           "per_node_w": [
-            0.402148,
-            -0.402148,
-            0.402148,
-            -0.402148
+            0.036755,
+            -0.036755,
+            0.036755,
+            -0.036755
           ],
           "w_checkerboard": true
         },
         {
           "blocks": {
-            "ux": 0.514355,
-            "uy": 0.589438,
-            "w": 0.340654,
-            "rx": 0.037314,
-            "ry": 0.032561,
-            "rz": 0.519137
+            "ux": 0.355994,
+            "uy": 0.40796,
+            "w": 0.748734,
+            "rx": 0.09863,
+            "ry": 0.086066,
+            "rz": 0.359304
           },
           "per_node_w": [
-            -0.170327,
-            0.170327,
-            -0.170327,
-            0.170327
+            -0.374367,
+            0.374367,
+            -0.374367,
+            0.374367
           ],
           "w_checkerboard": true
         },
         {
           "blocks": {
-            "ux": 0.071825,
-            "uy": 0.08231,
-            "w": 0.486891,
-            "rx": 0.650667,
-            "ry": 0.567785,
-            "rz": 0.072493
+            "ux": 0.411624,
+            "uy": 0.47171,
+            "w": 0.658782,
+            "rx": 0.028807,
+            "ry": 0.025137,
+            "rz": 0.415451
           },
           "per_node_w": [
-            0.243445,
-            -0.243445,
-            0.243445,
-            -0.243445
+            0.329391,
+            -0.329391,
+            0.329391,
+            -0.329391
           ],
           "w_checkerboard": true
         }
@@ -99,7 +99,7 @@
     "mitc": {
       "plate_shear": "mitc",
       "lambda_max": 56962221.512511,
-      "null_tolerance": 5.696222151251129e-05,
+      "null_tolerance": 5.69622215125113e-05,
       "zero_modes": 7,
       "rigid_body_modes": 6,
       "rigid_basis_residual_over_lambda_max": 0.0,
@@ -124,10 +124,10 @@
             "rz": 0.552931
           },
           "per_node_w": [
-            -0.0,
             0.0,
             -0.0,
-            0.0
+            0.0,
+            -0.0
           ],
           "w_checkerboard": false
         }
@@ -142,7 +142,7 @@
     "full": {
       "plate_shear": "full",
       "lambda_max": 56962221.512511,
-      "null_tolerance": 5.696222151251129e-05,
+      "null_tolerance": 5.69622215125113e-05,
       "zero_modes": 7,
       "rigid_body_modes": 6,
       "rigid_basis_residual_over_lambda_max": 0.0,
@@ -319,10 +319,129 @@
       "passes_3pct_at_finest": false,
       "passes_3pct_anywhere": false,
       "convergence": {
-        "error_monotone_decreasing": false,
-        "observed_order_finest_pair": null,
-        "richardson_limit": null,
-        "richardson_error_pct": null
+        "schema": "tensorfem.refinement-gate/1.0",
+        "qoi": "vertical displacement at free-edge midpoint",
+        "levels": [
+          {
+            "label": "4x4",
+            "mesh_size": 0.25,
+            "value": -0.492837409
+          },
+          {
+            "label": "8x8",
+            "mesh_size": 0.125,
+            "value": -0.405556577
+          },
+          {
+            "label": "16x16",
+            "mesh_size": 0.0625,
+            "value": -0.437541561
+          },
+          {
+            "label": "32x32",
+            "mesh_size": 0.03125,
+            "value": -0.451790946
+          }
+        ],
+        "reference": {
+          "label": "Scordelis & Lo (1960)",
+          "value": -0.3024,
+          "tolerance": 0.03
+        },
+        "criteria": {
+          "qoi": "vertical displacement at free-edge midpoint",
+          "reference_label": "Scordelis & Lo (1960)",
+          "reference_value": -0.3024,
+          "tolerance": 0.03,
+          "min_order": 1.0,
+          "coarsest_sanity": 0.5
+        },
+        "observed_orders": [
+          {
+            "from": "4x4",
+            "to": "16x16",
+            "ratio": 2.0,
+            "order": null,
+            "reason": "non-monotone convergence: |df| = 0.0872808 then 0.031985"
+          },
+          {
+            "from": "8x8",
+            "to": "32x32",
+            "ratio": 2.0,
+            "order": 1.1664951073244283
+          }
+        ],
+        "reported_accuracy_finest": 0.49401767857142864,
+        "certified_accuracy": 0.5318762823959566,
+        "gates": [
+          {
+            "id": "accuracy_finest",
+            "description": "finest-mesh value within tolerance of the reference",
+            "status": "FAIL",
+            "passed": false,
+            "operator": "<=",
+            "actual": 0.49401767857142864,
+            "threshold": 0.03,
+            "detail": "finest level 32x32 rel. error 4.9402e-01"
+          },
+          {
+            "id": "accuracy_asymptotic",
+            "description": "Richardson limit of the ladder within tolerance (certified accuracy)",
+            "status": "FAIL",
+            "passed": false,
+            "operator": "<=",
+            "actual": 0.5318762823959566,
+            "threshold": 0.03,
+            "detail": "extrapolated -0.463239387797 vs Scordelis & Lo (1960) -0.3024: rel. error 5.3188e-01 (order p=1.166)"
+          },
+          {
+            "id": "monotone_qoi",
+            "description": "number of non-monotone step transitions along the ladder is zero",
+            "status": "FAIL",
+            "passed": false,
+            "operator": "<=",
+            "actual": 1.0,
+            "threshold": 0.0,
+            "detail": "non-monotone: sign flips between 4x4->8x8 (0.0872808) and 8x8->16x16 (-0.031985)"
+          },
+          {
+            "id": "observed_order",
+            "description": "finest observed order >= 1",
+            "status": "PASS",
+            "passed": true,
+            "operator": ">=",
+            "actual": 1.1664951073244283,
+            "threshold": 1.0,
+            "detail": "4x4->16x16: n/a (non-monotone convergence: |df| = 0.0872808 then 0.031985), 8x8->32x32: p=1.166"
+          },
+          {
+            "id": "asymptotic_range_consistency",
+            "description": "finest-mesh error inside the GCI band (|e_finest|/GCI <= 1)",
+            "status": "WITHHELD",
+            "passed": false,
+            "operator": "<=",
+            "actual": 15.596373257364489,
+            "threshold": 1.0,
+            "detail": "finest-mesh true error 4.940e-01 vs GCI band 3.168e-02 -> outside the band; ladder pre-asymptotic -> accuracy not certifiable from these levels"
+          },
+          {
+            "id": "coarsest_sanity",
+            "description": "coarsest level within 0.5 of the reference",
+            "status": "FAIL",
+            "passed": false,
+            "operator": "<=",
+            "actual": 0.6297533366402116,
+            "threshold": 0.5,
+            "detail": "coarsest level 4x4 rel. error 6.2975e-01"
+          }
+        ],
+        "status": "FAIL",
+        "passed": false,
+        "study_status": "failed",
+        "limitations": [
+          "Certified accuracy is the Richardson limit of the ladder; reported finest-mesh accuracy is not evidence of asymptotic accuracy.",
+          "A non-monotone ladder cannot certify any accuracy: the gate is WITHHELD, not passed."
+        ]
       }
     },
     "mitc": {
@@ -332,10 +451,129 @@
       "passes_3pct_at_finest": true,
       "passes_3pct_anywhere": true,
       "convergence": {
-        "error_monotone_decreasing": true,
-        "observed_order_finest_pair": 1.6352,
-        "richardson_limit": -0.309131784,
-        "richardson_error_pct": 2.2261
+        "schema": "tensorfem.refinement-gate/1.0",
+        "qoi": "vertical displacement at free-edge midpoint",
+        "levels": [
+          {
+            "label": "4x4",
+            "mesh_size": 0.25,
+            "value": -0.357077717
+          },
+          {
+            "label": "8x8",
+            "mesh_size": 0.125,
+            "value": -0.284873974
+          },
+          {
+            "label": "16x16",
+            "mesh_size": 0.0625,
+            "value": -0.29531011
+          },
+          {
+            "label": "32x32",
+            "mesh_size": 0.03125,
+            "value": -0.304682355
+          }
+        ],
+        "reference": {
+          "label": "Scordelis & Lo (1960)",
+          "value": -0.3024,
+          "tolerance": 0.03
+        },
+        "criteria": {
+          "qoi": "vertical displacement at free-edge midpoint",
+          "reference_label": "Scordelis & Lo (1960)",
+          "reference_value": -0.3024,
+          "tolerance": 0.03,
+          "min_order": 1.0,
+          "coarsest_sanity": 0.5
+        },
+        "observed_orders": [
+          {
+            "from": "4x4",
+            "to": "16x16",
+            "ratio": 2.0,
+            "order": null,
+            "reason": "non-monotone convergence: |df| = 0.0722037 then 0.0104361"
+          },
+          {
+            "from": "8x8",
+            "to": "32x32",
+            "ratio": 2.0,
+            "order": 0.15512107675765258
+          }
+        ],
+        "reported_accuracy_finest": 0.007547470238095284,
+        "certified_accuracy": 0.2805761972009276,
+        "gates": [
+          {
+            "id": "accuracy_finest",
+            "description": "finest-mesh value within tolerance of the reference",
+            "status": "PASS",
+            "passed": true,
+            "operator": "<=",
+            "actual": 0.007547470238095284,
+            "threshold": 0.03,
+            "detail": "finest level 32x32 rel. error 7.5475e-03"
+          },
+          {
+            "id": "accuracy_asymptotic",
+            "description": "Richardson limit of the ladder within tolerance (certified accuracy)",
+            "status": "FAIL",
+            "passed": false,
+            "operator": "<=",
+            "actual": 0.2805761972009276,
+            "threshold": 0.03,
+            "detail": "extrapolated -0.387246242034 vs Scordelis & Lo (1960) -0.3024: rel. error 2.8058e-01 (order p=0.155)"
+          },
+          {
+            "id": "monotone_qoi",
+            "description": "number of non-monotone step transitions along the ladder is zero",
+            "status": "FAIL",
+            "passed": false,
+            "operator": "<=",
+            "actual": 1.0,
+            "threshold": 0.0,
+            "detail": "non-monotone: sign flips between 4x4->8x8 (0.0722037) and 8x8->16x16 (-0.0104361)"
+          },
+          {
+            "id": "observed_order",
+            "description": "finest observed order >= 1",
+            "status": "FAIL",
+            "passed": false,
+            "operator": ">=",
+            "actual": 0.15512107675765258,
+            "threshold": 1.0,
+            "detail": "4x4->16x16: n/a (non-monotone convergence: |df| = 0.0722037 then 0.0104361), 8x8->32x32: p=0.155"
+          },
+          {
+            "id": "asymptotic_range_consistency",
+            "description": "finest-mesh error inside the GCI band (|e_finest|/GCI <= 1)",
+            "status": "PASS",
+            "passed": true,
+            "operator": "<=",
+            "actual": 0.022281712637880532,
+            "threshold": 1.0,
+            "detail": "finest-mesh true error 7.547e-03 vs GCI band 3.387e-01 -> inside the band"
+          },
+          {
+            "id": "coarsest_sanity",
+            "description": "coarsest level within 0.5 of the reference",
+            "status": "PASS",
+            "passed": true,
+            "operator": "<=",
+            "actual": 0.18081255621693126,
+            "threshold": 0.5,
+            "detail": "coarsest level 4x4 rel. error 1.8081e-01"
+          }
+        ],
+        "status": "FAIL",
+        "passed": false,
+        "study_status": "failed",
+        "limitations": [
+          "Certified accuracy is the Richardson limit of the ladder; reported finest-mesh accuracy is not evidence of asymptotic accuracy.",
+          "A non-monotone ladder cannot certify any accuracy: the gate is WITHHELD, not passed."
+        ]
       }
     },
     "full": {
@@ -345,12 +583,130 @@
       "passes_3pct_at_finest": false,
       "passes_3pct_anywhere": false,
       "convergence": {
-        "error_monotone_decreasing": true,
-        "observed_order_finest_pair": 0.2861,
-        "richardson_limit": -0.302400002,
-        "richardson_error_pct": 0.0
+        "schema": "tensorfem.refinement-gate/1.0",
+        "qoi": "vertical displacement at free-edge midpoint",
+        "levels": [
+          {
+            "label": "4x4",
+            "mesh_size": 0.25,
+            "value": -0.008569558
+          },
+          {
+            "label": "8x8",
+            "mesh_size": 0.125,
+            "value": -0.020689691
+          },
+          {
+            "label": "16x16",
+            "mesh_size": 0.0625,
+            "value": -0.040756453
+          },
+          {
+            "label": "32x32",
+            "mesh_size": 0.03125,
+            "value": -0.087824401
+          }
+        ],
+        "reference": {
+          "label": "Scordelis & Lo (1960)",
+          "value": -0.3024,
+          "tolerance": 0.03
+        },
+        "criteria": {
+          "qoi": "vertical displacement at free-edge midpoint",
+          "reference_label": "Scordelis & Lo (1960)",
+          "reference_value": -0.3024,
+          "tolerance": 0.03,
+          "min_order": 1.0,
+          "coarsest_sanity": 0.5
+        },
+        "observed_orders": [
+          {
+            "from": "4x4",
+            "to": "16x16",
+            "ratio": 2.0,
+            "order": -0.7274023099687444
+          },
+          {
+            "from": "8x8",
+            "to": "32x32",
+            "ratio": 2.0,
+            "order": -1.2299371176289897
+          }
+        ],
+        "reported_accuracy_finest": 0.7095753935185185,
+        "certified_accuracy": null,
+        "gates": [
+          {
+            "id": "accuracy_finest",
+            "description": "finest-mesh value within tolerance of the reference",
+            "status": "FAIL",
+            "passed": false,
+            "operator": "<=",
+            "actual": 0.7095753935185185,
+            "threshold": 0.03,
+            "detail": "finest level 32x32 rel. error 7.0958e-01"
+          },
+          {
+            "id": "accuracy_asymptotic",
+            "description": "Richardson limit of the ladder within tolerance (certified accuracy)",
+            "status": "WITHHELD",
+            "passed": false,
+            "operator": "<=",
+            "actual": null,
+            "threshold": 0.03,
+            "detail": "cannot certify: non-positive observed order p=-1.23 on the finest triple: the increments of the QoI do not shrink under refinement, so no GCI band and no Richardson limit exist (pre-asymptotic / non-converging ladder)"
+          },
+          {
+            "id": "monotone_qoi",
+            "description": "number of non-monotone step transitions along the ladder is zero",
+            "status": "PASS",
+            "passed": true,
+            "operator": "<=",
+            "actual": 0.0,
+            "threshold": 0.0,
+            "detail": "monotone"
+          },
+          {
+            "id": "observed_order",
+            "description": "finest observed order >= 1",
+            "status": "FAIL",
+            "passed": false,
+            "operator": ">=",
+            "actual": -1.2299371176289897,
+            "threshold": 1.0,
+            "detail": "4x4->16x16: p=-0.727, 8x8->32x32: p=-1.230"
+          },
+          {
+            "id": "asymptotic_range_consistency",
+            "description": "finest-mesh error inside the GCI band (ladder in the asymptotic range)",
+            "status": "WITHHELD",
+            "passed": false,
+            "operator": "<=",
+            "actual": null,
+            "threshold": null,
+            "detail": "no GCI band available: non-positive observed order p=-1.23 on the finest triple: the increments of the QoI do not shrink under refinement, so no GCI band and no Richardson limit exist (pre-asymptotic / non-converging ladder)"
+          },
+          {
+            "id": "coarsest_sanity",
+            "description": "coarsest level within 0.5 of the reference",
+            "status": "FAIL",
+            "passed": false,
+            "operator": "<=",
+            "actual": 0.9716615145502646,
+            "threshold": 0.5,
+            "detail": "coarsest level 4x4 rel. error 9.7166e-01"
+          }
+        ],
+        "status": "FAIL",
+        "passed": false,
+        "study_status": "blocked",
+        "limitations": [
+          "Certified accuracy is the Richardson limit of the ladder; reported finest-mesh accuracy is not evidence of asymptotic accuracy.",
+          "A non-monotone ladder cannot certify any accuracy: the gate is WITHHELD, not passed."
+        ]
       }
     }
   },
-  "conclusion": "The Scordelis-Lo failure of the flat-facet Shell4 is a rank deficiency of the element, not a property of faceting: with identical facets, load and diaphragms, replacing the one-point (sri) transverse-shear rule by assumed natural shear (mitc) removes 2 of the 3 spurious zero-energy mechanisms and moves the finest-mesh error from 49.4% to 0.75% (passes the 3% gate from 16x16 on: 2.34%). Equal-order full shear integration (the locking control) misses by 71.0% and still carries 1 spurious mechanism, confirming the shear block is the operative lever. The previously published attribution 'flat facets cannot capture curved-shell membrane-bending coupling' is therefore falsified as a statement about faceting."
+  "conclusion": "The Scordelis-Lo failure of the flat-facet Shell4 is a rank deficiency of the element, not a property of faceting: with identical facets, load and diaphragms, replacing the one-point (sri) transverse-shear rule by assumed natural shear (mitc) removes 2 of the 3 spurious zero-energy mechanisms and moves the finest-mesh error from 49.4% to 0.75% (pointwise error below 3% from 16x16 on: 2.34%). The complete MITC refinement assessment is FAIL. Equal-order full shear integration (the locking control) misses by 71.0% and still carries 1 spurious mechanism, confirming the shear block is the operative lever. The previously published attribution 'flat facets cannot capture curved-shell membrane-bending coupling' is therefore falsified as a statement about faceting."
 }
