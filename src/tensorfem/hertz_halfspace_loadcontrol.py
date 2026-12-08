@@ -64,6 +64,7 @@ __all__ = [
     "two_zone_axis",
     "graded_depth",
     "surface_ring_areas",
+    "row_sum_surface_pressure",
     "assemble_axisymmetric_stiffness",
     "solve_axisymmetric_contact_load_control",
     "ContactState",
@@ -323,6 +324,21 @@ def assemble_axisymmetric_stiffness(nodes, quads, young, poisson):
     ).tocsr()
     k.sum_duplicates()
     return k
+
+
+def row_sum_surface_pressure(radii, nodal_forces):
+    """Recover nodal pressure using the exact integrals of linear ring shape functions."""
+    r = np.asarray(radii, dtype=float)
+    forces = np.asarray(nodal_forces, dtype=float)
+    if r.ndim != 1 or r.size < 2 or forces.shape != r.shape:
+        raise ValueError("expected matching one-dimensional radius and force arrays")
+    if not np.all(np.isfinite(r)) or r[0] < 0 or np.any(np.diff(r) <= 0):
+        raise ValueError("radii must be finite, nonnegative and strictly increasing")
+    widths = np.diff(r)
+    areas = np.zeros_like(r)
+    areas[:-1] += math.pi * widths * (2*r[:-1] + r[1:]) / 3
+    areas[1:] += math.pi * widths * (r[:-1] + 2*r[1:]) / 3
+    return forces / areas
 
 
 def consistent_surface_pressure(radii, nodal_forces):
