@@ -21,7 +21,8 @@ def check_row(row, params):
         "force_error": abs(numeric["reaction"] / load - 1),
         "equilibrium_residual": row["equilibrium_residual_rel"],
         "penetration_fraction": row["penetration_over_delta"],
-        "iterations": row["alm_iterations"], "converged": row["alm_converged"],
+        "iterations": row["alm_iterations"], "alm_converged": row["alm_converged"],
+        "polish_iterations": row["polish_iterations"], "converged": row["contact_converged"],
     }
 
 def evaluate(results):

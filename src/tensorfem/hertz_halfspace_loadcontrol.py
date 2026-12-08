@@ -400,6 +400,7 @@ def _contact_state_fixed_indentation(
     relaxation=0.5,
     max_iterations=80,
     prescribed=None,
+    polish_contact=False,
 ):
     """Augmented-Lagrangian solve of the nodal KKT system (fixed ``delta``).
 
@@ -485,6 +486,35 @@ def _contact_state_fixed_indentation(
     if not alm_converged and best is not None and best[0] < max_penetration:
         # accept the least-penetrating iterate (chatting edge node)
         max_penetration, lam, u, gap = best
+    polish_iterations = 0
+    kkt_converged = alm_converged
+    if polish_contact and not alm_converged:
+        # Use the ALM iterate to identify a trial contact set. Enforce the
+        # active constraints as Dirichlet values and recover their reactions.
+        eligible = np.isin(cz_all, free_dofs)
+        trial = eligible & (lam - rho * gap > 0)
+        visited = set()
+        for polish_iterations in range(1, 17):
+            key = trial.tobytes()
+            if key in visited or not trial.any():
+                break
+            visited.add(key)
+            trial_u = prescribed.copy()
+            trial_u[cz_all[trial]] = obstacle[trial]
+            remaining = np.setdiff1d(free_dofs, cz_all[trial], assume_unique=True)
+            trial_u[remaining] = spla.spsolve(kmat[remaining][:, remaining],
+                                              -(kmat @ trial_u)[remaining])
+            trial_gap = obstacle - trial_u[cz_all]
+            trial_lam = np.zeros_like(lam)
+            trial_lam[trial] = -(kmat @ trial_u)[cz_all[trial]]
+            added = eligible & ~trial & (trial_gap < -alm_tol * abs(obstacle[0]))
+            removed = trial & (trial_lam < -alm_tol * force_scale)
+            if not (added.any() or removed.any()):
+                u, lam, gap = trial_u, np.maximum(trial_lam, 0.0), trial_gap
+                max_penetration = float(np.maximum(-gap, 0).max())
+                kkt_converged = max_penetration <= alm_tol * abs(obstacle[0])
+                break
+            trial = (trial | added) & ~removed
     gap = obstacle - u[cz_all]
     # Contact membership uses a *relative* threshold: the under-relaxed
     # multiplier of a node that has left the contact decays geometrically and
@@ -573,6 +603,8 @@ def _contact_state_fixed_indentation(
         displacement=u,
         metadata={
             "alm_converged": alm_converged,
+            "contact_converged": bool(kkt_converged),
+            "polish_iterations": polish_iterations,
             "alm_relaxation": relaxation,
             "contact_radius_fit_consistent": a_fit_c,
             "peak_pressure_consistent": float(np.max(pressure_consistent)),
@@ -670,6 +702,7 @@ def solve_axisymmetric_contact_load_control(
     far_field_n_theta=32,
     outer_vertical=None,
     max_alm_iterations=80,
+    polish_contact=False,
 ):
     """Load-controlled Hertz contact: find ``delta`` such that reaction == load.
 
@@ -751,6 +784,7 @@ def solve_axisymmetric_contact_load_control(
             force_scale=force_scale,
             alm_tol=alm_tol,
             max_iterations=max_alm_iterations,
+            polish_contact=polish_contact,
             prescribed=prescribed,
         )
 
