@@ -24,6 +24,7 @@ torch thread pool is capped: it costs more than it buys at this size.
 """
 from __future__ import annotations
 
+import hashlib
 import json
 import os
 import platform
@@ -35,6 +36,7 @@ import matplotlib
 
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt       # noqa: E402
+import scipy
 import numpy as np                    # noqa: E402
 import torch                          # noqa: E402
 
@@ -60,7 +62,7 @@ ACCURACY_MESH = (128, 8)        # nx, ny_per_layer for the accuracy / sweep case
 
 def _git_commit() -> str:
     try:
-        return subprocess.check_output(["git", "rev-parse", "--short", "HEAD"],
+        return subprocess.check_output(["git", "rev-parse", "HEAD"],
                                       cwd=ROOT).decode().strip()
     except Exception:                                  # pragma: no cover
         return "unknown"
@@ -666,6 +668,14 @@ def main() -> dict:
         "meta": {
             "timestamp": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
             "commit": _git_commit(),
+            "source_sha256": {
+                str(Path(bm.__file__).resolve().relative_to(ROOT)): hashlib.sha256(Path(bm.__file__).read_bytes()).hexdigest(),
+                str(Path(__file__).resolve().relative_to(ROOT)): hashlib.sha256(Path(__file__).read_bytes()).hexdigest(),
+            },
+            "numpy": np.__version__,
+            "scipy": scipy.__version__,
+            "machine": platform.machine(),
+            "torch_threads": torch.get_num_threads(),
             "torch": torch.__version__,
             "python": platform.python_version(),
             "node": "P189-N03",
