@@ -495,9 +495,13 @@ class StripResult:
 
 def solve_bimetal_strip(
     case: BimetalCase, nx: int, ny_per_layer: int, *, thickness: float = 1.0,
-    grading: float = 1.0,
+    grading: float = 1.0, sliding_left_edge: bool = False,
 ) -> StripResult:
-    """Solve the clamped-free bimetal strip under a uniform temperature rise."""
+    """Solve uniform thermal loading with a clamped or sliding left edge.
+
+    Sliding fixes horizontal motion along the left edge and vertical motion
+    only at its interface node, permitting uniform through-thickness expansion.
+    """
     case.validate()
     mesh = strip_mesh(case, nx, ny_per_layer, grading)
     B, detJ, xs, ys = _gauss_data(case, mesh)
@@ -525,8 +529,11 @@ def solve_bimetal_strip(
     K = sp.coo_matrix((ke.numpy().reshape(-1), (rows, cols)),
                       shape=(n_dofs, n_dofs)).tocsr()
 
-    clamped_nodes = torch.nonzero(mesh.nodes[:, 0] <= 1e-15).reshape(-1)
-    fixed = torch.cat((2 * clamped_nodes, 2 * clamped_nodes + 1)).sort().values
+    left_nodes = torch.nonzero(mesh.nodes[:, 0] <= 1e-15).reshape(-1)
+    vertical_nodes = left_nodes
+    if sliding_left_edge:
+        vertical_nodes = left_nodes[mesh.nodes[left_nodes, 1].abs().argmin()].reshape(1)
+    fixed = torch.cat((2 * left_nodes, 2 * vertical_nodes + 1)).sort().values
     free_mask = torch.ones(n_dofs, dtype=torch.bool)
     free_mask[fixed] = False
     free = torch.nonzero(free_mask).reshape(-1)
