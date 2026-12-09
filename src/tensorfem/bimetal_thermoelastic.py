@@ -335,11 +335,15 @@ def graded_x_lines(length: float, nx: int, grading: float = 1.0) -> torch.Tensor
     """
     if nx < 1:
         raise ValueError("nx must be >= 1")
-    if grading <= 0.0:
-        raise ValueError("grading must be positive")
-    if abs(grading - 1.0) < 1e-12:
+    if not math.isfinite(grading) or grading <= 0.0:
+        raise ValueError("grading must be finite and positive")
+    if grading == 1.0:
         return torch.linspace(0.0, length, nx + 1, dtype=FLOAT)
     k = torch.arange(nx + 1, dtype=FLOAT)
+    if abs(grading - 1.0) < 1e-4:
+        # Preserve small spacing changes when subtracting nearly equal powers.
+        log_ratio = math.log1p(grading - 1.0)
+        return torch.expm1(k * log_ratio) / math.expm1(nx * log_ratio) * length
     x = (grading ** k - 1.0) / (grading**nx - 1.0) * length
     return x
 

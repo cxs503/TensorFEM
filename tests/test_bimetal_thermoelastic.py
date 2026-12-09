@@ -243,3 +243,13 @@ def test_sliding_edge_reproduces_uniform_free_expansion(m, n):
     exact = strain * state.mesh.nodes
     assert (state.displacement.reshape(-1, 2) - exact).abs().max() < 1e-8 * strain * case.length
     assert state.gauss_sigma_xx.abs().max() < 1e-8 * max(case.E1, case.E2) * strain
+
+
+@pytest.mark.parametrize("ratio", [1+3e-12, 1-3e-12])
+def test_nearly_uniform_grid_matches_independently_summed_widths(ratio):
+    import math
+
+    widths = [ratio**i for i in range(48)]
+    expected = [math.fsum(widths[:i]) / math.fsum(widths) for i in range(49)]
+    actual = bm.graded_x_lines(1., 48, ratio)
+    assert max(abs(x-y) for x, y in zip(actual.tolist(), expected)) < 1e-14
