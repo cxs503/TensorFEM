@@ -234,3 +234,12 @@ def test_evidence_json_in_sync():
                                                                            rel=1e-12)
     assert data["all_gates_pass"] is True
     assert all(g["pass"] for g in data["gates"])
+
+@pytest.mark.parametrize("m,n", [(2., 3.), (.5, 1/3)])
+def test_sliding_edge_reproduces_uniform_free_expansion(m, n):
+    case = bm.BimetalCase(m=m, n=n, alpha1=1.2e-5, alpha2=1.2e-5)
+    state = bm.solve_bimetal_strip(case, 12, 2, sliding_left_edge=True)
+    strain = case.alpha1 * case.dT
+    exact = strain * state.mesh.nodes
+    assert (state.displacement.reshape(-1, 2) - exact).abs().max() < 1e-8 * strain * case.length
+    assert state.gauss_sigma_xx.abs().max() < 1e-8 * max(case.E1, case.E2) * strain
