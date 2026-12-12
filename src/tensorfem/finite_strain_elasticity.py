@@ -13,6 +13,7 @@ import torch
 
 from .nonlinear_step import IncrementRecord, StepState, solve_adaptive
 from .solid3d import _gradient
+from .neo_hookean_tangent import energy_piola_unchecked, neo_hookean_material_tangent
 
 Tensor = torch.Tensor
 
@@ -61,11 +62,7 @@ def neo_hookean_response(F: Tensor, young: float, poisson: float
     J=torch.linalg.det(F)
     if bool(torch.any(J <= torch.finfo(F.dtype).eps)):
         raise ValueError("deformation gradient is inverted or singular")
-    mu=young/(2*(1+poisson)); lam=young*poisson/((1+poisson)*(1-2*poisson))
-    logJ=torch.log(J); FinvT=torch.linalg.inv(F).transpose(-1,-2)
-    I1=torch.sum(F*F,dim=(-2,-1))
-    energy=.5*mu*(I1-3)-mu*logJ+.5*lam*logJ**2
-    P=mu*(F-FinvT)+lam*logJ[...,None,None]*FinvT
+    energy,P=energy_piola_unchecked(F,young,poisson,J)
     sigma=(P@F.transpose(-1,-2))/J[...,None,None]
     return energy,P,sigma
 
@@ -82,11 +79,31 @@ def _reference_kinematics(model):
 
 
 def assemble_finite_tet4(model: FiniteStrainTet4Model, displacement: Tensor,
-                         *, tangent: bool=True):
-    """Assemble TL internal force and exact AD material/geometric tangent."""
+                         *, tangent: bool=True, derivative_backend: str="legacy"):
+    """Assemble TL internal force and consistent tangent.
+
+    Legacy is the existing per-element AD path. Analytic and ad_batch share
+    vectorized force/assembly; only the material derivative differs.
+    """
+    if derivative_backend not in {"legacy", "analytic", "ad_batch"}:
+        raise ValueError("invalid derivative_backend")
     if displacement.shape != (model.n_dofs,): raise ValueError("displacement size differs from model")
     gradients,volumes,edofs=_reference_kinematics(model)
     internal=torch.zeros_like(displacement); tang=displacement.new_zeros((model.n_dofs,model.n_dofs))
+    if derivative_backend != "legacy":
+        u=displacement[edofs].reshape(-1,4,3)
+        F=torch.eye(3,dtype=u.dtype,device=u.device)+u.transpose(1,2)@gradients
+        psi,P,_=neo_hookean_response(F,model.young,model.poisson)
+        fe=(P@gradients.transpose(1,2)).transpose(1,2)*volumes[:,None,None]
+        internal.index_add_(0,edofs.reshape(-1),fe.reshape(-1))
+        if tangent:
+            A=neo_hookean_material_tangent(F,model.young,model.poisson,backend=derivative_backend)
+            ke=torch.einsum("eaJ,eiJkL,ebL->eaibk",gradients,A,gradients)
+            ke=ke.reshape(-1,12,12)*volumes[:,None,None]
+            rows=edofs[:,:,None].expand(-1,12,12).reshape(-1)
+            cols=edofs[:,None,:].expand(-1,12,12).reshape(-1)
+            tang.index_put_((rows,cols),ke.reshape(-1),accumulate=True)
+        return internal,tang,P,torch.linalg.det(F),psi*volumes
     stresses=[]; jacobians=[]; energies=[]
     for e,dofs in enumerate(edofs):
         ue=displacement[dofs]
@@ -109,9 +126,12 @@ def assemble_finite_tet4(model: FiniteStrainTet4Model, displacement: Tensor,
 def solve_finite_elastic_path(model: FiniteStrainTet4Model, reference_force: Tensor,
                               targets: Sequence[float], *, initial: FiniteElasticResult|None=None,
                               initial_increment=.1, minimum_increment=1e-5,
-                              maximum_increment=.25, tolerance=1e-9,max_iterations=25
+                              maximum_increment=.25, tolerance=1e-9,max_iterations=25,
+                              derivative_backend: str="legacy"
                               ) -> tuple[FiniteElasticResult,...]:
     """Adaptive proportional finite-deformation equilibrium with restart."""
+    if derivative_backend not in {"legacy", "analytic", "ad_batch"}:
+        raise ValueError("invalid derivative_backend")
     _reference_kinematics(model)
     force=reference_force.to(model.reference_nodes)
     if force.shape!=(model.n_dofs,): raise ValueError("reference_force size differs from model")
@@ -131,13 +151,13 @@ def solve_finite_elastic_path(model: FiniteStrainTet4Model, reference_force: Ten
         else:
             def evaluate(q,progress,state):
                 trial=u.clone().index_copy(0,free,q)
-                internal,k,_,_,_=assemble_finite_tet4(model,trial)
+                internal,k,_,_,_=assemble_finite_tet4(model,trial,derivative_backend=derivative_backend)
                 return (start+delta*progress)*force[free]-internal[free],k[free][:,free],state
             advanced=solve_adaptive(evaluate,StepState(0.,u[free].clone(),None),target_factor=1.,
                 initial_increment=initial_increment,minimum_increment=minimum_increment,
                 maximum_increment=maximum_increment,tolerance=tolerance,max_iterations=max_iterations)
             u=u.clone().index_copy(0,free,advanced.displacement); histories=tuple(advanced.history)
         factor=target
-        internal,_,P,J,energy=assemble_finite_tet4(model,u,tangent=False)
+        internal,_,P,J,energy=assemble_finite_tet4(model,u,tangent=False,derivative_backend=derivative_backend)
         outputs.append(FiniteElasticResult(factor,u.clone(),internal-factor*force,P,J,energy,histories))
     return tuple(outputs)
