@@ -40,6 +40,8 @@ import scipy.sparse as sp
 import scipy.sparse.linalg as spla
 import torch
 
+from .phase_field_tangent import element_response, element_jacobian
+
 _SQ3 = 1.0 / math.sqrt(3.0)
 #: 2x2 Gauss rule: exact for the bilinear Q4 gradients and for ``N_a N_b``.
 GAUSS_POINTS = ((-_SQ3, -_SQ3), (_SQ3, -_SQ3), (_SQ3, _SQ3), (-_SQ3, _SQ3))
@@ -195,8 +197,9 @@ class PhaseFieldProblem:
         """Return ``(psi_p, psi_m, sigma_p, sigma_m)`` at all Gauss points."""
         exx, eyy, gxy = e[..., 0], e[..., 1], e[..., 2]
         tr = exx + eyy
-        tr_p = torch.clamp(tr, min=0.0)
-        tr_m = torch.clamp(-tr, min=0.0)
+        # Select the original analytic tensile tangent at tr == 0.
+        tr_p = torch.where(tr >= 0.0, tr, torch.zeros_like(tr))
+        tr_m = torch.where(tr < 0.0, -tr, torch.zeros_like(tr))
         mu, K = self.mu, self.K_bulk
         dev = mu * ((2.0 / 3.0) * (exx ** 2 + eyy ** 2) - (2.0 / 3.0) * exx * eyy + 0.5 * gxy ** 2)
         psi_p = 0.5 * K * tr_p ** 2 + dev
@@ -207,7 +210,7 @@ class PhaseFieldProblem:
              mu * gxy),
             dim=-1,
         )
-        tr_neg = torch.clamp(tr, max=0.0)
+        tr_neg = -tr_m
         sig_m = torch.stack((K * tr_neg, K * tr_neg, torch.zeros_like(tr_neg)), dim=-1)
         return psi_p, psi_m, sig_p, sig_m
 
@@ -234,7 +237,8 @@ def _masked_solve(K, rhs: np.ndarray, fixed: np.ndarray) -> np.ndarray:
 
 
 def assemble(problem: PhaseFieldProblem, u: np.ndarray, d: np.ndarray, history: np.ndarray,
-             load: np.ndarray | None = None):
+             load: np.ndarray | None = None, *, derivative_backend: str = "analytic",
+             fd_step: float = 1e-6):
     """Coupled residual vector and consistent tangent at ``(u, d)``.
 
     ``history`` is the irreversibility field ``H`` at the Gauss points
@@ -242,71 +246,65 @@ def assemble(problem: PhaseFieldProblem, u: np.ndarray, d: np.ndarray, history: 
     """
     ne = problem.n_elem
     n = problem.n_dof
-    e = problem.strain(u)
-    psi_p, psi_m, sig_p, sig_m = problem.split(e)
-    dgp = problem.damage_at_gauss(d)
-    grad_d = problem.damage_gradient(d)
-    keep = problem._keep
-    g = problem.degradation(dgp) * keep
-    gp = -2.0 * (1.0 - dgp) * keep                            # dg/dd
-    sig = g.unsqueeze(-1) * sig_p + keep.unsqueeze(-1) * sig_m
+    if derivative_backend not in {"analytic", "ad", "fd"}:
+        raise ValueError("unknown derivative_backend")
+    ud = problem.element_u_dofs
+    ddof = problem.element_d_dofs
+    q = torch.cat((torch.as_tensor(u, dtype=torch.float64).reshape(-1)[ud],
+                   torch.as_tensor(d, dtype=torch.float64).reshape(-1)[ddof - 2 * problem.n_nodes]), 1)
+    hist = torch.as_tensor(history, dtype=torch.float64)
+    if hist.shape != (ne, 4):
+        raise ValueError("history must have shape (n_elem, 4)")
+    keep, wdet, b, nmat = problem._keep, problem._wdet, problem._b, problem._n
+    args = (hist, b, nmat, problem._dndx, wdet, keep)
+    local, fields = element_response(problem, q, *args)
+    e, psi_p, psi_m, dgp, grad_d, drive, g, gp, bt_sig_p = fields
+    ru, rd = local[:, :8], local[:, 8:]
+    active = psi_p > hist
 
-    hist = torch.tensor(history, dtype=torch.float64)
-    drive = torch.where(psi_p > hist, psi_p, hist)
-    active = (psi_p > hist)
+    if derivative_backend == "analytic":
+        # --- consistent tangent ------------------------------------------------------
+        # Kuu = int B^T (g C+ + C-) B : C+ = H(tr) Cvol + Cdev, C- = H(-tr) Cvol
+        exx, eyy, gxy = e[..., 0], e[..., 1], e[..., 2]
+        tr = exx + eyy
+        hp = (tr >= 0).to(torch.float64)
+        hm = (tr < 0).to(torch.float64)
+        mu, K = problem.mu, problem.K_bulk
+        cplus = torch.zeros((ne, 4, 3, 3), dtype=torch.float64)
+        cminus = torch.zeros((ne, 4, 3, 3), dtype=torch.float64)
+        vol = K
+        cplus[:, :, 0, 0] = vol * hp
+        cplus[:, :, 0, 1] = vol * hp
+        cplus[:, :, 1, 0] = vol * hp
+        cplus[:, :, 1, 1] = vol * hp
+        cminus[:, :, 0, 0] = vol * hm
+        cminus[:, :, 0, 1] = vol * hm
+        cminus[:, :, 1, 0] = vol * hm
+        cminus[:, :, 1, 1] = vol * hm
+        # deviatoric block (engineering shear)
+        cplus[:, :, 0, 0] += 4.0 * mu / 3.0
+        cplus[:, :, 0, 1] += -2.0 * mu / 3.0
+        cplus[:, :, 1, 0] += -2.0 * mu / 3.0
+        cplus[:, :, 1, 1] += 4.0 * mu / 3.0
+        cplus[:, :, 2, 2] += mu
+        ctot = keep.unsqueeze(-1).unsqueeze(-1) * (
+            g.unsqueeze(-1).unsqueeze(-1) * cplus + cminus)
+        # (explicit form below is clearer and equally fast)
+        kuu = torch.einsum("mg,mgia,mgik,mgkb->mab", wdet, b, ctot, b)             # [m, 8, 8]
+        # Kud = int B^T gp sig_p N
+        kud = torch.einsum("mg,mgj,mgk->mjk", wdet * gp, bt_sig_p, nmat)           # [m, 8, 4]
+        # Kdu = int N gp sig_p^T B  (active set only)
+        kdu = torch.einsum("mg,mgk,mgj->mkj", wdet * gp * active, nmat, bt_sig_p)  # [m, 4, 8]
+        # Kdd = int (Gc/l + 2 H) N N + Gc l dN dN
+        coef = ((problem.Gc / problem.l) + 2.0 * drive) * keep            # [m, g]
+        kdd = torch.einsum("mg,mgk,mgl->mkl", wdet * coef, nmat, nmat)
+        kdd = kdd + problem.Gc * problem.l * torch.einsum(
+            "mg,mgkb,mglb->mkl", wdet * keep, problem._dndx, problem._dndx)
 
-    wdet = problem._wdet
-    b = problem._b
-    nmat = problem._n
-
-    # --- element residuals -------------------------------------------------------
-    bt_sig = torch.einsum("mgij,mgi->mgj", b, sig)
-    ru = torch.einsum("mg,mgj->mj", wdet, bt_sig)                              # [m, 8]
-    bt_sig_p = torch.einsum("mgij,mgi->mgj", b, sig_p)
-    rd = torch.einsum("mg,mgk->mk", wdet * keep,
-                      (problem.Gc / problem.l) * dgp.unsqueeze(-1) * nmat
-                      + problem.Gc * problem.l * torch.einsum(
-                          "mgkb,mgb->mgk", problem._dndx, grad_d)
-                      + gp.unsqueeze(-1) * drive.unsqueeze(-1) * nmat)         # [m, 4]
-
-    # --- consistent tangent ------------------------------------------------------
-    # Kuu = int B^T (g C+ + C-) B : C+ = H(tr) Cvol + Cdev, C- = H(-tr) Cvol
-    exx, eyy, gxy = e[..., 0], e[..., 1], e[..., 2]
-    tr = exx + eyy
-    hp = (tr >= 0).to(torch.float64)
-    hm = (tr < 0).to(torch.float64)
-    mu, K = problem.mu, problem.K_bulk
-    cplus = torch.zeros((ne, 4, 3, 3), dtype=torch.float64)
-    cminus = torch.zeros((ne, 4, 3, 3), dtype=torch.float64)
-    vol = K
-    cplus[:, :, 0, 0] = vol * hp
-    cplus[:, :, 0, 1] = vol * hp
-    cplus[:, :, 1, 0] = vol * hp
-    cplus[:, :, 1, 1] = vol * hp
-    cminus[:, :, 0, 0] = vol * hm
-    cminus[:, :, 0, 1] = vol * hm
-    cminus[:, :, 1, 0] = vol * hm
-    cminus[:, :, 1, 1] = vol * hm
-    # deviatoric block (engineering shear)
-    cplus[:, :, 0, 0] += 4.0 * mu / 3.0
-    cplus[:, :, 0, 1] += -2.0 * mu / 3.0
-    cplus[:, :, 1, 0] += -2.0 * mu / 3.0
-    cplus[:, :, 1, 1] += 4.0 * mu / 3.0
-    cplus[:, :, 2, 2] += mu
-    ctot = keep.unsqueeze(-1).unsqueeze(-1) * (
-        g.unsqueeze(-1).unsqueeze(-1) * cplus + cminus)
-    # (explicit form below is clearer and equally fast)
-    kuu = torch.einsum("mg,mgia,mgik,mgkb->mab", wdet, b, ctot, b)             # [m, 8, 8]
-    # Kud = int B^T gp sig_p N
-    kud = torch.einsum("mg,mgj,mgk->mjk", wdet * gp, bt_sig_p, nmat)           # [m, 8, 4]
-    # Kdu = int N gp sig_p^T B  (active set only)
-    kdu = torch.einsum("mg,mgk,mgj->mkj", wdet * gp, nmat, bt_sig_p)           # [m, 4, 8]
-    kdu = kdu * active.to(torch.float64).unsqueeze(-1)
-    # Kdd = int (Gc/l + 2 H) N N + Gc l dN dN
-    coef = ((problem.Gc / problem.l) + 2.0 * drive) * keep            # [m, g]
-    kdd = torch.einsum("mg,mgk,mgl->mkl", wdet * coef, nmat, nmat)
-    kdd = kdd + problem.Gc * problem.l * torch.einsum(
-        "mg,mgkb,mglb->mkl", wdet, problem._dndx, problem._dndx)
+    else:
+        tangent_e = element_jacobian(problem, q, *args, backend=derivative_backend, fd_step=fd_step)
+        kuu, kud = tangent_e[:, :8, :8], tangent_e[:, :8, 8:]
+        kdu, kdd = tangent_e[:, 8:, :8], tangent_e[:, 8:, 8:]
 
     # --- scatter -----------------------------------------------------------------
     ud = problem.element_u_dofs.numpy()
@@ -375,7 +373,11 @@ class PhaseFieldSolver:
     """Monolithic Newton / staggered driver for the AT2 model."""
 
     def __init__(self, problem: PhaseFieldProblem, fixed: dict | None = None,
-                 initial_damage: np.ndarray | None = None, load: np.ndarray | None = None):
+                 initial_damage: np.ndarray | None = None, load: np.ndarray | None = None,
+                 *, derivative_backend: str = "analytic"):
+        if derivative_backend not in {"analytic", "ad", "fd"}:
+            raise ValueError("unknown derivative_backend")
+        self.derivative_backend = derivative_backend
         self.problem = problem
         self.load = (np.zeros(2 * problem.n_nodes) if load is None
                      else np.asarray(load, dtype=np.float64).ravel().copy())
@@ -408,7 +410,8 @@ class PhaseFieldSolver:
         self._apply_fixed()
 
     def reactions(self):
-        R, _, _ = assemble(self.problem, self.u, self.d, self.history, self.load)
+        R, _, _ = assemble(self.problem, self.u, self.d, self.history, self.load,
+                               derivative_backend=self.derivative_backend)
         return R
 
     # -- Newton ---------------------------------------------------------------
@@ -417,7 +420,8 @@ class PhaseFieldSolver:
         norms = []
         converged = False
         x = self._x()
-        R, K, _ = assemble(self.problem, self.u, self.d, self.history, self.load)
+        R, K, _ = assemble(self.problem, self.u, self.d, self.history, self.load,
+                               derivative_backend=self.derivative_backend)
         R = np.where(self.fixed, 0.0, R)
         norms.append(float(np.linalg.norm(R)))
         ref = max(norms[0], 1e-30)
@@ -433,7 +437,8 @@ class PhaseFieldSolver:
                 trial = x + alpha * dx
                 u_t = trial[:2 * self.problem.n_nodes]
                 d_t = np.clip(trial[2 * self.problem.n_nodes:], 0.0, 1.0)
-                R_t, K_t, _ = assemble(self.problem, u_t, d_t, self.history, self.load)
+                R_t, K_t, _ = assemble(self.problem, u_t, d_t, self.history, self.load,
+                                      derivative_backend=self.derivative_backend)
                 R_t = np.where(self.fixed, 0.0, R_t)
                 nt = float(np.linalg.norm(R_t))
                 if nt < dnorm or not line_search:
@@ -470,7 +475,8 @@ class PhaseFieldSolver:
         prev = self._x().copy()
         for it in range(max_iter):
             # u-problem (linear)
-            R, K, _ = assemble(self.problem, self.u, self.d, self.history, self.load)
+            R, K, _ = assemble(self.problem, self.u, self.d, self.history, self.load,
+                               derivative_backend=self.derivative_backend)
             R = np.where(self.fixed, 0.0, R)
             dx = self._solve(K, -R)
             x = self._x() + dx
@@ -481,7 +487,8 @@ class PhaseFieldSolver:
             e = self.problem.strain(self.u)
             psi_p = self.problem.split(e)[0].numpy()
             self.history = np.maximum(self.history, psi_p)
-            R, K, _ = assemble(self.problem, self.u, self.d, self.history, self.load)
+            R, K, _ = assemble(self.problem, self.u, self.d, self.history, self.load,
+                               derivative_backend=self.derivative_backend)
             R = np.where(self.fixed, 0.0, R)
             dx = self._solve(K, -R)
             x = self._x() + dx
@@ -510,7 +517,8 @@ class PhaseFieldSolver:
         n2 = 2 * self.problem.n_nodes
         u_fixed = self.fixed[:n2]
         d_fixed = self.fixed[n2:]
-        R, K, _ = assemble(self.problem, self.u, self.d, self.history, self.load)
+        R, K, _ = assemble(self.problem, self.u, self.d, self.history, self.load,
+                               derivative_backend=self.derivative_backend)
         R = np.where(self.fixed, 0.0, R)
         ref = max(float(np.linalg.norm(R)), 1e-30)
         history = [1.0]
@@ -524,11 +532,13 @@ class PhaseFieldSolver:
             # --- history floor from the new strain (monotone, no healing) --------
             self.update_history()
             # --- phase-field block: u and H frozen ------------------------------
-            R, K, _ = assemble(self.problem, self.u, self.d, self.history, self.load)
+            R, K, _ = assemble(self.problem, self.u, self.d, self.history, self.load,
+                               derivative_backend=self.derivative_backend)
             dd = _masked_solve(K[n2:, n2:], -R[n2:], d_fixed)
             self.d = np.clip(self.d + dd, 0.0, 1.0)
             self._apply_fixed()
-            R, K, _ = assemble(self.problem, self.u, self.d, self.history, self.load)
+            R, K, _ = assemble(self.problem, self.u, self.d, self.history, self.load,
+                               derivative_backend=self.derivative_backend)
             R = np.where(self.fixed, 0.0, R)
             rel = float(np.linalg.norm(R)) / ref
             history.append(rel)
