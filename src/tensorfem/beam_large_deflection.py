@@ -214,6 +214,36 @@ def _element_scalar_energy(dof, nodes6, ea: float, ei: float, length0: float):
     return axial + bending
 
 
+def analytic_element_response(element_nodes, dofs_elem, ea, ei, lengths):
+    """Hand-derived force and Hessian of the existing corotational energy.
+
+    No automatic differentiation. Smooth chord-angle branch, nonzero chord.
+    """
+    B = np.array([[-1., 0, 0, 1, 0, 0], [0, -1., 0, 0, 1, 0]])
+    D = np.array([[0., 0, 1, 0, 0, 0], [0, 0, 0, 0, 0, 1]])
+    q = np.asarray(dofs_elem, dtype=np.float64)
+    L = np.asarray(lengths, dtype=np.float64)
+    x = q @ B.T + element_nodes[:, 2:4] - element_nodes[:, :2]
+    r = np.linalg.norm(x, axis=1)
+    if np.any(r <= 0) or np.any(L <= 0):
+        raise ValueError("positive chord and reference lengths required")
+    n = x / r[:, None]
+    p = np.stack((-n[:, 1], n[:, 0]), axis=1)
+    g, b = n @ B, p @ B
+    a = b / r[:, None]
+    t = q @ D.T - np.arctan2(x[:, 1], x[:, 0])[:, None]
+    T = D[None, :, :] - a[:, None, :]
+    H = np.array([[4., 2.], [2., 4.]])[None, :, :] * (ei / L)[:, None, None]
+    s = np.einsum("nij,nj->ni", H, t)
+    outer = lambda u, v: np.einsum("ni,nj->nij", u, v)
+    Hr = outer(b, b) / r[:, None, None]
+    Hp = -(outer(g, b) + outer(b, g)) / r[:, None, None]**2
+    f = (ea / L * (r - L))[:, None] * g + np.einsum("ni,nij->nj", s, T)
+    K = ((ea / L)[:, None, None] * (outer(g, g) + (r-L)[:, None, None]*Hr)
+         + np.einsum("nki,nkl,nlj->nij", T, H, T) - s.sum(1)[:, None, None]*Hp)
+    return f, K
+
+
 def _batch_element_derivatives(element_nodes, dofs_elem, ea, ei, lengths, *,
                                derivative_backend="legacy", ad_chunk_size=None):
     """Batched element internal forces and consistent tangents via autodiff.
@@ -225,6 +255,9 @@ def _batch_element_derivatives(element_nodes, dofs_elem, ea, ei, lengths, *,
     """
     import torch
     from torch.func import jacrev, vmap
+
+    if derivative_backend == "analytic":
+        return analytic_element_response(element_nodes, dofs_elem, ea, ei, lengths)
 
     nodes_t = torch.tensor(np.asarray(element_nodes, dtype=np.float64))
     dofs_t = torch.tensor(np.asarray(dofs_elem, dtype=np.float64))
@@ -302,6 +335,7 @@ def solve_corotational_beam(*, n_elements: int = 20, length: float = 1.0,
         Bending rigidity ``E I``; the dimensionless load of the comparison is
         ``alpha = P L^2 / (E I)``.
     derivative_backend : str
+        ``analytic`` uses a hand-derived force and tangent without AD.
         ``legacy`` preserves the existing separate derivative evaluations.
         ``reverse`` and ``forward`` opt into the shared local energy response.
     ad_chunk_size : int or None
@@ -310,9 +344,9 @@ def solve_corotational_beam(*, n_elements: int = 20, length: float = 1.0,
     """
     if n_elements < 1:
         raise ValueError("n_elements must be positive")
-    if derivative_backend not in {"legacy", "reverse", "forward"}:
+    if derivative_backend not in {"legacy", "reverse", "forward", "analytic"}:
         raise ValueError("invalid derivative_backend")
-    if ad_chunk_size is not None and (ad_chunk_size < 1 or derivative_backend == "legacy"):
+    if ad_chunk_size is not None and (ad_chunk_size < 1 or derivative_backend in {"legacy", "analytic"}):
         raise ValueError("positive ad_chunk_size requires a new derivative backend")
     n_nodes = n_elements + 1
     x = np.linspace(0.0, length, n_nodes)
