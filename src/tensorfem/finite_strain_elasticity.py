@@ -82,8 +82,10 @@ def _reference_kinematics(model):
 
 
 def assemble_finite_tet4(model: FiniteStrainTet4Model, displacement: Tensor,
-                         *, tangent: bool=True):
-    """Assemble TL internal force and exact AD material/geometric tangent."""
+                         *, tangent: bool=True, derivative_backend: str="ad"):
+    """Assemble TL internal force and consistent AD or hand-derived tangent."""
+    if derivative_backend not in {"ad", "analytic"}:
+        raise ValueError("invalid derivative_backend")
     if displacement.shape != (model.n_dofs,): raise ValueError("displacement size differs from model")
     gradients,volumes,edofs=_reference_kinematics(model)
     internal=torch.zeros_like(displacement); tang=displacement.new_zeros((model.n_dofs,model.n_dofs))
@@ -99,8 +101,12 @@ def assemble_finite_tet4(model: FiniteStrainTet4Model, displacement: Tensor,
         _,P,_=neo_hookean_response(F,model.young,model.poisson)
         internal.index_add_(0,dofs,fe)
         if tangent:
-            ke=torch.autograd.functional.jacobian(lambda q: force_energy(q)[0],ue,
-                                                   create_graph=False)
+            if derivative_backend == "analytic":
+                from .analytic_tangents import neo_hookean_tet4_tangent
+                ke=neo_hookean_tet4_tangent(F,gradients[e],volumes[e],model.young,model.poisson)
+            else:
+                ke=torch.autograd.functional.jacobian(lambda q: force_energy(q)[0],ue,
+                                                       create_graph=False)
             tang.index_put_((dofs[:,None],dofs[None,:]),ke,accumulate=True)
         stresses.append(P); jacobians.append(torch.linalg.det(F)); energies.append(psi*volumes[e])
     return internal,tang,torch.stack(stresses),torch.stack(jacobians),torch.stack(energies)
@@ -109,9 +115,12 @@ def assemble_finite_tet4(model: FiniteStrainTet4Model, displacement: Tensor,
 def solve_finite_elastic_path(model: FiniteStrainTet4Model, reference_force: Tensor,
                               targets: Sequence[float], *, initial: FiniteElasticResult|None=None,
                               initial_increment=.1, minimum_increment=1e-5,
-                              maximum_increment=.25, tolerance=1e-9,max_iterations=25
+                              maximum_increment=.25, tolerance=1e-9,max_iterations=25,
+                              derivative_backend: str="ad"
                               ) -> tuple[FiniteElasticResult,...]:
     """Adaptive proportional finite-deformation equilibrium with restart."""
+    if derivative_backend not in {"ad", "analytic"}:
+        raise ValueError("invalid derivative_backend")
     _reference_kinematics(model)
     force=reference_force.to(model.reference_nodes)
     if force.shape!=(model.n_dofs,): raise ValueError("reference_force size differs from model")
@@ -131,13 +140,13 @@ def solve_finite_elastic_path(model: FiniteStrainTet4Model, reference_force: Ten
         else:
             def evaluate(q,progress,state):
                 trial=u.clone().index_copy(0,free,q)
-                internal,k,_,_,_=assemble_finite_tet4(model,trial)
+                internal,k,_,_,_=assemble_finite_tet4(model,trial,derivative_backend=derivative_backend)
                 return (start+delta*progress)*force[free]-internal[free],k[free][:,free],state
             advanced=solve_adaptive(evaluate,StepState(0.,u[free].clone(),None),target_factor=1.,
                 initial_increment=initial_increment,minimum_increment=minimum_increment,
                 maximum_increment=maximum_increment,tolerance=tolerance,max_iterations=max_iterations)
             u=u.clone().index_copy(0,free,advanced.displacement); histories=tuple(advanced.history)
         factor=target
-        internal,_,P,J,energy=assemble_finite_tet4(model,u,tangent=False)
+        internal,_,P,J,energy=assemble_finite_tet4(model,u,tangent=False,derivative_backend=derivative_backend)
         outputs.append(FiniteElasticResult(factor,u.clone(),internal-factor*force,P,J,energy,histories))
     return tuple(outputs)
