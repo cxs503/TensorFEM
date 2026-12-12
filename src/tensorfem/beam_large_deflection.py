@@ -214,7 +214,8 @@ def _element_scalar_energy(dof, nodes6, ea: float, ei: float, length0: float):
     return axial + bending
 
 
-def _batch_element_derivatives(element_nodes, dofs_elem, ea, ei, lengths):
+def _batch_element_derivatives(element_nodes, dofs_elem, ea, ei, lengths, *,
+                               derivative_backend="legacy", ad_chunk_size=None):
     """Batched element internal forces and consistent tangents via autodiff.
 
     ``torch.func.vmap`` maps ``jacrev``/``hessian`` of the scalar element
@@ -232,17 +233,29 @@ def _batch_element_derivatives(element_nodes, dofs_elem, ea, ei, lengths):
     def elem(dof, nodes6, l0):
         return _element_scalar_energy(dof, nodes6, ea, ei, l0)
 
+    if derivative_backend != "legacy":
+        from .element_energy_ad import element_energy_response
+
+        _, forces, tangents = element_energy_response(
+            elem, dofs_t, nodes_t, len_t, mode=derivative_backend,
+            chunk_size=ad_chunk_size,
+        )
+        return forces.numpy(), tangents.numpy()
     forces = vmap(jacrev(elem), in_dims=(0, 0, 0))(dofs_t, nodes_t, len_t)
     tangents = vmap(jacrev(jacrev(elem)), in_dims=(0, 0, 0))(dofs_t, nodes_t, len_t)
     return forces.numpy(), tangents.numpy()
 
 
-def _assemble(element_nodes, u, ea, ei, connectivity, lengths):
+def _assemble(element_nodes, u, ea, ei, connectivity, lengths, *,
+              derivative_backend="legacy", ad_chunk_size=None):
     """Return (energy, global internal force, global tangent)."""
     u = np.asarray(u, dtype=np.float64)
     n_nodes = u.size // 3
     dofs_elem = u.reshape(n_nodes, 3)[connectivity].reshape(len(connectivity), 6)
-    f_e, k_e = _batch_element_derivatives(element_nodes, dofs_elem, ea, ei, lengths)
+    f_e, k_e = _batch_element_derivatives(
+        element_nodes, dofs_elem, ea, ei, lengths,
+        derivative_backend=derivative_backend, ad_chunk_size=ad_chunk_size,
+    )
     f_int = np.zeros_like(u)
     k_tan = np.zeros((u.size, u.size))
     conn_dofs = (3 * connectivity[:, :, None]
@@ -269,7 +282,9 @@ def solve_corotational_beam(*, n_elements: int = 20, length: float = 1.0,
                             ea: float = 1.0e6, ei: float = 1.0,
                             tip_force: float = 1.0, load_steps: int = 10,
                             tolerance: float = 1e-10,
-                            max_iterations: int = 40) -> BeamSolution:
+                            max_iterations: int = 40,
+                            derivative_backend: str = "legacy",
+                            ad_chunk_size: int | None = None) -> BeamSolution:
     """Cantilever under a transverse tip force with corotational beam elements.
 
     The clamp is at the origin, ``n_elements`` equal segments along +x, the
@@ -286,9 +301,19 @@ def solve_corotational_beam(*, n_elements: int = 20, length: float = 1.0,
     ei : float
         Bending rigidity ``E I``; the dimensionless load of the comparison is
         ``alpha = P L^2 / (E I)``.
+    derivative_backend : str
+        ``legacy`` preserves the existing separate derivative evaluations.
+        ``reverse`` and ``forward`` opt into the shared local energy response.
+    ad_chunk_size : int or None
+        Optional element chunk size for the new backends. Does not reduce
+        the storage of the returned local tangents or global dense matrix.
     """
     if n_elements < 1:
         raise ValueError("n_elements must be positive")
+    if derivative_backend not in {"legacy", "reverse", "forward"}:
+        raise ValueError("invalid derivative_backend")
+    if ad_chunk_size is not None and (ad_chunk_size < 1 or derivative_backend == "legacy"):
+        raise ValueError("positive ad_chunk_size requires a new derivative backend")
     n_nodes = n_elements + 1
     x = np.linspace(0.0, length, n_nodes)
     coords = np.stack((x, np.zeros_like(x)), axis=1)
@@ -312,8 +337,10 @@ def solve_corotational_beam(*, n_elements: int = 20, length: float = 1.0,
         load[tip_v] = tip_force * step / load_steps
         for _ in range(max_iterations):
             iterations += 1
-            _, f_int, k_tan = _assemble(element_nodes, u, ea, ei,
-                                        connectivity, lengths)
+            _, f_int, k_tan = _assemble(
+                element_nodes, u, ea, ei, connectivity, lengths,
+                derivative_backend=derivative_backend, ad_chunk_size=ad_chunk_size,
+            )
             g = f_int - load
             g_free = g[free]
             force_norm = float(np.linalg.norm(load))
