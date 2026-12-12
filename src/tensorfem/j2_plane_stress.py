@@ -36,6 +36,8 @@ import math
 
 import torch
 
+from .j2_ad_tangent import j2_ad_tangent
+
 Tensor = torch.Tensor
 
 __all__ = [
@@ -191,7 +193,10 @@ def _return_3d(mat: J2PlaneStressMaterial, strain: Tensor,
     tr = torch.diagonal(elastic_strain, dim1=-2, dim2=-1).sum(-1)
     deviator = elastic_strain - (tr / 3.0)[:, None, None] * eye
     s_trial = 2.0 * shear * deviator
-    seq = torch.sqrt(1.5 * (s_trial * s_trial).sum((-1, -2)))
+    q2 = 1.5 * (s_trial * s_trial).sum((-1, -2))
+    positive = q2 > 0.0
+    seq = torch.where(positive, torch.sqrt(torch.where(positive, q2, torch.ones_like(q2))),
+                      torch.zeros_like(q2))
     surface = mat.yield_stress + mat.hardening * alpha
     f = seq - surface
     dgamma = torch.where(f > 0.0, f / (3.0 * shear + mat.hardening), torch.zeros_like(seq))
@@ -255,7 +260,7 @@ def _condense(tangent: Tensor) -> Tensor:
 # --------------------------------------------------------------------------- #
 def plane_stress_return(mat: J2PlaneStressMaterial, strain: Tensor,
                         state: MembraneState, *, max_iter: int = 40,
-                        tol: float | None = None):
+                        tol: float | None = None, derivative_backend: str = "analytic"):
     """Plane-stress return map for ``strain`` ``(M, 3)`` = ``[exx, eyy, gxy]``.
 
     Returns ``(stress, new_state, dWp, tangent, diagnostics)``:
@@ -265,6 +270,13 @@ def plane_stress_return(mat: J2PlaneStressMaterial, strain: Tensor,
     * ``dWp`` ``(M,)`` exact plastic work increment ``int (sigma_y + H a) da``,
     * ``diagnostics`` with the ``sigma_zz`` residual and Newton iteration count.
     """
+    if derivative_backend not in {"analytic", "ad"}:
+        raise ValueError("unknown derivative_backend")
+    def tangent_at(strain3, dgamma):
+        if derivative_backend == "ad":
+            return j2_ad_tangent(_return_3d, mat, strain3, state.plastic_strain, state.alpha)
+        return _tangent_3d(mat, strain3, state.plastic_strain, dgamma)
+
     strain = torch.atleast_2d(strain)
     if strain.shape[-1] != 3:
         raise ValueError("plane-stress strain must have 3 columns [exx, eyy, gxy]")
@@ -283,7 +295,7 @@ def plane_stress_return(mat: J2PlaneStressMaterial, strain: Tensor,
         sigma_zz = stress3[:, 2, 2]
         if float(sigma_zz.abs().max()) <= tol_sigma:
             break
-        tangent3 = _tangent_3d(mat, strain3, state.plastic_strain, dgamma)
+        tangent3 = tangent_at(strain3, dgamma)
         slope = tangent3[:, 2, 2]
         floor = 1e-6 * (mat.bulk + mat.shear)
         slope = torch.where(slope > floor, slope, torch.full_like(slope, floor))
@@ -291,7 +303,7 @@ def plane_stress_return(mat: J2PlaneStressMaterial, strain: Tensor,
     strain3 = _strain_tensor(exx, eyy, ezz, gxy)
     stress3, new_plastic, new_alpha, dgamma, _, _, _ = _return_3d(
         mat, strain3, state.plastic_strain, state.alpha)
-    tangent = _condense(_tangent_3d(mat, strain3, state.plastic_strain, dgamma))
+    tangent = _condense(tangent_at(strain3, dgamma))
     stress = torch.stack([stress3[:, 0, 0], stress3[:, 1, 1], stress3[:, 0, 1]], dim=1)
     dWp = ((mat.yield_stress + mat.hardening * state.alpha) * dgamma
            + 0.5 * mat.hardening * dgamma * dgamma)
@@ -463,14 +475,15 @@ def make_problem(nodes, elements, thickness, material, fixed_dofs) -> MembranePr
 
 
 def gauss_response(problem: MembraneProblem, u: Tensor, committed: MembraneState,
-                   *, tangent: bool = True) -> MembraneResponse:
+                   *, tangent: bool = True, derivative_backend: str = "analytic") -> MembraneResponse:
     """Strain -> return map at every Gauss point -> assemble internal force (and K)."""
     kin = problem.kinematics
     ue = u[problem.element_dofs]
     strain = torch.einsum("egij,ej->egi", kin.b, ue)
     e = problem.n_elements
     flat = strain.reshape(e * 4, 3)
-    sigma, new_state, dWp, dmat, _ = plane_stress_return(problem.material, flat, committed)
+    sigma, new_state, dWp, dmat, _ = plane_stress_return(problem.material, flat, committed,
+                                                        derivative_backend=derivative_backend)
     stress = sigma.reshape(e, 4, 3)
     dmat = dmat.reshape(e, 4, 3, 3)
     weight = kin.weight
@@ -531,7 +544,7 @@ def elastic_solve(problem: MembraneProblem, fext: Tensor | None = None,
 def solve_step(problem: MembraneProblem, committed: MembraneState, u0: Tensor, *,
                prescribed: Tensor | None = None, values: Tensor | None = None,
                fext: Tensor | None = None, tol: float = 1e-11,
-               max_iter: int = 40, line_search: int = 6):
+               max_iter: int = 40, line_search: int = 6, derivative_backend: str = "analytic"):
     """One Newton increment from a committed state (the state is not mutated)."""
     u = u0.clone()
     if prescribed is not None and len(prescribed):
@@ -539,7 +552,7 @@ def solve_step(problem: MembraneProblem, committed: MembraneState, u0: Tensor, *
     free = _free_mask(problem, prescribed)
     if fext is None:
         fext = torch.zeros(problem.n_dofs, dtype=u.dtype)
-    resp = gauss_response(problem, u, committed)
+    resp = gauss_response(problem, u, committed, derivative_backend=derivative_backend)
     scale = max(float(fext.abs().max()) if fext.numel() else 0.0,
                 float(resp.fint.abs().max()) if resp.fint.numel() else 0.0, 1e-30)
     for _ in range(max_iter):
@@ -555,7 +568,8 @@ def solve_step(problem: MembraneProblem, committed: MembraneState, u0: Tensor, *
         for _ in range(line_search):
             trial = u.clone()
             trial[free] += step
-            trial_resp = gauss_response(problem, trial, committed, tangent=False)
+            trial_resp = gauss_response(problem, trial, committed, tangent=False,
+                                        derivative_backend=derivative_backend)
             trial_rn = (float((fext - trial_resp.fint)[free].abs().max()) / scale
                         if bool(free.any()) else 0.0)
             if trial_rn < rn or trial_rn <= tol:
@@ -565,33 +579,38 @@ def solve_step(problem: MembraneProblem, committed: MembraneState, u0: Tensor, *
             step = 0.5 * step
         if not accepted:
             return u, resp, False
-        resp = gauss_response(problem, u, committed)
+        resp = gauss_response(problem, u, committed, derivative_backend=derivative_backend)
     resp.converged = False
     return u, resp, False
 
 
 def _advance(problem: MembraneProblem, state: MembraneState, u: Tensor, idx: Tensor,
              values: Tensor, fext_from: Tensor, fext_to: Tensor, tol: float,
-             max_iter: int, depth: int = 0, max_depth: int = 5):
+             max_iter: int, depth: int = 0, max_depth: int = 5,
+             *, derivative_backend: str = "analytic"):
     """Newton increment with automatic bisection of a failing load step."""
     u_new, resp, ok = solve_step(problem, state, u, prescribed=idx, values=values,
-                                 fext=fext_to, tol=tol, max_iter=max_iter)
+                                 fext=fext_to, tol=tol, max_iter=max_iter,
+                                 derivative_backend=derivative_backend)
     if ok or depth >= max_depth:
         return u_new, resp, ok, 2 ** depth
     middle = 0.5 * (u[idx] + values)
     half_fext = 0.5 * (fext_from + fext_to)
     u1, r1, ok1, c1 = _advance(problem, state, u, idx, middle, fext_from, half_fext,
-                               tol, max_iter, depth + 1, max_depth)
+                               tol, max_iter, depth + 1, max_depth,
+                               derivative_backend=derivative_backend)
     if not ok1:
         return u1, r1, False, c1
     u2, r2, ok2, c2 = _advance(problem, r1.state, u1, idx, values, half_fext, fext_to,
-                               tol, max_iter, depth + 1, max_depth)
+                               tol, max_iter, depth + 1, max_depth,
+                               derivative_backend=derivative_backend)
     return u2, r2, ok2, c1 + c2
 
 
 def run_path(problem: MembraneProblem, targets, *, tol: float = 1e-11,
              max_iter: int = 40, state: MembraneState | None = None,
-             u0: Tensor | None = None, response_dofs=None) -> dict:
+             u0: Tensor | None = None, response_dofs=None,
+             derivative_backend: str = "analytic") -> dict:
     """Drive a sequence of increments and audit energies at every step.
 
     ``targets`` = list of ``{"fext": Tensor|None, "prescribed": (idx, values)|None,
@@ -622,7 +641,7 @@ def run_path(problem: MembraneProblem, targets, *, tol: float = 1e-11,
                               torch.as_tensor(presc[1], dtype=u.dtype)])
         u_new, resp, ok, substeps = _advance(problem, state, u, idx, vals,
                                              fint_prev * 0.0 + fext_prev, fext, tol,
-                                             max_iter)
+                                             max_iter, derivative_backend=derivative_backend)
         if not ok:
             history.append({"label": target.get("label", ""), "converged": False,
                             "substeps": substeps,
