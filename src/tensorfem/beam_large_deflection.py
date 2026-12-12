@@ -233,6 +233,13 @@ def _batch_element_derivatives(element_nodes, dofs_elem, ea, ei, lengths, *,
     def elem(dof, nodes6, l0):
         return _element_scalar_energy(dof, nodes6, ea, ei, l0)
 
+    if derivative_backend == "analytic":
+        from .analytic_tangents import corotational_beam_response
+
+        _, forces, tangents = corotational_beam_response(
+            dofs_t, nodes_t, ea, ei, len_t
+        )
+        return forces.numpy(), tangents.numpy()
     if derivative_backend != "legacy":
         from .element_energy_ad import element_energy_response
 
@@ -304,15 +311,16 @@ def solve_corotational_beam(*, n_elements: int = 20, length: float = 1.0,
     derivative_backend : str
         ``legacy`` preserves the existing separate derivative evaluations.
         ``reverse`` and ``forward`` opt into the shared local energy response.
+        ``analytic`` uses a hand-derived consistent force and tangent (no AD).
     ad_chunk_size : int or None
         Optional element chunk size for the new backends. Does not reduce
         the storage of the returned local tangents or global dense matrix.
     """
     if n_elements < 1:
         raise ValueError("n_elements must be positive")
-    if derivative_backend not in {"legacy", "reverse", "forward"}:
+    if derivative_backend not in {"legacy", "reverse", "forward", "analytic"}:
         raise ValueError("invalid derivative_backend")
-    if ad_chunk_size is not None and (ad_chunk_size < 1 or derivative_backend == "legacy"):
+    if ad_chunk_size is not None and (ad_chunk_size < 1 or derivative_backend not in {"reverse", "forward"}):
         raise ValueError("positive ad_chunk_size requires a new derivative backend")
     n_nodes = n_elements + 1
     x = np.linspace(0.0, length, n_nodes)
