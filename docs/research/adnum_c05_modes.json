@@ -1,0 +1,62 @@
+[
+  {
+    "curvature": 0,
+    "elements": 8,
+    "identified_mode": 1,
+    "reference_mode": 1,
+    "cosine": 1,
+    "critical": 0.008224939824493105,
+    "next_eigenvalue": 0.032915530085470705,
+    "relative_eigen_residual": 1.3602369845911153e-13
+  },
+  {
+    "curvature": 0,
+    "elements": 16,
+    "identified_mode": 1,
+    "reference_mode": 1,
+    "cosine": 0.9999999999999999,
+    "critical": 0.008224687278795528,
+    "next_eigenvalue": 0.03289975929797582,
+    "relative_eigen_residual": 2.078711463965264e-12
+  },
+  {
+    "curvature": 0,
+    "elements": 32,
+    "identified_mode": 1,
+    "reference_mode": 1,
+    "cosine": 1.0000000000000002,
+    "critical": 0.008224671394878626,
+    "next_eigenvalue": 0.03289874911518243,
+    "relative_eigen_residual": 3.331095370104644e-11
+  },
+  {
+    "curvature": 0.1,
+    "elements": 8,
+    "identified_mode": 2,
+    "reference_mode": 2,
+    "cosine": 1.0000000000000002,
+    "critical": 0.058245641910226145,
+    "next_eigenvalue": 0.08546402554831686,
+    "relative_eigen_residual": 1.74273058186602e-14
+  },
+  {
+    "curvature": 0.1,
+    "elements": 16,
+    "identified_mode": 2,
+    "reference_mode": 2,
+    "cosine": 0.9999999999999999,
+    "critical": 0.05823005218902945,
+    "next_eigenvalue": 0.08529208548649382,
+    "relative_eigen_residual": 1.832309259193359e-13
+  },
+  {
+    "curvature": 0.1,
+    "elements": 32,
+    "identified_mode": 2,
+    "reference_mode": 2,
+    "cosine": 1,
+    "critical": 0.058229044977881506,
+    "next_eigenvalue": 0.08528071216254156,
+    "relative_eigen_residual": 1.2144866153474795e-12
+  }
+]
