@@ -786,12 +786,12 @@ def _fsdt_rigidity(laminate: Laminate, shear_correction: float = 5.0 / 6.0):
     from .plate import PlateRigidity
 
     D = laminate.d_matrix()
-#     _check_special_orthotropic(D)
     As = laminate.as_matrix(shear_correction)
     if abs(As[0, 1]) > 1e-6 * max(As[0, 0], As[1, 1]):
         raise ValueError("PlateRigidity cannot carry A45 coupling (balanced layups only)")
     return PlateRigidity(dx=float(D[0, 0]), dy=float(D[1, 1]), dxy=float(D[0, 1]),
-                         dt=float(D[2, 2]), sx=float(As[0, 0]), sy=float(As[1, 1]))
+                         dt=float(D[2, 2]), sx=float(As[0, 0]), sy=float(As[1, 1]),
+                         d16=float(D[0, 2]), d26=float(D[1, 2]))
 
 
 def fsdt_plate_fem(laminate: Laminate, a: float, q0: float = 1.0, n: int = 8,

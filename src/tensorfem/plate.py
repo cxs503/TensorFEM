@@ -41,7 +41,8 @@ class PlateRigidity:
     ``kappa_xy = d(theta_x)/dy + d(theta_y)/dx``, and ``sx``/``sy`` the
     transverse-shear rigidities (``kappa*G*h`` for a homogeneous plate).
 
-    The associated plate equation is::
+    Optional d16 and d26 couple normal and twist curvatures.
+    For zero bending-twist coupling the plate equation is::
 
         dx w,xxxx + 2 (dxy + 2 dt) w,xxyy + dy w,yyyy = q
 
@@ -58,6 +59,8 @@ class PlateRigidity:
     dt: float
     sx: float
     sy: float
+    d16: float = 0.0
+    d26: float = 0.0
 
     def __post_init__(self) -> None:
         for name in ("dx", "dy", "dt", "sx", "sy"):
@@ -74,6 +77,16 @@ class PlateRigidity:
         # dx*dy > dxy^2 (dt > 0 is checked above).
         if float(self.dxy) ** 2 >= float(self.dx) * float(self.dy):
             raise ValueError("dxy^2 must be smaller than dx*dy for a positive definite rigidity")
+
+        # Schur complement of the leading 2x2 bending block.
+        for coupling in (self.d16, self.d26):
+            if isinstance(coupling, bool) or not isinstance(coupling, (int, float)):
+                raise TypeError("bending-twist coupling must be a real number")
+        determinant = self.dx*self.dy - self.dxy**2
+        correction = (self.dy*self.d16**2 - 2*self.dxy*self.d16*self.d26
+                      + self.dx*self.d26**2) / determinant
+        if not correction < self.dt:
+            raise ValueError("coupled bending rigidity must be positive definite")
 
     @property
     def navier_twist(self) -> float:
@@ -166,9 +179,9 @@ def q4_mindlin_stiffness(
             raise TypeError("rigidity must be a tensorfem.plate.PlateRigidity")
         zero = xy.new_tensor(0.0)
         Db = torch.stack((
-            torch.stack((zero + rigidity.dx, zero + rigidity.dxy, zero)),
-            torch.stack((zero + rigidity.dxy, zero + rigidity.dy, zero)),
-            torch.stack((zero, zero, zero + rigidity.dt)),
+            torch.stack((zero + rigidity.dx, zero + rigidity.dxy, zero + rigidity.d16)),
+            torch.stack((zero + rigidity.dxy, zero + rigidity.dy, zero + rigidity.d26)),
+            torch.stack((zero + rigidity.d16, zero + rigidity.d26, zero + rigidity.dt)),
         ))
         Ds = torch.stack((
             torch.stack((zero + rigidity.sx, zero)),

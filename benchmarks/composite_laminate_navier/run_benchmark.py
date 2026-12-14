@@ -5,7 +5,7 @@ Cases:
   t/a: 0.01, 0.1, 0.5
   Reference:
     - Thin cross-ply (t/a=0.01): navier_clt (CLT)
-    - Thick cross-ply: Navier FSDT; general layups: mesh comparison only
+    - Thick cross-ply: Navier FSDT; general layups: coupled Mindlin Fourier-Ritz
   Solver: fsdt_plate_fem (Mindlin plate) for all cases.
   Mesh: 4x4, 8x8, 16x16 (3 levels).
 
@@ -20,6 +20,7 @@ import json
 import csv
 import math
 import numpy as np
+from modal_reference import reference as coupled_modal_reference
 
 # Add src to path
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), '..', '..', 'src'))
@@ -59,7 +60,7 @@ MESH_SIZES = [4, 8, 16]
 # ── Helper Functions ─────────────────────────────────────────────────────────
 def get_reference(laminate, t_a):
     """Get analytical reference deflection at center.
-    Use navier_clt for thin specially orthotropic, navier_fsdt for thick specially orthotropic, fsdt_plate_fem with 16x16 for others.
+    Use navier_clt for thin specially orthotropic, navier_fsdt for thick specially orthotropic, coupled Fourier-Ritz for the two configured angle layups.
     """
     # Check if specially orthotropic (0 or 90 degrees only)
     angles = [abs(a) % 180 for a in laminate.angles_deg]
@@ -75,9 +76,14 @@ def get_reference(laminate, t_a):
             res = navier_fsdt(laminate, A, B, Q0)
             return res.W, "navier_fsdt"
     else:
-        # Use fsdt_plate_fem with 16x16 mesh for general layups
-        res = fsdt_plate_fem(laminate, A, Q0, n=16, b=B)
-        return res["w_center"], "fsdt_fem_ref"
+        # Independent unit-square, unit-pressure Pagano material benchmark.
+        # Modal truncation must settle before judging the FE error.
+        previous = coupled_modal_reference(laminate.angles_deg, t_a, 18)
+        fine = coupled_modal_reference(laminate.angles_deg, t_a, 22)
+        if abs(previous / fine - 1) > 0.005:
+            return fine, "unresolved_modal_reference"
+        return fine, "coupled_fsdt_ritz"
+
 
 def run_fem(laminate, n_elem, t_a):
     """Run FSDT plate FEM."""
@@ -128,7 +134,7 @@ def run_benchmark():
             
             # Deflection error summary
             threshold = 0.03 if t_a <= 0.05 else 0.05
-            independent = ref_type in {"navier_clt", "navier_fsdt"}
+            independent = ref_type in {"navier_clt", "navier_fsdt", "coupled_fsdt_ritz"}
             passed = bool(errors[-1] < threshold) if independent else None
             deflection_errors.append({
                 "layup": layup_name,

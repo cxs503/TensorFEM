@@ -221,6 +221,8 @@ def fsdt_navier_angular_frequency(
     """
     if not isinstance(rigidity, PlateRigidity):
         raise TypeError("rigidity must be a tensorfem.plate.PlateRigidity")
+    if rigidity.d16 or rigidity.d26:
+        raise ValueError("single-mode vibration reference requires zero bending-twist coupling")
     density = _positive("density", density)
     thickness = _positive("thickness", thickness)
     length = _positive("length", length)

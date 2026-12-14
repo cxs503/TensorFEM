@@ -24,7 +24,7 @@ import pytest
 
 from tensorfem.composite_laminate_bending import (
     PAGANO_MATERIAL, Laminate, LayeredExact3D, Ply3D, convergence_order, gci_study,
-    layered_hex20_fem, navier_clt, navier_clt_series, navier_fsdt, plate_fem,
+    fsdt_plate_fem, layered_hex20_fem, navier_clt, navier_clt_series, navier_fsdt, plate_fem,
     ply_stiffness_3d, richardson_extrapolate, symmetric_layup, to_fe_order,
 )
 from tensorfem.composite_laminate_buckling import (
@@ -239,3 +239,12 @@ def test_invalid_inputs_are_rejected():
         Ply3D(1e9, 1e9, 1e9, 0.6, 0.3, 0.3, 1e9, 1e9, 1e9)     # nu out of range
     with pytest.raises(ValueError):
         LayeredExact3D(Laminate([0.0], 0.1, ISO), 1.0, 1.0, q0=-1.0)
+
+@pytest.mark.parametrize("half", [[45, -45], [0, 90, 45, -45]])
+def test_mindlin_plate_retains_bending_twisting_terms(half):
+    angles = symmetric_layup(half)
+    laminate = Laminate(angles_deg=angles, ply_thickness=0.1 / len(angles),
+                        material=PAGANO_MATERIAL)
+    reference = plate_fem(laminate, 1.0, n=6)
+    actual = fsdt_plate_fem(laminate, 1.0, n=6)
+    assert actual["w_center"] == pytest.approx(reference["w_center"], rel=1e-7, abs=0)
