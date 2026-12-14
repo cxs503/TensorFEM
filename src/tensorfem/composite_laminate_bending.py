@@ -797,12 +797,13 @@ def _fsdt_rigidity(laminate: Laminate, shear_correction: float = 5.0 / 6.0):
 def fsdt_plate_fem(laminate: Laminate, a: float, q0: float = 1.0, n: int = 8,
                    b: float | None = None, m: int = 1, n_mode: int = 1,
                    shear_treatment: str = "mitc",
-                   shear_correction: float = 5.0 / 6.0) -> dict:
+                   shear_correction: float = 5.0 / 6.0, *, return_field: bool = False) -> dict:
     """Q4 Mindlin FSDT plate FE solution of the SS1 sine-loaded laminate.
 
     ``n`` is the number of subdivisions along ``a``; the mesh follows ``b/a``.
     Returns the centre deflection, stresses via the element B matrices and the
-    discrete residual of the reduced system.
+    discrete residual of the reduced system. With return_field=True, include node
+    coordinates, Q4 connectivity and nodal transverse displacements.
     """
     import torch
 
@@ -854,9 +855,12 @@ def fsdt_plate_fem(laminate: Laminate, a: float, q0: float = 1.0, n: int = 8,
     residual = float(torch.linalg.norm(K[free] @ u - f[free]) / max(float(torch.linalg.norm(f)), 1e-300))
     # centre node (exact half-grid point exists for even n)
     cx = torch.argmin((nodes[:, 0] - 0.5 * a).abs() + (nodes[:, 1] - 0.5 * b).abs())
-    return {"w_center": float(u[3 * int(cx)]), "n_elements": int(len(conn)),
+    result = {"w_center": float(u[3 * int(cx)]), "n_elements": int(len(conn)),
             "n_dofs": int(ndof), "residual": residual,
             "shear_treatment": shear_treatment}
+    if return_field:
+        result.update(nodes=nodes, cells=conn, w=u[::3])
+    return result
 
 
 def layered_hex20_fem(laminate: Laminate, a: float, q0: float = 1.0, nx: int = 8,

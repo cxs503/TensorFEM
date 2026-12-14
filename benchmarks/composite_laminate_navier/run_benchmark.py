@@ -4,8 +4,8 @@ Cases:
   Layups: [0, 90], [45, -45], [0, 90, 45, -45] (all symmetric)
   t/a: 0.01, 0.1, 0.5
   Reference:
-    - Thin (t/a=0.01): navier_clt (CLT)
-    - Thick (t/a=0.1, 0.5): LayeredExact3D (Pagano 3D)
+    - Thin cross-ply (t/a=0.01): navier_clt (CLT)
+    - Thick cross-ply: Navier FSDT; general layups: mesh comparison only
   Solver: fsdt_plate_fem (Mindlin plate) for all cases.
   Mesh: 4x4, 8x8, 16x16 (3 levels).
 
@@ -75,7 +75,7 @@ def get_reference(laminate, t_a):
             res = navier_fsdt(laminate, A, B, Q0)
             return res.W, "navier_fsdt"
     else:
-        # Use fsdt_plate_fem with 32x32 mesh for general layups
+        # Use fsdt_plate_fem with 16x16 mesh for general layups
         res = fsdt_plate_fem(laminate, A, Q0, n=16, b=B)
         return res["w_center"], "fsdt_fem_ref"
 
@@ -127,6 +127,9 @@ def run_benchmark():
                 })
             
             # Deflection error summary
+            threshold = 0.03 if t_a <= 0.05 else 0.05
+            independent = ref_type in {"navier_clt", "navier_fsdt"}
+            passed = bool(errors[-1] < threshold) if independent else None
             deflection_errors.append({
                 "layup": layup_name,
                 "t_a": t_a,
@@ -136,7 +139,8 @@ def run_benchmark():
                 "w_fem_fine": fem_w[-1],
                 "rel_error_coarse_pct": errors[0] * 100,
                 "rel_error_fine_pct": errors[-1] * 100,
-                "pass_threshold": bool(errors[-1] < 0.03 if t_a <= 0.05 else errors[-1] < 0.05)
+                "pass_threshold": passed,
+                "independent_reference": independent
             })
             
             # Grid convergence
@@ -174,7 +178,7 @@ def run_benchmark():
     # Print summary
     print("\n--- Summary ---")
     for de in deflection_errors:
-        status = "PASS" if de["pass_threshold"] else "FAIL"
+        status = "WITHHELD" if not de["independent_reference"] else ("PASS" if de["pass_threshold"] else "FAIL")
         print(f"{de['layup']} t/a={de['t_a']}: ref={de['w_ref']:.6e}, err_fine={de['rel_error_fine_pct']:.2f}% [{status}]")
 
 if __name__ == "__main__":
