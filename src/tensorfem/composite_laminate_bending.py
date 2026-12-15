@@ -929,26 +929,20 @@ def layered_hex20_fem(laminate: Laminate, a: float, q0: float = 1.0, nx: int = 8
     gp = (-math.sqrt(3.0 / 5.0), 0.0, math.sqrt(3.0 / 5.0))
     gw = (5.0 / 9.0, 8.0 / 9.0, 5.0 / 9.0)
     top_face = (4, 5, 6, 7, 12, 13, 14, 15)
-    eps = 1e-6
     for e, cell in enumerate(cells.tolist()):
         if abs(float(nodes[cell[4], 2]) - h) > 1e-12:
             continue
         xyz = nodes[cell]
         for gi, r in enumerate(gp):
             for gj, s in enumerate(gp):
-                N, _ = hex20_shape_gradients(r, s, 1.0, like=xyz)
-                N = N.detach()
+                N, dN = hex20_shape_gradients(r, s, 1.0, like=xyz)
                 xg = float((N * xyz[:, 0]).sum())
                 yg = float((N * xyz[:, 1]).sum())
 
-                def pos(rr, ss):
-                    Nn, _ = hex20_shape_gradients(rr, ss, 1.0, like=xyz)
-                    Nn = Nn.detach()
-                    return np.array([float((Nn * xyz[:, 0]).sum()), float((Nn * xyz[:, 1]).sum())])
-
-                dr = (pos(r + eps, s) - pos(r - eps, s)) / (2 * eps)
-                ds = (pos(r, s + eps) - pos(r, s - eps)) / (2 * eps)
-                area = abs(dr[0] * ds[1] - dr[1] * ds[0])
+                # The top face is horizontal. Its projected Jacobian follows
+                # directly from the HEX20 shape derivatives in r and s.
+                tangents = xyz[:, :2].T @ dN[:, :2]
+                area = abs(float(torch.linalg.det(tangents)))
                 wgt = q0 * math.sin(al * xg) * math.sin(be * yg) * area * gw[gi] * gw[gj]
                 for node in top_face:
                     forces[3 * cell[node] + 2] -= wgt * float(N[node])
