@@ -200,10 +200,6 @@ def test_plate_fem_handles_angle_ply_bending_twisting_coupling():
     assert abs(w[-1] - ref) / ref < 0.03
 
 
-@pytest.mark.xfail(strict=False, reason=(
-    "open defect (docs/sandwich-panel-bending.md §5): deflection agrees to -0.35 % at "
-    "nx=4/nz_per_ply=2 but the relative equilibrium residual is 0.375, i.e. the "
-    "spsolve answer does not satisfy K u = f for this t/a = 0.5 stack"))
 def test_hex20_layer_stack_matches_layered_exact_thick_plate():
     # t/a = 0.5: the mesh must resolve the four through-thickness plies, so the
     # old nx=3 / nz_per_ply=1 grid was under-resolved (-14.2 %); with four

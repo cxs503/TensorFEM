@@ -964,7 +964,9 @@ def layered_hex20_fem(laminate: Laminate, a: float, q0: float = 1.0, nx: int = 8
     free = np.nonzero(mask)[0]
     u = np.zeros(ndof)
     u[free] = spla.spsolve(K[free][:, free].tocsc(), forces[free])
-    residual = float(np.linalg.norm(K @ u - forces) / max(np.linalg.norm(forces), 1e-300))
+    # Constrained rows carry the support reactions. Only free rows are solved.
+    imbalance = (K @ u - forces)[free]
+    residual = float(np.linalg.norm(imbalance) / max(np.linalg.norm(forces[free]), 1e-300))
 
     # nodal stress recovery: average element stresses at shared nodes (batched)
     sig_sum = np.zeros((n_nodes, 6))
