@@ -25,22 +25,6 @@ dt_s = 0.01
 n_steps = int(t_end_s / dt_s)
 theta = 1.0
 
-def exact_T(x: torch.Tensor, t: float) -> torch.Tensor:
-    xi = torch.as_tensor(x, dtype=FLOAT, device=DEV)
-    steady = T1_K * (1.0 - xi / L_m)
-    transient = torch.zeros_like(xi)
-    for n in range(1, 2000):
-        term = (1.0 / n) * torch.sin(n * math.pi * xi / L_m) * \
-               math.exp(-alpha_m2_s * (n * math.pi / L_m) ** 2 * t)
-        transient = transient + term
-        # Even modes vanish at the probe (sin(n*pi/2)=0), so a bare
-        # ``abs(term) < eps`` break would truncate the series at n=2 and
-        # skip the significant n=3,5,... odd modes.  Only break once the
-        # series has genuinely converged (past the first few modes).
-        if n > 2 and torch.all(torch.abs(term) < 1e-14):
-            break
-    return steady - (2.0 * T1_K / math.pi) * transient
-
 # Load profile
 with open("artifacts/FEM-HEAT-TRANSIENT-1D/profile.json") as f:
     profile = json.load(f)

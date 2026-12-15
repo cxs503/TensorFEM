@@ -89,3 +89,11 @@ def test_fem_probe_within_two_percent_of_ref(run_mod):
     rel = abs(res["T_numeric"] - ref_value) / ref_value
     assert rel < ref["tolerance"]["rel_tol"], (
         f"FEM {res['T_numeric']!r} vs ref {ref_value!r} (rel {rel:.3e})")
+
+
+@pytest.mark.parametrize("t", [0.01, 0.5, 1.0, 1.01, 2.0])
+def test_early_reference_at_single_nodes(run_mod, t):
+    # A single nodal probe can annul every second or every fourth mode.
+    for x in (0.05, 0.25, 0.5, 0.75):
+        got = run_mod.exact_T(torch.tensor(x, dtype=FLOAT), t).item()
+        assert got == pytest.approx(_full_series(x, t, 1000), abs=1e-10)

@@ -31,7 +31,7 @@ from pathlib import Path
 import torch
 
 # Ensure the local src is on the path
-sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "src"))
+sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "src"))
 
 from tensorfem.thermal import ThermalModel, solve_transient_thermal
 
@@ -62,19 +62,23 @@ REL_TOL = 0.02
 def exact_T(x: torch.Tensor, t: float) -> torch.Tensor:
     """T(x,t) = T1(1-x/L) - (2T1/pi) sum_{n=1}^{inf} (1/n) sin(n pi x/L) exp(-alpha (n pi/L)^2 t)"""
     xi = torch.as_tensor(x, dtype=FLOAT, device=DEV)
-    steady = T1_K * (1.0 - xi / L_m)
+    if t < 0 or not math.isfinite(t):
+        raise ValueError("time must be finite and nonnegative")
+    if t == 0:
+        return torch.where(xi == 0, T1_K, 0.0).to(xi)
+    fourier = alpha_m2_s * t / L_m**2
+    if fourier <= 0.01:
+        # Image solution on [0,L]. The next image starts at 2L, so its
+        # erfc argument is at least 10 throughout this short-time branch.
+        scale = 2 * math.sqrt(alpha_m2_s * t)
+        return T1_K * (torch.erfc(xi / scale) - torch.erfc((2*L_m - xi) / scale))
+    decay = math.pi**2 * fourier
+    # The omitted coefficient sum is bounded by exp(-a*N²)/(2*a*N²).
+    modes = math.ceil(math.sqrt(36 / decay))
     transient = torch.zeros_like(xi)
-    for n in range(1, 2000):  # Sufficient terms for convergence
-        term = (1.0 / n) * torch.sin(n * math.pi * xi / L_m) * \
-               math.exp(-alpha_m2_s * (n * math.pi / L_m) ** 2 * t)
-        transient = transient + term
-        # Even modes vanish at the probe (sin(n*pi/2)=0), so a bare
-        # ``abs(term) < eps`` break would truncate the series at n=2 and
-        # skip the significant n=3,5,... odd modes.  Only break once the
-        # series has genuinely converged (past the first few modes).
-        if n > 2 and torch.all(torch.abs(term) < 1e-14):
-            break
-    return steady - (2.0 * T1_K / math.pi) * transient
+    for n in range(1, modes + 1):
+        transient += torch.sin(n * math.pi * xi / L_m) * (math.exp(-decay * n*n) / n)
+    return T1_K * (1 - xi / L_m - 2 * transient / math.pi)
 
 # ---------------------------------------------------------------------------
 # Mesh & Model
