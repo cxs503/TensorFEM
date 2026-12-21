@@ -10,6 +10,7 @@ Tests cover:
 
 All references are independent closed-form solutions or published data.
 """
+
 from __future__ import annotations
 
 import math
@@ -28,14 +29,12 @@ from tensorfem.vibration import (
     critical_frequency,
     abramson_wet_ratio,
     DryModalResult,
-    WetModalResult,
     FRFResult,
     RadiatedNoiseResult,
     EnergyBalanceResult,
     AbramsonWetRatio,
 )
-from tensorfem.plate_vibration import kirchhoff_angular_frequency, plate_rigidity
-from tensorfem.hydro_added_mass import wet_frequency_ratio, panel_added_mass_ratio
+from tensorfem.plate_vibration import kirchhoff_angular_frequency
 
 # Standard steel plate parameters
 STEEL = dict(
@@ -71,6 +70,7 @@ def _center_dof(elements_x: int, elements_y: int) -> int:
 # 1. Dry modal analysis vs Timoshenko-Mindlin theory
 # ===================================================================
 
+
 class TestDryModal:
     """Dry modal analysis verification against Timoshenko-Mindlin plate theory."""
 
@@ -83,7 +83,9 @@ class TestDryModal:
         f_analytical = _hz(omega_11)
         f_computed = float(result.frequencies_hz[0])
         err = _relative_error(f_computed, f_analytical)
-        assert err < 0.03, f"Mode 1: computed={f_computed:.2f} Hz, analytical={f_analytical:.2f} Hz, err={err:.4f}"
+        assert err < 0.03, (
+            f"Mode 1: computed={f_computed:.2f} Hz, analytical={f_analytical:.2f} Hz, err={err:.4f}"
+        )
 
     def test_three_modes_within_three_percent(self):
         """First 3 modes vs Timoshenko-Mindlin theory, all |err| < 3%."""
@@ -98,7 +100,7 @@ class TestDryModal:
             f_computed = float(result.frequencies_hz[i])
             err = _relative_error(f_computed, f_analytical)
             assert err < 0.03, (
-                f"Mode {i+1} ({m},{n}): computed={f_computed:.2f} Hz, "
+                f"Mode {i + 1} ({m},{n}): computed={f_computed:.2f} Hz, "
                 f"analytical={f_analytical:.2f} Hz, err={err:.4f}"
             )
 
@@ -128,7 +130,7 @@ class TestDryModal:
 
     def test_timoshenko_reduces_to_kirchhoff_for_thin_plate(self):
         """Timoshenko frequency approaches Kirchhoff for very thin plate."""
-        thin_steel = dict(**STEEL, thickness=0.001)
+        thin_steel = dict(STEEL, thickness=0.001)
         omega_tim = timoshenko_plate_angular_frequency(
             length=1.0, width=1.0, half_waves_x=1, half_waves_y=1, **thin_steel
         )
@@ -153,6 +155,7 @@ class TestDryModal:
 # 2. Wet modal analysis vs BEM analytical reference
 # ===================================================================
 
+
 class TestWetModal:
     """Wet modal analysis verification against BEM analytical reference."""
 
@@ -161,7 +164,7 @@ class TestWetModal:
         result = solve_wet_modal(12, 12, length=1.0, width=1.0, modes=3, **STEEL)
         for i in range(3):
             assert float(result.wet_frequencies_hz[i]) < float(result.dry_frequencies_hz[i]), (
-                f"Mode {i+1}: wet={result.wet_frequencies_hz[i]:.2f} >= dry={result.dry_frequencies_hz[i]:.2f}"
+                f"Mode {i + 1}: wet={result.wet_frequencies_hz[i]:.2f} >= dry={result.dry_frequencies_hz[i]:.2f}"
             )
 
     def test_wet_dry_ratio_positive(self):
@@ -169,7 +172,7 @@ class TestWetModal:
         result = solve_wet_modal(12, 12, length=1.0, width=1.0, modes=3, **STEEL)
         for i in range(3):
             ratio = float(result.frequency_ratios[i])
-            assert 0.0 < ratio < 1.0, f"Mode {i+1}: ratio={ratio}"
+            assert 0.0 < ratio < 1.0, f"Mode {i + 1}: ratio={ratio}"
 
     def test_wet_modal_vs_bem_analytical_within_five_percent(self):
         """Wet/dry ratio vs BEM analytical reference (1/sqrt(1+mu)) within 5%."""
@@ -179,16 +182,18 @@ class TestWetModal:
             analytical_ratio = result.analytical_ratios[i]
             err = _relative_error(computed_ratio, analytical_ratio)
             assert err < 0.05, (
-                f"Mode {i+1}: computed_ratio={computed_ratio:.4f}, "
+                f"Mode {i + 1}: computed_ratio={computed_ratio:.4f}, "
                 f"analytical_ratio={analytical_ratio:.4f}, err={err:.4f}"
             )
 
     def test_added_mass_increases_with_water_density(self):
         """Higher water density -> lower wet frequency."""
-        result_fresh = solve_wet_modal(10, 10, length=1.0, width=1.0, modes=1,
-                                       rho_water=1000.0, **STEEL)
-        result_salt = solve_wet_modal(10, 10, length=1.0, width=1.0, modes=1,
-                                      rho_water=1025.0, **STEEL)
+        result_fresh = solve_wet_modal(
+            10, 10, length=1.0, width=1.0, modes=1, rho_water=1000.0, **STEEL
+        )
+        result_salt = solve_wet_modal(
+            10, 10, length=1.0, width=1.0, modes=1, rho_water=1025.0, **STEEL
+        )
         assert float(result_salt.wet_frequencies_hz[0]) < float(result_fresh.wet_frequencies_hz[0])
 
     def test_abramson_wet_ratio_reasonable(self):
@@ -208,6 +213,7 @@ class TestWetModal:
 # ===================================================================
 # 3. Radiation efficiency vs Leppington (1982)
 # ===================================================================
+
 
 class TestRadiationEfficiency:
     """Radiation efficiency verification against Leppington (1982)."""
@@ -267,6 +273,7 @@ class TestRadiationEfficiency:
 # 4. FRF and VAL
 # ===================================================================
 
+
 class TestFRF:
     """Frequency response function verification."""
 
@@ -275,19 +282,27 @@ class TestFRF:
         dry = solve_dry_modal(12, 12, length=1.0, width=1.0, modes=3, **STEEL)
         f1 = float(dry.frequencies_hz[0])
         dof = _center_dof(12, 12)
-        frf = compute_frf(dry, freq_min=f1 * 0.5, freq_max=f1 * 1.5, n_points=200,
-                          response_dof=dof)
+        frf = compute_frf(dry, freq_min=f1 * 0.5, freq_max=f1 * 1.5, n_points=200, response_dof=dof)
         peak_idx = torch.argmax(frf.frf_magnitude)
         peak_freq = float(frf.frequencies_hz[peak_idx])
-        assert _relative_error(peak_freq, f1) < 0.1, f"Peak at {peak_freq:.1f} Hz, expected ~{f1:.1f} Hz"
+        assert _relative_error(peak_freq, f1) < 0.1, (
+            f"Peak at {peak_freq:.1f} Hz, expected ~{f1:.1f} Hz"
+        )
 
     def test_val_positive_at_resonance(self):
         """VAL is positive (above reference) at resonance."""
         dry = solve_dry_modal(12, 12, length=1.0, width=1.0, modes=3, **STEEL)
         f1 = float(dry.frequencies_hz[0])
         dof = _center_dof(12, 12)
-        frf = compute_frf(dry, freq_min=f1 * 0.5, freq_max=f1 * 1.5, n_points=100,
-                          excitation_force=1000.0, excitation_freq=f1, response_dof=dof)
+        frf = compute_frf(
+            dry,
+            freq_min=f1 * 0.5,
+            freq_max=f1 * 1.5,
+            n_points=100,
+            excitation_force=1000.0,
+            excitation_freq=f1,
+            response_dof=dof,
+        )
         peak_val = float(torch.max(frf.val_db))
         assert peak_val > 0, f"VAL at resonance = {peak_val:.1f} dB"
 
@@ -308,6 +323,7 @@ class TestFRF:
 # 5. Energy balance
 # ===================================================================
 
+
 class TestEnergyBalance:
     """Energy balance verification."""
 
@@ -316,13 +332,19 @@ class TestEnergyBalance:
         dry = solve_dry_modal(10, 10, length=1.0, width=1.0, modes=3, **STEEL)
         wet = solve_wet_modal(10, 10, length=1.0, width=1.0, modes=3, **STEEL)
         dof = _center_dof(10, 10)
-        frf = compute_frf(dry, freq_min=10.0, freq_max=200.0, n_points=100,
-                          damping_ratio=0.02, response_dof=dof)
+        frf = compute_frf(
+            dry, freq_min=10.0, freq_max=200.0, n_points=100, damping_ratio=0.02, response_dof=dof
+        )
         noise = compute_radiated_noise(wet, frf, length=1.0, width=1.0, **STEEL, **WATER)
         balance = check_energy_balance(
-            frf, noise, damping_ratio=0.02,
-            density=STEEL["density"], thickness=STEEL["thickness"],
-            length=1.0, width=1.0, tolerance=1.0,
+            frf,
+            noise,
+            damping_ratio=0.02,
+            density=STEEL["density"],
+            thickness=STEEL["thickness"],
+            length=1.0,
+            width=1.0,
+            tolerance=1.0,
         )
         assert isinstance(balance, EnergyBalanceResult)
         assert balance.input_power >= 0
@@ -335,28 +357,47 @@ class TestEnergyBalance:
 # 6. Input validation
 # ===================================================================
 
+
 class TestInputValidation:
     """Input validation tests."""
 
     def test_timoshenko_rejects_negative_thickness(self):
         with pytest.raises(ValueError):
             timoshenko_plate_angular_frequency(
-                length=1.0, width=1.0, density=7850.0, young=200.0e9,
-                poisson=0.3, thickness=-0.01, half_waves_x=1, half_waves_y=1,
+                length=1.0,
+                width=1.0,
+                density=7850.0,
+                young=200.0e9,
+                poisson=0.3,
+                thickness=-0.01,
+                half_waves_x=1,
+                half_waves_y=1,
             )
 
     def test_timoshenko_rejects_invalid_poisson(self):
         with pytest.raises(ValueError):
             timoshenko_plate_angular_frequency(
-                length=1.0, width=1.0, density=7850.0, young=200.0e9,
-                poisson=0.5, thickness=0.01, half_waves_x=1, half_waves_y=1,
+                length=1.0,
+                width=1.0,
+                density=7850.0,
+                young=200.0e9,
+                poisson=0.5,
+                thickness=0.01,
+                half_waves_x=1,
+                half_waves_y=1,
             )
 
     def test_timoshenko_rejects_zero_mode(self):
         with pytest.raises(ValueError):
             timoshenko_plate_angular_frequency(
-                length=1.0, width=1.0, density=7850.0, young=200.0e9,
-                poisson=0.3, thickness=0.01, half_waves_x=0, half_waves_y=1,
+                length=1.0,
+                width=1.0,
+                density=7850.0,
+                young=200.0e9,
+                poisson=0.3,
+                thickness=0.01,
+                half_waves_x=0,
+                half_waves_y=1,
             )
 
     def test_abramson_rejects_negative_aspect(self):

@@ -1,18 +1,24 @@
 #!/usr/bin/env python3
 """Post F01 verification report."""
+
 import json
 import os
 import urllib.request
 
 # Get token
-url = 'http://127.0.0.1:8010/api/v1/auth/login'
-data = json.dumps({'username': 'eco_admin', 'password': 'EcoTest!2026pass'}).encode()
-req = urllib.request.Request(url, data=data, headers={'Content-Type': 'application/json'})
+url = "http://127.0.0.1:8010/api/v1/auth/login"
+data = json.dumps(
+    {
+        "username": os.environ["OPERATOR_USER"],
+        "password": os.environ["OPERATOR_PASS"],
+    }
+).encode()
+req = urllib.request.Request(url, data=data, headers={"Content-Type": "application/json"})
 resp = urllib.request.urlopen(req)
-token = json.loads(resp.read())['access_token']
+token = json.loads(resp.read())["access_token"]
 
 # Read markdown report
-with open('docs/m31467/f01_winkler_plate_verification.md') as f:
+with open("docs/m31467/f01_winkler_plate_verification.md") as f:
     markdown = f.read()
 
 # Build report
@@ -23,20 +29,21 @@ report = {
     "mission_id": 31467,
     "tags": ["F01", "Winkler", "plate", "verification", "REAL", "TensorFEM"],
     "markdown": markdown,
-    "figures": []
+    "figures": [],
 }
 
 # Post report
 report_url = f"{os.environ['TENSOR_API_BASE']}/tensor/reports"
-report_json = json.dumps(report).encode('utf-8')
-req = urllib.request.Request(report_url, data=report_json, headers={
-    'Authorization': f'Bearer {token}',
-    'Content-Type': 'application/json'
-})
+report_json = json.dumps(report).encode("utf-8")
+req = urllib.request.Request(
+    report_url,
+    data=report_json,
+    headers={"Authorization": f"Bearer {token}", "Content-Type": "application/json"},
+)
 
 try:
     with urllib.request.urlopen(req) as response:
-        result = json.loads(response.read().decode('utf-8'))
+        result = json.loads(response.read().decode("utf-8"))
         print(f"Report posted successfully. ID: {result.get('id')}")
 except urllib.error.HTTPError as e:
     print(f"HTTP Error: {e.code} - {e.read().decode('utf-8')}")
