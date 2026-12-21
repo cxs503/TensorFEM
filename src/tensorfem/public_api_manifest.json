@@ -281,6 +281,13 @@
       "stability": "stable"
     },
     {
+      "introduced": "0.45.0",
+      "module": "tensorfem.thermal",
+      "name": "ThermalHarmonicResult",
+      "object": "ThermalHarmonicResult",
+      "stability": "experimental"
+    },
+    {
       "introduced": "0.3.0",
       "module": "tensorfem.thermal",
       "name": "ThermalTransientResult",
@@ -295,11 +302,228 @@
       "stability": "stable"
     },
     {
+      "introduced": "0.45.0",
+      "module": "tensorfem.thermal",
+      "name": "apply_thermal_temperature_jump",
+      "object": "apply_thermal_temperature_jump",
+      "stability": "experimental"
+    },
+    {
+      "introduced": "0.45.0",
+      "module": "tensorfem.thermal",
+      "name": "thermal_element_edge_power",
+      "object": "thermal_element_edge_power",
+      "stability": "experimental"
+    },
+    {
+      "introduced": "0.45.0",
+      "module": "tensorfem.thermal",
+      "name": "thermal_contact_pair_power",
+      "object": "thermal_contact_pair_power",
+      "stability": "experimental"
+    },
+    {
+      "introduced": "0.45.0",
+      "module": "tensorfem.thermal",
+      "name": "thermal_contact_pair_harmonic_cycle_heat",
+      "object": "thermal_contact_pair_harmonic_cycle_heat",
+      "stability": "experimental"
+    },
+    {
+      "introduced": "0.45.0",
+      "module": "tensorfem.thermal",
+      "name": "thermal_contact_pair_harmonic_cycle_duration",
+      "object": "thermal_contact_pair_harmonic_cycle_duration",
+      "stability": "experimental"
+    },
+    {
+      "introduced": "0.45.0",
+      "module": "tensorfem.thermal",
+      "name": "thermal_contact_pair_harmonic_reversal_times",
+      "object": "thermal_contact_pair_harmonic_reversal_times",
+      "stability": "experimental"
+    },
+    {
+      "introduced": "0.45.0",
+      "module": "tensorfem.thermal",
+      "name": "thermal_contact_pair_heat_steps",
+      "object": "thermal_contact_pair_heat_steps",
+      "stability": "experimental"
+    },
+    {
+      "introduced": "0.45.0",
+      "module": "tensorfem.thermal",
+      "name": "thermal_contact_pair_directional_heat",
+      "object": "thermal_contact_pair_directional_heat",
+      "stability": "experimental"
+    },
+    {
+      "introduced": "0.45.0",
+      "module": "tensorfem.thermal",
+      "name": "thermal_contact_pair_directional_duration",
+      "object": "thermal_contact_pair_directional_duration",
+      "stability": "experimental"
+    },
+    {
+      "introduced": "0.45.0",
+      "module": "tensorfem.thermal",
+      "name": "thermal_contact_edge_power",
+      "object": "thermal_contact_edge_power",
+      "stability": "experimental"
+    },
+    {
+      "introduced": "0.45.0",
+      "module": "tensorfem.thermal",
+      "name": "thermal_contact_edge_directional_power",
+      "object": "thermal_contact_edge_directional_power",
+      "stability": "experimental"
+    },
+    {
+      "introduced": "0.45.0",
+      "module": "tensorfem.thermal",
+      "name": "thermal_contact_edge_directional_heat",
+      "object": "thermal_contact_edge_directional_heat",
+      "stability": "experimental"
+    },
+    {
+      "introduced": "0.45.0",
+      "module": "tensorfem.thermal",
+      "name": "thermal_contact_edge_harmonic_cycle_heat",
+      "object": "thermal_contact_edge_harmonic_cycle_heat",
+      "stability": "experimental"
+    },
+    {
+      "introduced": "0.45.0",
+      "module": "tensorfem.thermal",
+      "name": "thermal_contact_edge_biased_cycle_heat",
+      "object": "thermal_contact_edge_biased_cycle_heat",
+      "stability": "experimental"
+    },
+    {
+      "introduced": "0.45.0",
+      "module": "tensorfem.thermal",
+      "name": "thermal_contact_edge_line_power_density",
+      "object": "thermal_contact_edge_line_power_density",
+      "stability": "experimental"
+    },
+    {
+      "introduced": "0.45.0",
+      "module": "tensorfem.thermal",
+      "name": "thermal_contact_edge_entropy_production_density",
+      "object": "thermal_contact_edge_entropy_production_density",
+      "stability": "experimental"
+    },
+    {
+      "introduced": "0.45.0",
+      "module": "tensorfem.thermal",
+      "name": "thermal_contact_edge_entropy_production",
+      "object": "thermal_contact_edge_entropy_production",
+      "stability": "experimental"
+    },
+    {
+      "introduced": "0.45.0",
+      "module": "tensorfem.thermal",
+      "name": "thermal_contact_edge_entropy_steps",
+      "object": "thermal_contact_edge_entropy_steps",
+      "stability": "experimental"
+    },
+    {
+      "introduced": "0.45.0",
+      "module": "tensorfem.thermal",
+      "name": "thermal_contact_edge_heat_steps",
+      "object": "thermal_contact_edge_heat_steps",
+      "stability": "experimental"
+    },
+    {
+      "introduced": "0.45.0",
+      "module": "tensorfem.thermal",
+      "name": "thermal_contact_edge_low_frequency_power",
+      "object": "thermal_contact_edge_low_frequency_power",
+      "stability": "experimental"
+    },
+    {
+      "introduced": "0.45.0",
+      "module": "tensorfem.thermal",
+      "name": "recover_linear_edge_flux",
+      "object": "recover_linear_edge_flux",
+      "stability": "experimental"
+    },
+    {
+      "introduced": "0.45.0",
+      "module": "tensorfem.thermal",
+      "name": "recover_q4_boundary_power",
+      "object": "recover_q4_boundary_power",
+      "stability": "experimental"
+    },
+    {
+      "introduced": "0.45.0",
+      "module": "tensorfem.thermal",
+      "name": "recover_q4_patch_boundary_power",
+      "object": "recover_q4_patch_boundary_power",
+      "stability": "experimental"
+    },
+    {
+      "introduced": "0.45.0",
+      "module": "tensorfem.thermal",
+      "name": "thermal_element_nodal_power",
+      "object": "thermal_element_nodal_power",
+      "stability": "experimental"
+    },
+    {
+      "introduced": "0.45.0",
+      "module": "tensorfem.thermal",
+      "name": "thermal_element_nodal_heat_steps",
+      "object": "thermal_element_nodal_heat_steps",
+      "stability": "experimental"
+    },
+    {
+      "introduced": "0.45.0",
+      "module": "tensorfem.thermal",
+      "name": "thermal_element_section_power",
+      "object": "thermal_element_section_power",
+      "stability": "experimental"
+    },
+    {
+      "introduced": "0.45.0",
+      "module": "tensorfem.thermal",
+      "name": "thermal_element_flux",
+      "object": "thermal_element_flux",
+      "stability": "experimental"
+    },
+    {
+      "introduced": "0.45.0",
+      "module": "tensorfem.thermal",
+      "name": "thermal_volume_mean_flux",
+      "object": "thermal_volume_mean_flux",
+      "stability": "experimental"
+    },
+    {
+      "introduced": "0.45.0",
+      "module": "tensorfem.thermal",
+      "name": "thermal_volume_mean_heat_steps",
+      "object": "thermal_volume_mean_heat_steps",
+      "stability": "experimental"
+    },
+    {
       "introduced": "0.3.0",
       "module": "tensorfem.thermal",
       "name": "solve_steady_thermal",
       "object": "solve_steady_thermal",
       "stability": "stable"
+    },
+    {
+      "introduced": "0.45.0",
+      "module": "tensorfem.thermal",
+      "name": "solve_harmonic_thermal",
+      "object": "solve_harmonic_thermal",
+      "stability": "experimental"
+    },
+    {
+      "introduced": "0.45.0",
+      "module": "tensorfem.thermal",
+      "name": "solve_low_frequency_thermal",
+      "object": "solve_low_frequency_thermal",
+      "stability": "experimental"
     },
     {
       "introduced": "0.3.0",
