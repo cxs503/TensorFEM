@@ -5,7 +5,7 @@ build-backend = "setuptools.build_meta"
 [project]
 name = "tensorfem"
 version = "0.45.0"
-description = "Differentiable structural finite element analysis with PyTorch"
+description = "Differentiable structural and incompressible flow finite elements with PyTorch"
 readme = "README.md"
 requires-python = ">=3.11"
 license = "Apache-2.0"
@@ -14,6 +14,7 @@ authors = [{name = "TensorFEM Contributors"}]
 dependencies = ["torch>=2.1"]
 
 [project.optional-dependencies]
+flow = ["scipy>=1.11"]
 # scipy is a declared dev dependency because the cylindrical shell buckling
 # qualification (tensorfem.cylindrical_shell_buckling) assembles its
 # generalised eigenproblem with scipy.sparse and its tests exercise that

@@ -13,7 +13,7 @@ analytical or recognized benchmark evidence.
 
 ## Role as a programmable scientific instrument
 
-Within the Agent-first science factory, TensorFEM is the **specialist finite-element instrument** for structural and solid mechanics research. It owns discretization, mechanics kernels, and solver-specific verification. TensorPhysics coordinates research workflows and coupling; TensorPlatform manages governed artifacts, datasets, lineage, and research records.
+Within the Agent-first science factory, TensorFEM is the **specialist finite-element instrument** for structural mechanics and body-fitted flow research. It owns discretization, mechanics kernels, and solver-specific verification. TensorPhysics coordinates research workflows and coupling; TensorPlatform manages governed artifacts, datasets, lineage, and research records.
 
 Agents may propose parameters and experiments, but accepted evidence must come from reproducible runs and independent checks. Analytical solutions, recognized benchmarks, mesh sensitivity, and clearly stated model limitations remain part of the solver contract. A successful run or coupled fixture alone does not qualify an engineering prediction.
 
@@ -21,9 +21,16 @@ Agents may propose parameters and experiments, but accepted evidence must come f
 
 ## Role in the Tensor ecosystem
 
-TensorFEM is the specialist **finite-element and structural mechanics solver**. It owns structural discretization, mechanics kernels, and solver-specific verification. TensorPhysics coordinates it with TensorDEM, TensorLBM, and TensorFVM through explicit workflow and field-exchange contracts; TensorPlatform provides shared data, experiment, and model services.
+TensorFEM is the specialist **finite-element and structural mechanics solver**. It owns structural and incompressible-flow discretization, mechanics kernels, and solver-specific verification. TensorPhysics coordinates it with TensorDEM, TensorLBM, and TensorFVM through explicit workflow and field-exchange contracts; TensorPlatform provides shared data, experiment, and model services.
 
 For the icebreaker workflow, FEM can represent hull/structure response and support structural loads, while DEM represents particulate ice, bonds, contact, and fracture. Coupling must document units, sign conventions, geometry mapping, time advancement, conservation, and acceptance criteria. A runnable coupled fixture demonstrates interface behavior, not automatically a validated physical prediction.
+
+## Body-fitted incompressible flow
+
+The [flow module](docs/flow.md) adds PyTorch Q2/Q1 Navier–Stokes elements,
+implicit gradients, transient ALE motion, and two-way coupling to a flexible
+panel. It is an experimental solver with separate verification cases. The
+existing FSI3D ice prototype and benchmark registry retain their own status.
 
 ## Published benchmark report scope
 
