@@ -62,17 +62,20 @@ def main() -> None:
         "--max-adjoint", type=int, default=50, help="body-force-inversion adjoint-iteration budget"
     )
     parser.add_argument(
-        "--online-refs", action="store_true",
+        "--online-refs",
+        action="store_true",
         help="lbm-ref-verify: resolve every DOI through Crossref (network)",
     )
     parser.add_argument(
-        "--no-bench", action="store_true",
+        "--no-bench",
+        action="store_true",
         help="lbm-ref-verify: citation audit only, skip the forcing benchmark",
     )
     parser.add_argument("--nx", type=int, default=20, help="body-force-inversion mesh nx")
     parser.add_argument("--ny", type=int, default=10, help="body-force-inversion mesh ny")
     parser.add_argument(
-        "--check", action="store_true",
+        "--check",
+        action="store_true",
         help="tk-ontology: compile + validate without writing artefacts",
     )
     args = parser.parse_args()
@@ -98,24 +101,19 @@ def main() -> None:
         )
         from .capability_registry import (
             dump_capabilities,
-            classify_triad,
             assert_two_mode_agreement,
         )
+
         _reg_import = dump_capabilities("import")
         _reg_ast = dump_capabilities("ast")
         assert_two_mode_agreement()
         _triad = {
-            "mature": [
-                c["id"] for c in _reg_import["capabilities"]
-                if c["maturity"] == "mature"
-            ],
+            "mature": [c["id"] for c in _reg_import["capabilities"] if c["maturity"] == "mature"],
             "developing": [
-                c["id"] for c in _reg_import["capabilities"]
-                if c["maturity"] == "developing"
+                c["id"] for c in _reg_import["capabilities"] if c["maturity"] == "developing"
             ],
             "undeveloped": [
-                c["id"] for c in _reg_import["capabilities"]
-                if c["maturity"] == "undeveloped"
+                c["id"] for c in _reg_import["capabilities"] if c["maturity"] == "undeveloped"
             ],
         }
         _contracts = {
@@ -381,9 +379,7 @@ def main() -> None:
         from .inverse_cases import identify
 
         outcome = identify(args.case, seed=args.seed, starts=args.starts)
-        directory = args.output or (
-            args.runs / "inverse-identify" / f"{args.case}-seed{args.seed}"
-        )
+        directory = args.output or (args.runs / "inverse-identify" / f"{args.case}-seed{args.seed}")
         paths = outcome["run"].write(directory)
         row = dict(outcome["row"])
         row["artifacts"] = paths
@@ -398,8 +394,7 @@ def main() -> None:
         from .lbm_references import audit_source, WITHDRAWN_DOIS
         from .lbm_forcing import benchmark_passed, poiseuille_benchmark
 
-        sources = ("src/tensorfem/lbm_cavity_diff.py",
-                   "src/tensorfem/lbm_channel2d.py")
+        sources = ("src/tensorfem/lbm_cavity_diff.py", "src/tensorfem/lbm_channel2d.py")
         report = {"anchor_slug": "JOUR-DIFFLBM-REF-VERIFY", "sources": {}}
         passed = True
         for src in sources:
@@ -410,9 +405,12 @@ def main() -> None:
             passed = passed and ok
         report["withdrawn_dois"] = sorted(WITHDRAWN_DOIS)
         if not args.no_bench:
-            bench = poiseuille_benchmark(resolutions=(10, 18), tau_sweep=(),
-                                         guo_only_resolutions=(),
-                                         include_production=False)
+            bench = poiseuille_benchmark(
+                resolutions=(10, 18),
+                tau_sweep=(),
+                guo_only_resolutions=(),
+                include_production=False,
+            )
             bench["gate"]["passed"] = benchmark_passed(bench)
             report["forcing"] = bench
             passed = passed and bench["gate"]["passed"]
@@ -474,35 +472,33 @@ def main() -> None:
             check_problem_library,
             ice_task_board,
         )
-        import json
-        import os
-        
+
         out_dir = Path("artifacts/ice_research_bench")
         out_dir.mkdir(parents=True, exist_ok=True)
-        
+
         # Problem library check
         check = check_problem_library()
         print("Problem library check:", json.dumps(check, indent=2))
-        
+
         # Demo 1: pressure-area law
         p1 = out_dir / "pressure_area.png"
         d1 = demo_ice_pressure_area(out_png=str(p1))
         print("Demo 1 (pressure-area):", json.dumps(d1, indent=2))
-        
+
         # Demo 2: flexural limit
         p2 = out_dir / "flexural_limit.png"
         d2 = demo_ice_plate_flexural_limit(out_png=str(p2))
         print("Demo 2 (flexural limit):", json.dumps(d2, indent=2))
-        
+
         # Task board
         board = ice_task_board()
         print("Task board:", json.dumps(board["check"], indent=2))
-        
+
         # Verdict
         all_passed = check["passed"] and d1["all_passed"] and d2["all_passed"]
         print(f"Overall verdict: {'PASS' if all_passed else 'FAIL'}")
         raise SystemExit(0 if all_passed else 1)
-    
+
     if args.command == "benchmark":
         result = run_single_bar()
         print(json.dumps(result.__dict__, indent=2))
