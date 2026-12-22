@@ -532,7 +532,7 @@ def elastic_solve(problem: MembraneProblem, fext: Tensor | None = None,
     free = _free_mask(problem, idx)
     f = torch.zeros(ndof, dtype=dtype) if fext is None else fext.to(dtype)
     if bool(free.any()):
-        u[free] = torch.linalg.solve(stiffness[free][:, free], f[free])
+        u[free] = torch.linalg.solve(stiffness[free][:, free], (f - stiffness @ u)[free])
     fint = stiffness @ u
     strain = torch.einsum("egij,ej->egi", kin.b, u[problem.element_dofs])
     stress = torch.einsum("egkl,egl->egk", c[None, None].expand(problem.n_elements, 4, 3, 3),
