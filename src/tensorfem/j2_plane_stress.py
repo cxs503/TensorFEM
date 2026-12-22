@@ -387,15 +387,20 @@ def q4_kinematics(nodes: Tensor, elements: Tensor, thickness: float) -> Q4Kinema
     if elements.ndim != 2 or elements.shape[1] != 4:
         raise ValueError("Q4 connectivity must be (E, 4)")
     x = nodes[elements]
-    dndnat = torch.empty((4, 4, 2), dtype=nodes.dtype, device=nodes.device)
-    for g, (xi, eta) in enumerate(_GAUSS_NAT):
+    dndnat = torch.empty((8, 4, 2), dtype=nodes.dtype, device=nodes.device)
+    for g, (xi, eta) in enumerate(_GAUSS_NAT + _NODE_NAT):
         for i, (xn, en) in enumerate(_NODE_NAT):
             dndnat[g, i, 0] = 0.25 * xn * (1.0 + eta * en)
             dndnat[g, i, 1] = 0.25 * en * (1.0 + xi * xn)
     jac = torch.einsum("gnj,eni->egij", dndnat, x)
     det = torch.linalg.det(jac)
+    if not bool(torch.isfinite(det).all()):
+        raise ValueError("non-finite Jacobian: check element geometry")
     if bool((det <= 0.0).any()):
         raise ValueError("non-positive Jacobian: check element node ordering")
+    # Corner checks certify the affine determinant on the entire parent square.
+    # Keep the original four Gauss points for integration.
+    jac, det, dndnat = jac[:, :4], det[:, :4], dndnat[:4]
     inv = torch.linalg.inv(jac)
     dndx = torch.einsum("egji,gnj->egni", inv, dndnat)
     b = torch.zeros((elements.shape[0], 4, 3, 8), dtype=nodes.dtype, device=nodes.device)
