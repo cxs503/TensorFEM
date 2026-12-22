@@ -270,6 +270,12 @@ from .ice_plate_flexural_limit import (
     characteristic_moment_per_load, solve_circular_patch,
     first_crack_load, failure_mode, nevel_moment_applicability,
 )
+from .ice_sheet_thermal_cracking import (
+    IceSheetConfig, restrained_biaxial_stress, free_sheet_harmonic_is_stress_free,
+    solve_ice_sheet_temperature, solve_ice_sheet_thermal_stress,
+    uniform_temperature_bc, harmonic_temperature_bc, linear_temperature_bc,
+    biaxial_restraint_dofs, edge_restraint_dofs, run_validation,
+)
 __version__ = "0.45.0"
 __all__ = [
     "TrussModel", "StaticResult", "solve_linear_static",
@@ -287,6 +293,14 @@ __all__ = [
     "save_checkpoint", "load_checkpoint",
     "ThermalModel", "ThermalHarmonicResult", "ThermalTransientResult", "ThermoelasticBarResult",
     "apply_thermal_temperature_jump", "thermal_element_edge_power", "thermal_contact_pair_power", "thermal_contact_pair_harmonic_cycle_heat", "thermal_contact_pair_harmonic_cycle_duration", "thermal_contact_pair_harmonic_reversal_times", "thermal_contact_pair_heat_steps", "thermal_contact_pair_directional_heat", "thermal_contact_pair_directional_duration", "thermal_contact_edge_power", "thermal_contact_edge_directional_power", "thermal_contact_edge_directional_heat", "thermal_contact_edge_harmonic_cycle_heat", "thermal_contact_edge_biased_cycle_heat", "thermal_contact_edge_line_power_density", "thermal_contact_edge_entropy_production_density", "thermal_contact_edge_entropy_production", "thermal_contact_edge_entropy_steps", "thermal_contact_edge_heat_steps", "thermal_contact_edge_low_frequency_power", "recover_linear_edge_flux", "recover_q4_boundary_power", "recover_q4_patch_boundary_power", "thermal_element_nodal_power", "thermal_element_nodal_heat_steps", "thermal_element_section_power", "thermal_element_flux", "thermal_volume_mean_flux", "thermal_volume_mean_heat_steps", "solve_steady_thermal", "solve_harmonic_thermal", "solve_low_frequency_thermal", "solve_transient_thermal", "solve_thermoelastic_bar",
+    "IceSheetConfig", "restrained_biaxial_stress", "free_sheet_harmonic_is_stress_free",
+    "solve_ice_sheet_temperature", "solve_ice_sheet_thermal_stress",
+    "uniform_temperature_bc", "harmonic_temperature_bc", "linear_temperature_bc",
+    "biaxial_restraint_dofs", "edge_restraint_dofs", "run_validation",
+    "IceSheetConfig", "restrained_biaxial_stress", "free_sheet_harmonic_is_stress_free",
+    "solve_ice_sheet_temperature", "solve_ice_sheet_thermal_stress",
+    "uniform_temperature_bc", "harmonic_temperature_bc", "linear_temperature_bc",
+    "biaxial_restraint_dofs", "edge_restraint_dofs", "run_validation",
     "ExplicitResult", "central_difference", "critical_time_step",
     "Tet4J2Model", "PlasticSolidState", "solve_load_steps",
     "Tet10Model", "solve_tet10",
