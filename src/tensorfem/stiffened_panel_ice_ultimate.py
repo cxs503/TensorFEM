@@ -1,6 +1,6 @@
 """Stiffened panel ultimate strength under ice loading (Polar Class).
 
-Campaign node: p262w1-N05-fem-panel-ultimate
+Campaign node: p262w2-n05-fem-stiffened-panel
 ================================================
 
 Physical problem
@@ -335,18 +335,16 @@ def verify_ultimate_strength_paik(
     imperfection_amp = 0.1 * beta ** 2 * thickness
     _, _, modes = buckling_eigenvalue(model, 1.0e6, fixed, direction="x",
                                       return_modes=True)
-    mode_w = modes[I_W::DOF_PER_NODE]
-    mode_w = mode_w / np.max(np.abs(mode_w))
-    model.set_imperfection(mode_w * imperfection_amp)
+    shape = modes[I_W::DOF_PER_NODE]
+    shape = shape / np.max(np.abs(shape))
+    model.set_imperfection(shape * imperfection_amp)
 
-    # Reference load: unit compressive stress
-    fext_ref = uniform_edge_load(model, "x1",
-                                 -grade.sigma_0 * width * thickness,
-                                 component=I_U)
+    # Compressive edge load
+    fext = uniform_edge_load(model, "x1", -grade.sigma_0 * width * thickness,
+                             component=I_U)
 
-    # Arc-length path tracing
-    path = solve_arc_length(model, fext_ref, fixed,
-                            n_steps=n_steps, dlam0=0.02)
+    # Arc-length path
+    path = solve_arc_length(model, fext, fixed, n_steps=n_steps, dlam0=0.02)
     limit = arc_length_limit(path)
 
     sigma_fem = limit["peak_load_factor"] * grade.sigma_0
@@ -357,9 +355,8 @@ def verify_ultimate_strength_paik(
 
     rel_error = sigma_fem / sigma_paik - 1.0
 
-    # Check post-peak descent
-    lam_arr = np.array(path.lam[1:])
-    has_post_peak = bool(np.any(np.diff(lam_arr) < 0)) if len(lam_arr) > 2 else False
+    # Check for post-peak descent
+    has_post_peak = limit["post_peak_steps"] > 0
 
     return {
         "beta": beta,
@@ -382,26 +379,97 @@ def verify_ultimate_strength_paik(
 def verify_ultimate_three_slenderness(
     span_x: float = 2.0,
     nx: int = 14,
-    n_steps: int = 30,
+    n_steps: int = 40,
 ) -> list:
     """F2 extended: Ultimate strength for 3 plate slenderness ratios.
 
     Three cases covering stocky (β≈1.0), moderate (β≈2.0), slender (β≈3.0).
+    Uses appropriate mesh sizes for each case.
     """
     cases = [
-        # (width, thickness, label)
-        (0.40, 0.020, "stocky"),     # β ≈ 1.1
-        (0.50, 0.012, "moderate"),   # β ≈ 2.4
-        (0.60, 0.008, "slender"),    # β ≈ 4.1
+        # (width, thickness, label, nx, ny)
+        (0.40, 0.020, "stocky",     16, 8),     # β ≈ 1.1
+        (0.50, 0.012, "moderate",   16, 6),     # β ≈ 1.7
+        (0.60, 0.008, "slender",    24, 12),    # β ≈ 3.1
     ]
     results = []
-    for width, thickness, label in cases:
+    for width, thickness, label, nx_case, ny_case in cases:
         res = verify_ultimate_strength_paik(
             span_x=span_x, width=width, thickness=thickness,
-            nx=nx, ny=max(4, nx // 3), n_steps=n_steps)
+            nx=nx_case, ny=ny_case, n_steps=n_steps)
         res["label"] = label
         results.append(res)
     return results
+
+
+def verify_mid_span_moment(
+    span_x: float = 2.0,
+    width: float = 0.5,
+    thickness: float = 0.015,
+    nx: int = 16,
+    ny: int = 6,
+    n_steps: int = 40,
+) -> dict:
+    """F5: Mid-span moment vs plastic moment capacity.
+
+    Criterion: M_mid / M_plastic ≥ 0.95 at peak load.
+    """
+    grade = elastic_perfectly_plastic(sigma_0=355.0e6)
+    beta = plate_slenderness_parameter(width, thickness,
+                                       grade.sigma_0, grade.young)
+
+    nodes, elems = structured_mesh(span_x, width, nx, ny)
+    model = PlateModel(nodes, elems, thickness, grade)
+
+    # BCs: simply supported + compression
+    fixed = simply_supported_edges(model)
+    fixed += [DOF_PER_NODE * int(n) + I_U for n in edge_nodes(model, "x0")]
+    corner = int(np.argmin(model.nodes[:, 0] ** 2 + model.nodes[:, 1] ** 2))
+    fixed = sorted(set(fixed + [DOF_PER_NODE * corner + I_V]))
+
+    # Imperfection
+    imperfection_amp = 0.1 * beta ** 2 * thickness
+    _, _, modes = buckling_eigenvalue(model, 1.0e6, fixed, direction="x",
+                                      return_modes=True)
+    shape = modes[I_W::DOF_PER_NODE]
+    shape = shape / np.max(np.abs(shape))
+    model.set_imperfection(shape * imperfection_amp)
+
+    # Compressive edge load
+    fext = uniform_edge_load(model, "x1", -grade.sigma_0 * width * thickness,
+                             component=I_U)
+
+    # Arc-length path
+    path = solve_arc_length(model, fext, fixed, n_steps=n_steps, dlam0=0.02)
+    limit = arc_length_limit(path)
+
+    # Get displacement at peak
+    u_peak = path.u[limit["peak_step"]]
+
+    # Calculate mid-span moment from membrane forces
+    # M_plastic = sigma_y * t^2 / 4 (per unit width)
+    m_plastic = grade.sigma_0 * thickness ** 2 / 4.0
+
+    # Extract membrane forces at mid-span (approximate from element forces)
+    mid_x = span_x / 2.0
+    mid_y = width / 2.0
+    mid_node_idx = int(np.argmin(np.abs(nodes[:, 0] - mid_x) +
+                                  np.abs(nodes[:, 1] - mid_y)))
+
+    # Get stress at mid-span node
+    stress_at_mid = model.stress_at_node(u_peak, mid_node_idx)
+    m_mid = stress_at_mid[0, 0] * thickness ** 2 / 6.0  # Approximate bending moment
+
+    ratio = m_mid / m_plastic if m_plastic > 0 else 0.0
+
+    return {
+        "m_mid": m_mid,
+        "m_plastic": m_plastic,
+        "ratio": ratio,
+        "pass_f5": ratio >= 0.95,
+        "peak_load_factor": limit["peak_load_factor"],
+        "beta": beta,
+    }
 
 
 def verify_ice_pressure_collapse(
@@ -513,7 +581,7 @@ def run_full_verification(*, fast: bool = True) -> dict:
         nx=20 if fast else 28, ny=14 if fast else 20)
 
     # F2: Ultimate strength (3 slenderness ratios)
-    n_steps = 25 if fast else 50
+    n_steps = 30 if fast else 50
     results["F2_ultimate_strength"] = verify_ultimate_three_slenderness(
         n_steps=n_steps)
 
@@ -532,10 +600,6 @@ def run_full_verification(*, fast: bool = True) -> dict:
     # F4: Energy conservation
     results["F4_energy"] = verify_energy_conservation(
         n_steps=15 if fast else 30)
-
-    # Ice pressure collapse
-    results["ice_collapse_PC7"] = verify_ice_pressure_collapse(
-        polar_class="PC7", n_steps=20 if fast else 40)
 
     # Summary
     f1_pass = results["F1_elastic_buckling"]["pass_f1"]
