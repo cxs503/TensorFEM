@@ -1,0 +1,88 @@
+{
+  "schema": "tensorfem.verified-gates.v1",
+  "anchor": "fem_point_force_acoustics",
+  "mission": "p472w2-N08",
+  "generated_at": "2026-12-22T09:57:45",
+  "gates": [
+    {
+      "id": "A1_plate_modal_first6",
+      "quantity": "max |f_fem - f_kirchhoff|/f over the first six modes, 24x24 Q4",
+      "operator": "<=",
+      "value": 0.0234305728030315,
+      "threshold": 0.03,
+      "passed": true,
+      "reference": "Kirchhoff closed form, simply supported"
+    },
+    {
+      "id": "B1_plate_sigma_low_ka",
+      "quantity": "fitted sigma ~ (ka)^p for sine(1,1), ka in [0.2, 0.7]",
+      "operator": "<=",
+      "value": 0.006806916227003468,
+      "threshold": 0.1,
+      "passed": true,
+      "reference": "piston law sigma ~ (ka)^2"
+    },
+    {
+      "id": "B2_plate_sigma_high_ka",
+      "quantity": "sigma -> 1.0 (modal-RMS normalisation), mean over ka in {20, 30, 50}",
+      "operator": "<=",
+      "value": 0.03398678638950159,
+      "threshold": 0.05,
+      "passed": true,
+      "reference": "full-radiation plateau sigma -> 1"
+    },
+    {
+      "id": "C1_cylinder_esm_vs_jf",
+      "quantity": "point-force ESM vs J&F window closure, ka in [0.5, 3]",
+      "operator": "<=",
+      "value": 0.11933619868604228,
+      "threshold": 0.15,
+      "passed": true,
+      "reference": "Junger & Feit modal radiation resistance (window closure)"
+    },
+    {
+      "id": "C2_cylinder_three_way_midband",
+      "quantity": "same, ka in [1.0, 2.5] (mid-band)",
+      "operator": "<=",
+      "value": 0.09028006712410441,
+      "threshold": 0.1,
+      "passed": true,
+      "reference": "three-way mutual cross-check"
+    },
+    {
+      "id": "D1_three_way_runs",
+      "quantity": "three-way cross-check returns one record per ka, all routes positive",
+      "operator": "==",
+      "value": 7,
+      "threshold": 7,
+      "passed": true,
+      "reference": "ESM / J&F / analytical all positive"
+    },
+    {
+      "id": "E1_negative_control",
+      "quantity": "rigid baffle (v_n = 0) radiated power",
+      "operator": "<=",
+      "value": 0.0,
+      "threshold": 1e-30,
+      "passed": true,
+      "reference": "machine precision zero"
+    },
+    {
+      "id": "F1_pytest",
+      "quantity": "pytest tests/test_point_force_radiation.py",
+      "operator": ">=",
+      "value": 19,
+      "threshold": 12,
+      "passed": true,
+      "reference": "19 tests, all green"
+    }
+  ],
+  "passed": true,
+  "failed_gates": [],
+  "artifacts": {
+    "result": "result.json",
+    "figures": [
+      "figures/point_force_three_way.png"
+    ]
+  }
+}
