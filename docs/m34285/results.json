@@ -1,0 +1,47 @@
+{
+  "config": "IceSheetConfig(E=9000000000.0, nu=0.33, alpha=5.4e-05, sigma_t=1000000.0, k=2.2, T_ref=0.0, thickness=1.0, source='fresh-water ice, secondary-literature range (E 9 GPa, nu 0.33, alpha 5.4e-5, sigma_t 1 MPa)')",
+  "mesh": {
+    "n": 8,
+    "L": 10.0,
+    "nodes": 81,
+    "elements": 64
+  },
+  "dT": -10.0,
+  "abs_dT": 10.0,
+  "C1": {
+    "analytic_sigma_1_Pa": 7253731.3432835825,
+    "fem_sigma_1_Pa": 7253731.343283591,
+    "rel_error": 1.1555298610969826e-15,
+    "pass": true
+  },
+  "C2": {
+    "energy_identity_gap": 2.9751565152732617e-15,
+    "pass": true
+  },
+  "C3": {
+    "crack_element": 60,
+    "max_stress_element": 60,
+    "grid_distance": 0,
+    "pass": true
+  },
+  "C4": {
+    "sigma_5K_Pa": 3626865.6716417954,
+    "sigma_30K_Pa": 21761194.02985077,
+    "ratio_30_5": 5.999999999999999,
+    "rel_error_vs_6x": 1.4802973661668753e-16,
+    "pass": true
+  },
+  "C5": {
+    "sigma_alpha0_Pa": 0.0,
+    "pass": true
+  },
+  "C6": {
+    "sigma_coarse_Pa": 6038774.19500586,
+    "sigma_medium_Pa": 6457737.668813789,
+    "sigma_fine_Pa": 6715439.895638861,
+    "fine_medium_diff": 0.03990596088620744,
+    "monotone": true,
+    "pass": true
+  },
+  "all_pass": true
+}
