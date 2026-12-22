@@ -284,6 +284,8 @@ def plane_stress_return(mat: J2PlaneStressMaterial, strain: Tensor,
         raise ValueError("state and strain point counts differ")
     exx, eyy, gxy = strain[:, 0], strain[:, 1], strain[:, 2]
     tol_sigma = (1e-11 * mat.yield_stress) if tol is None else float(tol)
+    if max_iter < 1 or not math.isfinite(tol_sigma) or tol_sigma <= 0.0:
+        raise ValueError("max_iter and plane-stress tolerance must be positive")
     # elastic (sigma_zz = 0) start value: eps_zz = -nu/(1-nu) (exx + eyy)
     ezz = -mat.poisson / (1.0 - mat.poisson) * (exx + eyy)
     sigma_zz = torch.zeros_like(ezz)
@@ -303,6 +305,10 @@ def plane_stress_return(mat: J2PlaneStressMaterial, strain: Tensor,
     strain3 = _strain_tensor(exx, eyy, ezz, gxy)
     stress3, new_plastic, new_alpha, dgamma, _, _, _ = _return_3d(
         mat, strain3, state.plastic_strain, state.alpha)
+    sigma_zz = stress3[:, 2, 2]
+    residual = float(sigma_zz.abs().max()) if sigma_zz.numel() else 0.0
+    if not math.isfinite(residual) or residual > tol_sigma:
+        raise RuntimeError(f"plane-stress return did not converge: sigma_zz={residual:.6e}, tol={tol_sigma:.6e}")
     tangent = _condense(tangent_at(strain3, dgamma))
     stress = torch.stack([stress3[:, 0, 0], stress3[:, 1, 1], stress3[:, 0, 1]], dim=1)
     dWp = ((mat.yield_stress + mat.hardening * state.alpha) * dgamma
