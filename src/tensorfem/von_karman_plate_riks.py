@@ -433,9 +433,14 @@ def _prepare(nodes, elements,
 # --------------------------------------------------------------------------
 def assemble(nodes, prepared: tuple[_PreparedElement, ...], dofs, *, young: float,
              poisson: float, thickness: float,
-             tangent: bool = True) -> tuple[torch.Tensor, torch.Tensor | None]:
+             tangent: bool = True,
+             geometric_nonlinearity: bool = True) -> tuple[torch.Tensor, torch.Tensor | None]:
     """Internal force vector and (optionally) the analytic tangent.
 
+    ``geometric_nonlinearity=False`` switches off the von Karman membrane
+    contribution and the membrane-bending coupling, leaving the linear
+    (decoupled membrane + bending) plate operator -- the negative control of
+    the large-deflection formulation (verification surface A7).
     ``dofs`` may be a torch tensor or a numpy array; the returned dtype follows
     the input when a torch tensor is given.
     """
@@ -467,30 +472,40 @@ def assemble(nodes, prepared: tuple[_PreparedElement, ...], dofs, *, young: floa
             strain_linear = point.membrane @ membrane_dofs
             gradient = point.gradient @ bending_dofs
             w0x, w0y = point.imperfection
-            total_x = gradient[0] + w0x
-            total_y = gradient[1] + w0y
-            resultants = membrane_material @ np.array((
-                strain_linear[0] + 0.5 * (total_x ** 2 - w0x ** 2),
-                strain_linear[1] + 0.5 * (total_y ** 2 - w0y ** 2),
-                strain_linear[2] + total_x * total_y - w0x * w0y))
+            if geometric_nonlinearity:
+                total_x = gradient[0] + w0x
+                total_y = gradient[1] + w0y
+                resultants = membrane_material @ np.array((
+                    strain_linear[0] + 0.5 * (total_x ** 2 - w0x ** 2),
+                    strain_linear[1] + 0.5 * (total_y ** 2 - w0y ** 2),
+                    strain_linear[2] + total_x * total_y - w0x * w0y))
+            else:
+                # Linear plate: the von Karman membrane contribution and the
+                # membrane-bending coupling are switched off, so the membrane
+                # and bending fields decouple exactly (negative control A7).
+                total_x = total_y = 0.0
+                resultants = membrane_material @ strain_linear
             force[membrane_ids] += point.weight * (point.membrane.T @ resultants)
-            q0 = total_x * resultants[0] + total_y * resultants[2]
-            q1 = total_y * resultants[1] + total_x * resultants[2]
-            force[bending_ids] += point.weight * (q0 * point.gradient[0]
-                                                  + q1 * point.gradient[1])
+            if geometric_nonlinearity:
+                q0 = total_x * resultants[0] + total_y * resultants[2]
+                q1 = total_y * resultants[1] + total_x * resultants[2]
+                force[bending_ids] += point.weight * (q0 * point.gradient[0]
+                                                      + q1 * point.gradient[1])
             if tangent:
                 operator = np.zeros((3, 24))
                 operator[:, membrane_ids] = point.membrane
-                operator[0, bending_ids] = total_x * point.gradient[0]
-                operator[1, bending_ids] = total_y * point.gradient[1]
-                operator[2, bending_ids] = (total_y * point.gradient[0]
-                                            + total_x * point.gradient[1])
+                if geometric_nonlinearity:
+                    operator[0, bending_ids] = total_x * point.gradient[0]
+                    operator[1, bending_ids] = total_y * point.gradient[1]
+                    operator[2, bending_ids] = (total_y * point.gradient[0]
+                                                + total_x * point.gradient[1])
                 element_stiffness += point.weight * (operator.T @ membrane_material
                                                      @ operator)
-                stress = np.array([[resultants[0], resultants[2]],
-                                   [resultants[2], resultants[1]]])
-                element_stiffness[np.ix_(bending_ids, bending_ids)] += (
-                    point.weight * (point.gradient.T @ stress @ point.gradient))
+                if geometric_nonlinearity:
+                    stress = np.array([[resultants[0], resultants[2]],
+                                       [resultants[2], resultants[1]]])
+                    element_stiffness[np.ix_(bending_ids, bending_ids)] += (
+                        point.weight * (point.gradient.T @ stress @ point.gradient))
         internal[element.dofs] += force
         if tangent:
             stiffness[np.ix_(element.dofs, element.dofs)] += element_stiffness
@@ -633,7 +648,8 @@ def dof_scale(free: np.ndarray, *, a: float, b: float) -> np.ndarray:
 def _arc_problem(nodes, prepared, boundary, *, young, poisson, thickness,
                  free: np.ndarray, reference_load: torch.Tensor,
                  load_offset: float = 0.0,
-                 scale: np.ndarray | None = None) -> ArcLengthProblem:
+                 scale: np.ndarray | None = None,
+                 geometric_nonlinearity: bool = True) -> ArcLengthProblem:
     """Arc-length problem with an optional preload offset.
 
     ``internal(u) - (load_offset + mu) * reference_load = 0`` is presented to the
@@ -655,7 +671,8 @@ def _arc_problem(nodes, prepared, boundary, *, young, poisson, thickness,
         full[free] = scaled.detach().cpu().numpy() * weights
         internal, stiffness = assemble(nodes, prepared, full, young=young,
                                        poisson=poisson, thickness=thickness,
-                                       tangent=True)
+                                       tangent=True,
+                                       geometric_nonlinearity=geometric_nonlinearity)
         shifted = internal.numpy()[free] - load_offset * (reduced_reference.numpy() / weights)
         scaled_internal = shifted * weights
         reduced = stiffness.numpy()[np.ix_(free, free)]
@@ -664,6 +681,31 @@ def _arc_problem(nodes, prepared, boundary, *, young, poisson, thickness,
                 torch.from_numpy(reduced).to(scaled.dtype))
 
     return ArcLengthProblem(response, reduced_reference)
+
+
+
+def strain_energy(nodes, prepared: tuple[_PreparedElement, ...], dofs, *, young: float,
+                  poisson: float, thickness: float,
+                  geometric_nonlinearity: bool = True) -> float:
+    """Total strain energy ``U(u) = int_0^1 u^T F_int(alpha u) d alpha``.
+
+    The von Karman potential is a quartic polynomial in the displacement
+    (bending quadratic, membrane quartic, coupling cubic), so the internal
+    force is at most cubic and ``u^T F_int(alpha u)`` is at most quartic in
+    ``alpha``.  Three-point Gauss quadrature on ``[0, 1]`` is exact for
+    polynomials up to degree five, hence exact here.  For a linear problem
+    this reduces to the familiar ``1/2 u^T K u``.
+    """
+    values = _as_array(dofs)
+    total = 0.0
+    for alpha, weight in ((0.5 * (1.0 - math.sqrt(3.0 / 5.0)), 5.0 / 18.0),
+                          (0.5, 4.0 / 9.0),
+                          (0.5 * (1.0 + math.sqrt(3.0 / 5.0)), 5.0 / 18.0)):
+        internal, _ = assemble(nodes, prepared, alpha * values, young=young,
+                               poisson=poisson, thickness=thickness, tangent=False,
+                               geometric_nonlinearity=geometric_nonlinearity)
+        total += weight * float(values @ internal.numpy())
+    return float(total)
 
 
 def trace_postbuckling(*, a: float, b: float, thickness: float, young: float,
@@ -678,7 +720,8 @@ def trace_postbuckling(*, a: float, b: float, thickness: float, young: float,
                        start_load_factor: float = 0.0,
                        maximum_step: float | None = None,
                        newton_tolerance: float = 1e-6,
-                       newton_iterations: int = 25) -> dict[str, object]:
+                       newton_iterations: int = 25,
+                       geometric_nonlinearity: bool = True) -> dict[str, object]:
     """Trace the von Karman equilibrium path of the (imperfect) plate.
 
     ``reference_line_load`` defaults to the Timoshenko critical line load, so the
@@ -709,7 +752,8 @@ def trace_postbuckling(*, a: float, b: float, thickness: float, young: float,
     scale = dof_scale(free, a=a, b=b)
     problem = _arc_problem(nodes, prepared, boundary, young=young, poisson=poisson,
                            thickness=thickness, free=free, reference_load=load,
-                           load_offset=start_load_factor, scale=scale)
+                           load_offset=start_load_factor, scale=scale,
+                           geometric_nonlinearity=geometric_nonlinearity)
     coordinates = _as_array(nodes)
     centre = int(np.argmin((coordinates[:, 0] - 0.5 * a) ** 2
                            + (coordinates[:, 1] - 0.5 * b) ** 2))
@@ -719,14 +763,16 @@ def trace_postbuckling(*, a: float, b: float, thickness: float, young: float,
         reference_reduced = load.numpy()[free]
         _, base = assemble(nodes, prepared, np.zeros(int(boundary["ndof"])),
                            young=young, poisson=poisson, thickness=thickness,
-                           tangent=True)
+                           tangent=True,
+                           geometric_nonlinearity=geometric_nonlinearity)
         base_free = base.numpy()[np.ix_(free, free)]
         reduced = start_load_factor * np.linalg.solve(base_free, reference_reduced)
         for iteration in range(1, newton_iterations + 1):
             internal, stiffness = assemble(nodes, prepared, _expand(reduced, free,
                                                                     int(boundary["ndof"])),
                                            young=young, poisson=poisson,
-                                           thickness=thickness, tangent=True)
+                                           thickness=thickness, tangent=True,
+                                           geometric_nonlinearity=geometric_nonlinearity)
             residual = (internal.numpy()[free]
                         - start_load_factor * reference_reduced)
             residual_scale = max(float(np.linalg.norm(reference_reduced))
@@ -742,18 +788,38 @@ def trace_postbuckling(*, a: float, b: float, thickness: float, young: float,
                               max_iterations=max_iterations,
                               maximum_step=maximum_step or step_size)
     points = []
+    reference_load_full = load.numpy()
+    initial_full = np.zeros(int(boundary["ndof"]))
+    initial_full[free] = reduced
+    # External work already done by the linear prebuckling ramp 0 -> start.
+    work = 0.5 * start_load_factor * float(reference_load_full @ initial_full)
+    prev_load = start_load_factor
+    prev_full = initial_full
     for point in result.points:
         full = np.zeros(int(boundary["ndof"]))
         full[free] = point.displacement.detach().cpu().numpy() * scale
         amplitude = float(full[6 * centre + W])
-        points.append({"load_factor": float(point.load_factor) + start_load_factor,
+        load_factor = float(point.load_factor) + start_load_factor
+        # Trapezoidal external-work increment (exact when load and
+        # displacement both vary linearly inside the increment).
+        work += 0.5 * (load_factor + prev_load) * float(reference_load_full @ (full - prev_full))
+        energy = strain_energy(nodes, prepared, full, young=young, poisson=poisson,
+                               thickness=thickness,
+                               geometric_nonlinearity=geometric_nonlinearity)
+        balance = abs(work - energy) / max(abs(work), abs(energy), 1e-30)
+        points.append({"load_factor": load_factor,
                        "increment_factor": float(point.load_factor),
                        "amplitude": amplitude,
                        "amplitude_over_t": amplitude / thickness,
                        "total_amplitude_over_t": (amplitude + imperfection_amplitude) / thickness,
                        "step": int(point.step),
                        "iterations": int(point.iterations),
-                       "displacement": full})
+                       "displacement": full,
+                       "external_work": work,
+                       "strain_energy": energy,
+                       "energy_balance_error": balance})
+        prev_load = load_factor
+        prev_full = full
     return {"points": points, "converged": bool(result.converged),
             "load_scale": load_scale,
             "reference_line_load": reference, "critical_stress": closed["sigma_cr"],
