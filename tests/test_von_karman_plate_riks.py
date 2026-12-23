@@ -285,3 +285,99 @@ def test_sine_imperfection_satisfies_simply_supported_compatibility():
     field = vk.sine_imperfection(a=A, b=B, amplitude=1.0e-5)
     for x, y in ((0.0, 0.3), (A, 0.3), (0.3, 0.0), (0.3, B)):
         assert field(x, y)[0] == pytest.approx(0.0, abs=1e-20)
+
+# --------------------------------------------------------------------------
+# campaign p249w1-n07 acceptance surface (A1 / A3 / A6 / A7)
+# --------------------------------------------------------------------------
+def test_a1_linear_buckling_three_aspect_ratios():
+    """A1: Euler buckling stress error < 1% for three aspect ratios."""
+    for ratio in (0.5, 1.0, 2.0):
+        a = ratio * B
+        closed = vk.timoshenko_critical_stress(a=a, b=B, thickness=THICKNESS,
+                                               young=YOUNG, poisson=POISSON)
+        nx = max(4, int(round(6.0 * ratio)))
+        result = vk.linear_buckling(a=a, b=B, thickness=THICKNESS, young=YOUNG,
+                                    poisson=POISSON, nx=nx, ny=6)
+        assert result["buckling"] is True
+        err = abs(result["critical_stress"] - closed["sigma_cr"]) / closed["sigma_cr"]
+        assert err < 0.01, f"a/b={ratio}: relative error {err:.2e}"
+
+
+def test_a3_postbuckling_five_load_points():
+    """A3: centre deflection vs the one-mode von Karman branch, 5 load points,
+    error < 10%."""
+    coefficient = vk.koiter_amplitude_coefficient(a=A, b=B, poisson=POISSON)
+    imperfection = 1.0e-3 * THICKNESS
+    path = vk.trace_postbuckling(a=A, b=B, thickness=THICKNESS, young=YOUNG,
+                                 poisson=POISSON, nx=4, ny=4,
+                                 imperfection_amplitude=imperfection, steps=14,
+                                 step_size=2.0e-3, tolerance=1e-6,
+                                 max_iterations=15, start_load_factor=0.9,
+                                 maximum_step=6.0e-3)
+    assert path["converged"] is True
+    checked = 0
+    for target in (0.10, 0.15, 0.20, 0.25, 0.30):
+        measured = vk.interpolate_load_factor(path["points"],
+                                              total_amplitude_over_t=target)
+        if measured is None:
+            continue
+        reference = vk.koiter_load_factor(amplitude=target * THICKNESS,
+                                          thickness=THICKNESS,
+                                          imperfection=imperfection,
+                                          coefficient=coefficient)
+        err = abs(measured - reference) / reference
+        assert err < 0.10, f"w/t={target}: relative error {err:.2e}"
+        checked += 1
+    assert checked == 5, f"only {checked} of 5 load points were reachable"
+
+
+def test_a6_energy_balance_postbuckling():
+    """A6: external work = strain energy along the postbuckling path, 10
+    incremental steps, balance error < 2%."""
+    path = vk.trace_postbuckling(a=A, b=B, thickness=THICKNESS, young=YOUNG,
+                                 poisson=POISSON, nx=4, ny=4,
+                                 imperfection_amplitude=1.0e-3 * THICKNESS,
+                                 steps=10, step_size=2.0e-3, tolerance=1e-6,
+                                 max_iterations=15, start_load_factor=0.9,
+                                 maximum_step=6.0e-3)
+    assert path["converged"] is True
+    assert len(path["points"]) >= 10
+    for point in path["points"]:
+        err = point["energy_balance_error"]
+        assert err < 0.02, f"step {point['step']}: balance error {err:.2e}"
+
+
+def test_a7_geometric_nonlinearity_off_degenerates_to_linear():
+    """A7 negative control: with the geometric nonlinearity switched off the
+    traced path must coincide with the linear (small-deflection) solution to
+    < 0.1%."""
+    nodes, elements = vk.plate_mesh(a=A, b=B, nx=4, ny=4)
+    boundary = vk.simply_supported_boundary(nodes, a=A, b=B)
+    prepared = vk._prepare(nodes, elements, vk._zero_imperfection,
+                           poisson=POISSON, young=YOUNG, thickness=THICKNESS)
+    free = vk._free_dofs(boundary)
+    ndof = int(boundary["ndof"])
+    _, K = vk.assemble(nodes, prepared, np.zeros(ndof), young=YOUNG,
+                       poisson=POISSON, thickness=THICKNESS, tangent=True,
+                       geometric_nonlinearity=False)
+    K_free = K.numpy()[np.ix_(free, free)]
+    closed = vk.timoshenko_critical_stress(a=A, b=B, thickness=THICKNESS,
+                                           young=YOUNG, poisson=POISSON)
+    load = vk.reference_edge_load(nodes, boundary, b=B,
+                                  line_load=closed["critical_line_load"]).numpy()
+    u_lin_unit = np.linalg.solve(K_free, load[free])
+    path = vk.trace_postbuckling(a=A, b=B, thickness=THICKNESS, young=YOUNG,
+                                 poisson=POISSON, nx=4, ny=4,
+                                 imperfection_amplitude=0.0, steps=6,
+                                 step_size=2.0e-3, tolerance=1e-8,
+                                 max_iterations=20, start_load_factor=0.0,
+                                 maximum_step=6.0e-3,
+                                 geometric_nonlinearity=False)
+    assert path["converged"] is True
+    for point in path["points"]:
+        lam = point["load_factor"]
+        u_ref = np.zeros(ndof)
+        u_ref[free] = lam * u_lin_unit
+        err = np.linalg.norm(point["displacement"] - u_ref) / max(
+            np.linalg.norm(u_ref), 1e-30)
+        assert err < 1.0e-3, f"load factor {lam}: relative error {err:.2e}"
