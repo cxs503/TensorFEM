@@ -1,4 +1,4 @@
-"""Full-domain, body-fitted NACA 00xx meshes and steady section loads.
+"""Full-domain, body-fitted symmetric airfoil meshes and steady section loads.
 
 The chord and far-field speed are one. Positive incidence rotates the section
 clockwise about its quarter chord. The coordinates and force normalisation
@@ -7,6 +7,7 @@ use the same inertial frame at every incidence.
 
 from __future__ import annotations
 
+from collections.abc import Callable
 from dataclasses import dataclass
 from math import isfinite
 
@@ -62,16 +63,45 @@ def naca00xx_mesh(
     scalar tensors. The fixed box is [-extent,1+2*extent] x [-extent,extent].
     Its top and bottom, inlet and outlet are unchanged under section rotation.
     """
+    if device is None:
+        device = next((v.device for v in (thickness, angle) if isinstance(v, torch.Tensor)), None)
+    return symmetric_airfoil_mesh(
+        _naca_profile(thickness, device), angle, resolution=resolution, extent=extent, device=device
+    )
+
+
+def _naca_profile(thickness, device):
+    h = _scalar(thickness, device, "thickness")
+    if not 0 < float(h.detach()) <= 0.30:
+        raise ValueError("thickness must be in (0,0.30]")
+
+    def profile(x):
+        shape = 0.2969 * x.sqrt() + x * (-0.126 + x * (-0.3516 + x * (0.2843 - 0.1036 * x)))
+        return 5 * h * shape
+
+    return profile
+
+
+def symmetric_airfoil_mesh(
+    half_thickness: Callable[[torch.Tensor], torch.Tensor],
+    angle=0.0,
+    *,
+    resolution: int = 2,
+    extent: float = 2.0,
+    device=None,
+) -> AirfoilMesh:
+    """Fit a symmetric closed unit section using the existing C-grid.
+
+    The callback receives the 1D float64 chord stations, including both
+    endpoints. Return matching half-height values on the same device.
+    Closures may contain differentiable parameters. The quadratic wall
+    interpolant is checked independently of the callback between stations.
+    """
     if isinstance(resolution, bool) or not isinstance(resolution, int) or resolution < 1:
         raise ValueError("resolution must be a positive integer")
     if not isfinite(extent) or extent < 1.25:
         raise ValueError("extent must be finite and at least 1.25 chords")
-    if device is None:
-        device = next((v.device for v in (thickness, angle) if isinstance(v, torch.Tensor)), None)
-    h = _scalar(thickness, device, "thickness")
-    alpha = _scalar(angle, h.device, "angle")
-    if not 0 < float(h.detach()) <= 0.30:
-        raise ValueError("thickness must be in (0,0.30]")
+    alpha = _scalar(angle, device, "angle")
     if abs(float(alpha.detach())) >= torch.pi / 2:
         raise ValueError("incidence must lie strictly between -pi/2 and pi/2")
 
@@ -79,18 +109,37 @@ def naca00xx_mesh(
     # zero at all far boundaries. Mirrored points are joined only on the
     # upstream seam, trailing edge and wake, before applying the rotation.
     def axis(k, rate=0.0):
-        s = torch.linspace(0.0, 1.0, 2 * k * resolution + 1, dtype=h.dtype, device=h.device)
+        s = torch.linspace(0.0, 1.0, 2 * k * resolution + 1, dtype=alpha.dtype, device=alpha.device)
         if rate == 0.0:
             return s
-        a = h.new_tensor(rate)
+        a = alpha.new_tensor(rate)
         return torch.expm1(a * s) / torch.expm1(a)
 
     nose = 0.22
     q = torch.cat((nose * axis(2)[:-1], 1 - (1 - nose) * axis(6, 2.7).flip(0)))
     x = q.square()
-    shape = 0.2969 * q + x * (-0.126 + x * (-0.3516 + x * (0.2843 - 0.1036 * x)))
+    y = half_thickness(x.clone())
+    if (
+        not isinstance(y, torch.Tensor)
+        or y.shape != x.shape
+        or y.dtype != x.dtype
+        or y.device != x.device
+        or not torch.isfinite(y).all()
+    ):
+        raise ValueError("half_thickness must return a matching finite float64 tensor")
+    if y[[0, -1]].abs().max() > 1e-12:
+        raise ValueError("half_thickness must vanish at both endpoints")
     # Pin both seam heights algebraically to zero, including their tangents.
-    section = 5 * h * torch.nn.functional.pad(shape[1:-1], (1, 1))
+    section = torch.nn.functional.pad(y[1:-1], (1, 1))
+    # The middle quadratic Bernstein ordinate bounds the wall together with
+    # the two end nodes. Keep both surfaces separated and inside the rigid
+    # rotation tube, even when an interpolant overshoots between stations.
+    left, mid, right = section.unfold(0, 3, 2).unbind(1)
+    control = 2 * mid - (left + right) / 2
+    if (y[1:-1] <= 0).any() or (control <= 0).any():
+        raise ValueError("cannot certify positive interior half_thickness")
+    if (section > 0.16).any() or (control > 0.16).any():
+        raise ValueError("section must fit inside the rigid rotation tube")
     side = torch.clamp((q - nose) / (1 - nose), min=0)
     roof = torch.clamp(q / nose, max=1)
     wake = 1 + 2 * extent * axis(4, 4.2)[1:]
@@ -116,14 +165,14 @@ def naca00xx_mesh(
     outer = block(*cap(inner + (extent - inner) * axis(2, 1.85)[:, None]))
     upper = torch.cat((near, outer), 0)
     nr, nc, _ = upper.shape
-    top = torch.arange(nr * nc, device=h.device).reshape(nr, nc)
+    top = torch.arange(nr * nc, device=alpha.device).reshape(nr, nc)
     # The lower chart has the opposite transverse orientation.
     seam = (top[:, 0:1] == 0) & (top >= nwall - 1)
     shared = seam | (top % nc == 0)
     bottom = torch.where(
         shared, top, top.numel() - 1 + (~shared).flatten().long().cumsum(0).view_as(top)
     )
-    lower = upper[~shared] * h.new_tensor([1.0, -1.0])
+    lower = upper[~shared] * alpha.new_tensor([1.0, -1.0])
     coords = torch.cat((upper.reshape(-1, 2), lower), 0)
     xi, yi = coords.unbind(1)
     r2 = yi**2 + (xi - xi.clamp(0, 1)) ** 2
@@ -182,13 +231,51 @@ def solve_airfoil(
         device = next(
             (v.device for v in (thickness, angle, reynolds) if isinstance(v, torch.Tensor)), None
         )
+    return solve_symmetric_airfoil(
+        reynolds,
+        _naca_profile(thickness, device),
+        angle,
+        resolution=resolution,
+        extent=extent,
+        device=device,
+        backend=backend,
+        nquad=nquad,
+        continuation=continuation,
+        tol=tol,
+        max_iter=max_iter,
+    )
+
+
+def solve_symmetric_airfoil(
+    reynolds,
+    half_thickness: Callable[[torch.Tensor], torch.Tensor],
+    angle=0.0,
+    *,
+    resolution: int = 2,
+    extent: float = 2.0,
+    device=None,
+    backend: str = "auto",
+    nquad: int = 4,
+    continuation: tuple[float, ...] = (4.0, 2.0),
+    tol: float = 1e-10,
+    max_iter: int = 25,
+) -> AirfoilResult:
+    """Use a supplied half-height function with the same flow and load conventions.
+
+    See symmetric_airfoil_mesh for the geometry contract and solve_airfoil for
+    the steady-flow assumptions. Pass device explicitly for GPU-only closures.
+    """
+    if device is None:
+        device = next((v.device for v in (angle, reynolds) if isinstance(v, torch.Tensor)), None)
     Re = _scalar(reynolds, device, "reynolds")
     if float(Re.detach()) <= 0:
         raise ValueError("reynolds must be positive")
     factors = tuple(continuation) + (1.0,)
     if any(not isfinite(a) or a <= b for a, b in zip(factors, factors[1:])):
         raise ValueError("continuation factors must descend strictly to one")
-    mesh = naca00xx_mesh(thickness, angle, resolution=resolution, extent=extent, device=Re.device)
+    mesh = symmetric_airfoil_mesh(
+        half_thickness, angle, resolution=resolution, extent=extent, device=Re.device
+    )
     bc = mesh.velocity_bc()
     initial = torch.zeros_like(bc)
     initial[:, 0] = 1.0
