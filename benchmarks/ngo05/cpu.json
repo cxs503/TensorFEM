@@ -1,0 +1,604 @@
+{
+  "description": "CPU FP64 symmetric section, steady Q2/Q1 with matched CSVs",
+  "solver_commit": "b505e0695c47edb69fd835c7991a3a2d38b29993",
+  "geometry_repository": "cxs503/TensorCAD",
+  "geometry_commit": "e8f70b3cb99af8466a0b802a398f1c5b1936191f",
+  "runs": {
+    "base": {
+      "csv_sha256": "5fb1640cb767dd247e89a7b814e1f36dd5c3e63df7b3ffee1521c8c5fe4444ef",
+      "area_by_trapezoids": 0.08172488439806427,
+      "interpolation": "linear in sqrt(x), followed by Q2 wall fitting",
+      "re": 40.0,
+      "extent": 2.0,
+      "angle_rad": 0.0,
+      "torch": "2.16.0+cpu",
+      "scipy": "1.17.0",
+      "runs": [
+        {
+          "level": 1,
+          "elements": 120,
+          "jacobian_lower_bound": 7.481011216415772e-05,
+          "wall_area": 0.08174934748619261,
+          "residual": 1.0560400210551935e-15,
+          "flux_error": -4.884981308350689e-15,
+          "cd": 0.7904208269819211,
+          "cl": 2.3592239273284576e-16,
+          "drag_derivatives": {
+            "dydz": -0.01860882736507072,
+            "dydt": 0.010225779065645726
+          },
+          "fd_step": 1e-05,
+          "fd_drag_derivatives": {
+            "dydz": -0.018608827362376346,
+            "dydt": 0.01022577907350275
+          },
+          "max_abs_gradient_gap": 7.857024059143569e-12
+        },
+        {
+          "level": 2,
+          "elements": 480,
+          "jacobian_lower_bound": 2.0690880364474886e-05,
+          "wall_area": 0.08170097752681074,
+          "residual": 6.818184905554858e-12,
+          "flux_error": -6.661338147750939e-15,
+          "cd": 0.7875432018132642,
+          "cl": 2.1640675362810669e-16,
+          "drag_derivatives": {
+            "dydz": -0.017322585626771775,
+            "dydt": 0.009802778610650641
+          },
+          "cd_change": -0.002877625168656861
+        },
+        {
+          "level": 3,
+          "elements": 1080,
+          "jacobian_lower_bound": 9.359429650108082e-06,
+          "wall_area": 0.08172189911334186,
+          "residual": 3.1004704012516093e-12,
+          "flux_error": -1.0658141036401503e-14,
+          "cd": 0.7868558751999507,
+          "cl": -7.91033905045424e-16,
+          "drag_derivatives": {
+            "dydz": -0.016617871068469528,
+            "dydt": 0.010355205373356173
+          },
+          "cd_change": -0.0006873266133134992
+        },
+        {
+          "level": 4,
+          "elements": 1920,
+          "jacobian_lower_bound": 5.299667645046783e-06,
+          "wall_area": 0.08172549657753023,
+          "residual": 1.8726053693796096e-12,
+          "flux_error": -1.9095836023552692e-14,
+          "cd": 0.7867222478993365,
+          "cl": -7.28583859910259e-16,
+          "drag_derivatives": {
+            "dydz": -0.016495659707007938,
+            "dydt": 0.01048617831972381
+          },
+          "cd_change": -0.00013362730061416972
+        }
+      ]
+    },
+    "base_wide": {
+      "csv_sha256": "5fb1640cb767dd247e89a7b814e1f36dd5c3e63df7b3ffee1521c8c5fe4444ef",
+      "area_by_trapezoids": 0.08172488439806427,
+      "interpolation": "linear in sqrt(x), followed by Q2 wall fitting",
+      "re": 40.0,
+      "extent": 4.0,
+      "angle_rad": 0.0,
+      "torch": "2.16.0+cpu",
+      "scipy": "1.17.0",
+      "runs": [
+        {
+          "level": 3,
+          "elements": 1080,
+          "jacobian_lower_bound": 9.359429650108082e-06,
+          "wall_area": 0.08172189911334186,
+          "residual": 6.29420474074216e-12,
+          "flux_error": -2.7533531010703882e-14,
+          "cd": 0.7366487408641024,
+          "cl": -1.3461454173580023e-15
+        },
+        {
+          "level": 4,
+          "elements": 1920,
+          "jacobian_lower_bound": 5.299667645046783e-06,
+          "wall_area": 0.08172549657753023,
+          "residual": 3.802965754806653e-12,
+          "flux_error": -3.197442310920451e-14,
+          "cd": 0.7362559170807932,
+          "cl": 1.6653345369377348e-16,
+          "cd_change": -0.0003928237833091819
+        }
+      ]
+    },
+    "minus": {
+      "csv_sha256": "7ecaff0a0ea58993096badc950041a2a98c5cfc1c45270a490d8585ad0091fe6",
+      "area_by_trapezoids": 0.08172488439806427,
+      "interpolation": "linear in sqrt(x), followed by Q2 wall fitting",
+      "re": 40.0,
+      "extent": 2.0,
+      "angle_rad": 0.0,
+      "torch": "2.16.0+cpu",
+      "scipy": "1.17.0",
+      "runs": [
+        {
+          "level": 1,
+          "elements": 120,
+          "jacobian_lower_bound": 0.00012253695667327615,
+          "wall_area": 0.08176260639229285,
+          "residual": 4.417852802335309e-16,
+          "flux_error": -4.884981308350689e-15,
+          "cd": 0.8078831306034792,
+          "cl": 1.0234868508263162e-16,
+          "drag_derivatives": {
+            "dydz": -0.03517228530463355,
+            "dydt": 0.013892353155937105
+          },
+          "fd_step": 1e-05,
+          "fd_drag_derivatives": {
+            "dydz": -0.03517228530092176,
+            "dydt": 0.01389235315674142
+          },
+          "max_abs_gradient_gap": 3.711794760441478e-12
+        },
+        {
+          "level": 2,
+          "elements": 480,
+          "jacobian_lower_bound": 3.408912231552384e-05,
+          "wall_area": 0.08170083128823774,
+          "residual": 8.151620871366116e-12,
+          "flux_error": -6.661338147750939e-15,
+          "cd": 0.8040395764034494,
+          "cl": 8.955509944730267e-17,
+          "drag_derivatives": {
+            "dydz": -0.03346687842811338,
+            "dydt": 0.01565511528861317
+          },
+          "cd_change": -0.0038435542000297973
+        },
+        {
+          "level": 3,
+          "elements": 1080,
+          "jacobian_lower_bound": 1.543682461921691e-05,
+          "wall_area": 0.08172168244933271,
+          "residual": 3.363247180754314e-12,
+          "flux_error": -1.021405182655144e-14,
+          "cd": 0.8027444779664947,
+          "cl": -8.81239525796218e-16,
+          "drag_derivatives": {
+            "dydz": -0.032285949588118645,
+            "dydt": 0.016214617470858908
+          },
+          "cd_change": -0.0012950984369546337
+        },
+        {
+          "level": 4,
+          "elements": 1920,
+          "jacobian_lower_bound": 8.727621146263605e-06,
+          "wall_area": 0.08172575251617034,
+          "residual": 2.0502889750556585e-12,
+          "flux_error": -1.9095836023552692e-14,
+          "cd": 0.8024948608443204,
+          "cl": -6.938893903907228e-16,
+          "drag_derivatives": {
+            "dydz": -0.03203548040225553,
+            "dydt": 0.016487748483944888
+          },
+          "cd_change": -0.000249617122174306
+        }
+      ]
+    },
+    "minus_wide": {
+      "csv_sha256": "7ecaff0a0ea58993096badc950041a2a98c5cfc1c45270a490d8585ad0091fe6",
+      "area_by_trapezoids": 0.08172488439806427,
+      "interpolation": "linear in sqrt(x), followed by Q2 wall fitting",
+      "re": 40.0,
+      "extent": 4.0,
+      "angle_rad": 0.0,
+      "torch": "2.16.0+cpu",
+      "scipy": "1.17.0",
+      "runs": [
+        {
+          "level": 3,
+          "elements": 1080,
+          "jacobian_lower_bound": 1.543682461921691e-05,
+          "wall_area": 0.08172168244933271,
+          "residual": 6.908539278843717e-12,
+          "flux_error": -2.842170943040401e-14,
+          "cd": 0.7498409736222624,
+          "cl": -1.547373340571312e-15
+        },
+        {
+          "level": 4,
+          "elements": 1920,
+          "jacobian_lower_bound": 8.727621146263605e-06,
+          "wall_area": 0.08172575251617034,
+          "residual": 4.228096171787765e-12,
+          "flux_error": -3.4638958368304884e-14,
+          "cd": 0.7492884141449564,
+          "cl": 3.469446951953614e-16,
+          "cd_change": -0.000552559477306036
+        }
+      ]
+    },
+    "plus": {
+      "csv_sha256": "ce16a1b0332b3c02ee673b7eccd51103a7cc5b9d90a53171546e4bb3927287e8",
+      "area_by_trapezoids": 0.08172488439806427,
+      "interpolation": "linear in sqrt(x), followed by Q2 wall fitting",
+      "re": 40.0,
+      "extent": 2.0,
+      "angle_rad": 0.0,
+      "torch": "2.16.0+cpu",
+      "scipy": "1.17.0",
+      "runs": [
+        {
+          "level": 1,
+          "elements": 120,
+          "jacobian_lower_bound": 4.16254014549607e-05,
+          "wall_area": 0.08172774529885724,
+          "residual": 1.0282708929124085e-15,
+          "flux_error": -3.552713678800501e-15,
+          "cd": 0.78357489128861,
+          "cl": 2.185751579730777e-16,
+          "drag_derivatives": {
+            "dydz": -0.0025439295768262143,
+            "dydt": -0.0017755846942155518
+          },
+          "fd_step": 1e-05,
+          "fd_drag_derivatives": {
+            "dydz": -0.0025439295836537923,
+            "dydt": -0.0017755846959399688
+          },
+          "max_abs_gradient_gap": 6.827577999496404e-12
+        },
+        {
+          "level": 2,
+          "elements": 480,
+          "jacobian_lower_bound": 1.1445494183508085e-05,
+          "wall_area": 0.08170366835691117,
+          "residual": 5.3733432633928935e-12,
+          "flux_error": -6.661338147750939e-15,
+          "cd": 0.7815055346165296,
+          "cl": 5.880712583561376e-16,
+          "drag_derivatives": {
+            "dydz": -0.0012780789158560065,
+            "dydt": -0.0028441577354046937
+          },
+          "cd_change": -0.0020693566720804135
+        },
+        {
+          "level": 3,
+          "elements": 1080,
+          "jacobian_lower_bound": 5.1716908550367125e-06,
+          "wall_area": 0.0817224802604456,
+          "residual": 2.5666508848831704e-12,
+          "flux_error": -1.0658141036401503e-14,
+          "cd": 0.7811621252578578,
+          "cl": -5.48172618408671e-16,
+          "drag_derivatives": {
+            "dydz": -0.0008932986357572967,
+            "dydt": -0.0024344865309586248
+          },
+          "cd_change": -0.0003434093586718312
+        },
+        {
+          "level": 4,
+          "elements": 1920,
+          "jacobian_lower_bound": 2.927293293066248e-06,
+          "wall_area": 0.08172522097202883,
+          "residual": 1.5863686232686636e-12,
+          "flux_error": -1.9539925233402755e-14,
+          "cd": 0.7810862260697072,
+          "cl": -2.914335439641036e-16,
+          "drag_derivatives": {
+            "dydz": -0.0008300324308000691,
+            "dydt": -0.0023931747706147925
+          },
+          "cd_change": -7.589918815054109e-05
+        }
+      ]
+    },
+    "plus_wide": {
+      "csv_sha256": "ce16a1b0332b3c02ee673b7eccd51103a7cc5b9d90a53171546e4bb3927287e8",
+      "area_by_trapezoids": 0.08172488439806427,
+      "interpolation": "linear in sqrt(x), followed by Q2 wall fitting",
+      "re": 40.0,
+      "extent": 4.0,
+      "angle_rad": 0.0,
+      "torch": "2.16.0+cpu",
+      "scipy": "1.17.0",
+      "runs": [
+        {
+          "level": 3,
+          "elements": 1080,
+          "jacobian_lower_bound": 5.1716908550367125e-06,
+          "wall_area": 0.0817224802604456,
+          "residual": 5.263649325432107e-12,
+          "flux_error": -2.5757174171303632e-14,
+          "cd": 0.7319679922959075,
+          "cl": -1.3808398868775384e-15
+        },
+        {
+          "level": 4,
+          "elements": 1920,
+          "jacobian_lower_bound": 2.927293293066248e-06,
+          "wall_area": 0.08172522097202883,
+          "residual": 3.703663244147837e-12,
+          "flux_error": -3.108624468950438e-14,
+          "cd": 0.7316720454000474,
+          "cl": 4.579669976578771e-16,
+          "cd_change": -0.0002959468958600997
+        }
+      ]
+    },
+    "regen": {
+      "base": {
+        "schema": "tensorcad.symmetric_section.v1",
+        "weights_sha256": "102f10e928dc82aef1a6cc16766ada420945404736565bcfb1b35eb674fb4f14",
+        "csv_sha256": "5fb1640cb767dd247e89a7b814e1f36dd5c3e63df7b3ffee1521c8c5fe4444ef",
+        "t": 0.12,
+        "z": 0,
+        "n": 1025,
+        "torch": "2.16.0+cpu",
+        "dtype": "float64",
+        "area": 0.08172488439806427,
+        "max_full_thickness": 0.1183959723173353
+      },
+      "dzm": {
+        "schema": "tensorcad.symmetric_section.v1",
+        "weights_sha256": "102f10e928dc82aef1a6cc16766ada420945404736565bcfb1b35eb674fb4f14",
+        "csv_sha256": "f66e08837c79085ef3369d038c495796214f5a79c66c788c8ecaa3710a75ab5a",
+        "t": 0.12,
+        "z": -1e-05,
+        "n": 1025,
+        "torch": "2.16.0+cpu",
+        "dtype": "float64",
+        "area": 0.08172488439806429,
+        "max_full_thickness": 0.11839635138149175,
+        "solves": [
+          {
+            "level": 2,
+            "elements": 480,
+            "jacobian_lower_bound": 2.069105368405246e-05,
+            "wall_area": 0.08170097750455341,
+            "residual": 6.818217865300902e-12,
+            "flux_error": -6.661338147750939e-15,
+            "cd": 0.7875433750403578,
+            "cl": 4.692427002517263e-16
+          }
+        ]
+      },
+      "dzp": {
+        "schema": "tensorcad.symmetric_section.v1",
+        "weights_sha256": "102f10e928dc82aef1a6cc16766ada420945404736565bcfb1b35eb674fb4f14",
+        "csv_sha256": "5b412be0eb7a446604db905ce6f5e7a884745273a7f6a13cd5f8424a1edb43aa",
+        "t": 0.12,
+        "z": 1e-05,
+        "n": 1025,
+        "torch": "2.16.0+cpu",
+        "dtype": "float64",
+        "area": 0.0817248843980643,
+        "max_full_thickness": 0.11839559325177412,
+        "solves": [
+          {
+            "level": 2,
+            "elements": 480,
+            "jacobian_lower_bound": 2.0690707045891582e-05,
+            "wall_area": 0.08170097754906869,
+            "residual": 6.8181597520644566e-12,
+            "flux_error": -7.105427357601002e-15,
+            "cd": 0.787543028588645,
+            "cl": 2.5413698923060224e-16
+          }
+        ]
+      },
+      "dtm": {
+        "schema": "tensorcad.symmetric_section.v1",
+        "weights_sha256": "102f10e928dc82aef1a6cc16766ada420945404736565bcfb1b35eb674fb4f14",
+        "csv_sha256": "c5e256371804a394ddc8f79f89c96808a435833e457c68b941ee828463fa0381",
+        "t": 0.11999,
+        "z": 0,
+        "n": 1025,
+        "torch": "2.16.0+cpu",
+        "dtype": "float64",
+        "area": 0.08172488439806427,
+        "max_full_thickness": 0.11839532744133172,
+        "solves": [
+          {
+            "level": 2,
+            "elements": 480,
+            "jacobian_lower_bound": 2.0690807670703674e-05,
+            "wall_area": 0.08170098243740294,
+            "residual": 6.8181632215114085e-12,
+            "flux_error": -7.105427357601002e-15,
+            "cd": 0.7875431037585107,
+            "cl": 1.9992688060632702e-16
+          }
+        ]
+      },
+      "dtp": {
+        "schema": "tensorcad.symmetric_section.v1",
+        "weights_sha256": "102f10e928dc82aef1a6cc16766ada420945404736565bcfb1b35eb674fb4f14",
+        "csv_sha256": "a0f6ac28acae68cf7a178e3883bfece13dd7ea23096d05e6a392e2c657065729",
+        "t": 0.12001,
+        "z": 0,
+        "n": 1025,
+        "torch": "2.16.0+cpu",
+        "dtype": "float64",
+        "area": 0.08172488439806427,
+        "max_full_thickness": 0.11839661717545705,
+        "solves": [
+          {
+            "level": 2,
+            "elements": 480,
+            "jacobian_lower_bound": 2.0690953003009204e-05,
+            "wall_area": 0.08170097261664264,
+            "residual": 6.81820138542788e-12,
+            "flux_error": -7.105427357601002e-15,
+            "cd": 0.7875432998140852,
+            "cl": 1.8084492237058214e-16
+          }
+        ]
+      },
+      "plus": {
+        "schema": "tensorcad.symmetric_section.v1",
+        "weights_sha256": "102f10e928dc82aef1a6cc16766ada420945404736565bcfb1b35eb674fb4f14",
+        "csv_sha256": "ce16a1b0332b3c02ee673b7eccd51103a7cc5b9d90a53171546e4bb3927287e8",
+        "t": 0.12,
+        "z": 0.65,
+        "n": 1025,
+        "torch": "2.16.0+cpu",
+        "dtype": "float64",
+        "area": 0.08172488439806427,
+        "max_full_thickness": 0.11060113933856151
+      },
+      "minus": {
+        "schema": "tensorcad.symmetric_section.v1",
+        "weights_sha256": "102f10e928dc82aef1a6cc16766ada420945404736565bcfb1b35eb674fb4f14",
+        "csv_sha256": "7ecaff0a0ea58993096badc950041a2a98c5cfc1c45270a490d8585ad0091fe6",
+        "t": 0.12,
+        "z": -0.65,
+        "n": 1025,
+        "torch": "2.16.0+cpu",
+        "dtype": "float64",
+        "area": 0.08172488439806427,
+        "max_full_thickness": 0.14733530924248417
+      },
+      "dz": {
+        "fd": -0.01732258563813538,
+        "adjoint": -0.017322585626771775,
+        "gap": 1.1363604501823943e-11
+      },
+      "dt": {
+        "fd": 0.009802778727641126,
+        "adjoint": 0.009802778610650641,
+        "gap": 1.169904850079062e-10
+      },
+      "candidate": {
+        "schema": "tensorcad.symmetric_section.v1",
+        "weights_sha256": "102f10e928dc82aef1a6cc16766ada420945404736565bcfb1b35eb674fb4f14",
+        "csv_sha256": "82757ee7b122e149151d6809b69d855f14a3bb417555e2ce542475272185120f",
+        "t": 0.14,
+        "z": 0.65,
+        "n": 1025,
+        "torch": "2.16.0+cpu",
+        "dtype": "float64",
+        "area": 0.08172488439806426,
+        "max_full_thickness": 0.11075346720902066
+      }
+    },
+    "candidate": {
+      "csv_sha256": "82757ee7b122e149151d6809b69d855f14a3bb417555e2ce542475272185120f",
+      "area_by_trapezoids": 0.08172488439806426,
+      "interpolation": "linear in sqrt(x), followed by Q2 wall fitting",
+      "re": 40.0,
+      "extent": 2.0,
+      "angle_rad": 0.0,
+      "torch": "2.16.0+cpu",
+      "scipy": "1.17.0",
+      "runs": [
+        {
+          "level": 1,
+          "elements": 120,
+          "jacobian_lower_bound": 4.1822251078229504e-05,
+          "wall_area": 0.08173000920194731,
+          "residual": 8.075408831215158e-16,
+          "flux_error": -3.552713678800501e-15,
+          "cd": 0.7835171150411065,
+          "cl": 1.717376241217039e-16,
+          "drag_derivatives": {
+            "dydz": -0.002961462647264503,
+            "dydt": -0.003451210416657975
+          },
+          "fd_step": 1e-05,
+          "fd_drag_derivatives": {
+            "dydz": -0.0029614626417817642,
+            "dydt": -0.003451210423000006
+          },
+          "max_abs_gradient_gap": 6.342030633293971e-12
+        },
+        {
+          "level": 2,
+          "elements": 480,
+          "jacobian_lower_bound": 1.1499620777832638e-05,
+          "wall_area": 0.08169761708763287,
+          "residual": 5.38828530405322e-12,
+          "flux_error": -7.105427357601002e-15,
+          "cd": 0.7814115059151567,
+          "cl": 3.963843142607004e-16,
+          "drag_derivatives": {
+            "dydz": -0.0016953189536129004,
+            "dydt": -0.005975517759934545
+          },
+          "cd_change": -0.0021056091259498144
+        },
+        {
+          "level": 3,
+          "elements": 1080,
+          "jacobian_lower_bound": 5.196148166219124e-06,
+          "wall_area": 0.08172178893913903,
+          "residual": 2.573929784588369e-12,
+          "flux_error": -9.325873406851315e-15,
+          "cd": 0.7810779526340941,
+          "cl": -4.683753385137379e-16,
+          "drag_derivatives": {
+            "dydz": -0.001317412079976957,
+            "dydt": -0.0054337263202951505
+          },
+          "cd_change": -0.0003335532810626596
+        },
+        {
+          "level": 4,
+          "elements": 1920,
+          "jacobian_lower_bound": 2.9411366810408004e-06,
+          "wall_area": 0.08172553005238789,
+          "residual": 1.5866585389295862e-12,
+          "flux_error": -1.9095836023552692e-14,
+          "cd": 0.7810029694354457,
+          "cl": -3.677613769070831e-16,
+          "drag_derivatives": {
+            "dydz": -0.001255510077215542,
+            "dydt": -0.005413921919119087
+          },
+          "cd_change": -7.498319864840397e-05
+        }
+      ]
+    },
+    "candidate_wide": {
+      "csv_sha256": "82757ee7b122e149151d6809b69d855f14a3bb417555e2ce542475272185120f",
+      "area_by_trapezoids": 0.08172488439806426,
+      "interpolation": "linear in sqrt(x), followed by Q2 wall fitting",
+      "re": 40.0,
+      "extent": 4.0,
+      "angle_rad": 0.0,
+      "torch": "2.16.0+cpu",
+      "scipy": "1.17.0",
+      "runs": [
+        {
+          "level": 3,
+          "elements": 1080,
+          "jacobian_lower_bound": 5.196148166219124e-06,
+          "wall_area": 0.08172178893913903,
+          "residual": 5.275231640400335e-12,
+          "flux_error": -2.842170943040401e-14,
+          "cd": 0.731895460181979,
+          "cl": -1.061650767297806e-15
+        },
+        {
+          "level": 4,
+          "elements": 1920,
+          "jacobian_lower_bound": 2.9411366810408004e-06,
+          "wall_area": 0.08172553005238789,
+          "residual": 3.69686659756896e-12,
+          "flux_error": -3.197442310920451e-14,
+          "cd": 0.731599758562858,
+          "cl": 3.95516952522712e-16,
+          "cd_change": -0.0002957016191210693
+        }
+      ]
+    }
+  }
+}

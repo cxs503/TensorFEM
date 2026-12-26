@@ -97,3 +97,31 @@ velocities initialize each stage. The implicit gradient uses the converged
 terminal equations and presumes a smooth solution branch at fixed mesh
 topology. Convergence of Newton at higher Reynolds numbers does not establish
 dynamic stability or agreement with a time-averaged separated flow.
+
+## Externally supplied symmetric sections
+
+The experimental `tensorfem.flow.airfoil` module also accepts a callable on
+unit chord abscissae, through `symmetric_airfoil_mesh` and
+`solve_symmetric_airfoil`. The input to the callable is a 1-D float64 tensor
+on the requested device. Return a matching tensor of positive half-heights
+with both endpoints zero (absolute tolerance 1e-12). Both endpoint heights and
+their tangents are pinned to zero. The grid checks quadratic Bernstein
+ordinates for positive interior separation and containment within the rigid
+rotation tube (half-height 0.16). This is conservative and can reject
+legitimate, poorly sampled shapes. The Jacobian check still applies.
+
+```python
+import torch
+from tensorfem.flow.airfoil import solve_symmetric_airfoil
+
+p = torch.tensor(0.1, dtype=torch.float64, requires_grad=True)
+def section(x):
+    return 0.14 * x.sqrt() * (1 - x) * torch.exp(p * (2 * x - 1))
+
+flow = solve_symmetric_airfoil(40, section, resolution=2, backend="scipy", continuation=())
+print(flow.cd.item(), torch.autograd.grad(flow.cd, p)[0].item())
+```
+
+The existing NACA mesh and load calls use the same implementation with a
+built-in callback. See the [sampled section benchmark](../benchmarks/ngo05/README.md)
+for CSV inputs, optional tangent columns and mesh sensitivity.
