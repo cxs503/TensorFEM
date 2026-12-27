@@ -14,6 +14,10 @@ import json
 import torch
 
 
+class InadmissibleTrialError(ValueError):
+    """Recoverable violation of the constitutive trial domain."""
+
+
 class NonlinearConvergenceError(RuntimeError):
     """Raised when the minimum increment cannot converge (fail closed)."""
 
@@ -57,6 +61,8 @@ def _clone_state(value: Any) -> Any:
                              for k in value.__dataclass_fields__))
     if isinstance(value, tuple):
         return tuple(_clone_state(x) for x in value)
+    if isinstance(value, list):
+        return [_clone_state(x) for x in value]
     if isinstance(value, dict):
         return {k: _clone_state(v) for k, v in value.items()}
     return value
@@ -95,7 +101,10 @@ def solve_adaptive(
         scale = None
         trial_state = base_state
         for iteration in range(1, max_iterations + 1):
-            r, k, trial_state = residual_tangent(u, trial_factor, base_state)
+            try:
+                r, k, trial_state = residual_tangent(u, trial_factor, _clone_state(base_state))
+            except InadmissibleTrialError:
+                break
             rn = float(torch.linalg.vector_norm(r))
             if scale is None:
                 scale = max(rn, 1.0)
@@ -113,10 +122,14 @@ def solve_adaptive(
                 break
             alpha = 1.0
             if line_search:
-                # Armijo backtracking on residual norm; state stays transactional.
+                # Residual-decrease backtracking; reject inadmissible trials.
                 while alpha > 1.0 / 128.0:
                     candidate = u + alpha * du
-                    rc, _, _ = residual_tangent(candidate, trial_factor, base_state)
+                    try:
+                        rc, _, _ = residual_tangent(candidate, trial_factor, _clone_state(base_state))
+                    except InadmissibleTrialError:
+                        alpha *= 0.5
+                        continue
                     if float(torch.linalg.vector_norm(rc)) < rn:
                         break
                     alpha *= 0.5
