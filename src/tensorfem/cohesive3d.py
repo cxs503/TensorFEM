@@ -73,8 +73,9 @@ Conventions and limits (read before use)
   the mix rotates, which is measured rather than assumed.
 * **Unloading is secant to the origin** from the historical maximum opening
   (standard irreversible cohesive practice); the tangent returned during
-  unloading is the secant stiffness, so a Newton solver sees a positive
-  semi-definite operator there.
+  unloading includes direction sensitivity for rotating mode mix. The current
+  direction envelope is not a thermodynamically irreversible nonproportional
+  history law; see issue #1549.
 
 All quantities are SI (m, Pa, J/m^2, N).
 """
@@ -314,8 +315,9 @@ class BKCohesive3DLaw:
         coef = (k * delta_eff) * hp[..., None]
         tangent = tangent + coef[..., :, None] * c[..., None, :]
 
-        # -- envelope sensitivity to the mode mix (softening branch only) ----
-        softening = loading & (a > onset) & (a < failure)
+        # -- envelope sensitivity at the historical softening amplitude --------
+        # Fixed-history unloading still changes the envelope with direction.
+        softening = (hist_new > onset) & (hist_new < failure)
         if bool(torch.any(softening)):
             cs = torch.sqrt(torch.clamp(cs2, min=0.0))
             dn0 = self.tn0 / self.kn
@@ -359,8 +361,9 @@ class BKCohesive3DLaw:
                 - (failure / onset)[..., None] * dO
             )
             h_O = h / onset + h / (failure - onset)
-            h_F = onset * (a - onset) / (a * (failure - onset) ** 2)
-            # S = h_O dO/dc + h_F dF/dc  (only meaningful where softening)
+            b_safe = torch.where(softening, hist_new, torch.ones_like(hist_new))
+            h_F = onset * (hist_new - onset) / (b_safe * (failure - onset) ** 2)
+            # S = h_O dO/dc + h_F dF/dc (historical softening, including unloading)
             sens = h_O[..., None] * dO + h_F[..., None] * dF
             sens = torch.where(softening[..., None], sens, torch.zeros_like(sens))
             diag_j = torch.diag_embed(jac_clamp)
