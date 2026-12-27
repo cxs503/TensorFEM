@@ -11,7 +11,7 @@ from typing import Sequence
 
 import torch
 
-from .nonlinear_step import IncrementRecord, StepState, solve_adaptive
+from .nonlinear_step import InadmissibleTrialError, IncrementRecord, StepState, solve_adaptive
 from .solid3d import _gradient
 from .neo_hookean_tangent import energy_piola_unchecked, neo_hookean_material_tangent
 
@@ -60,8 +60,8 @@ def neo_hookean_response(F: Tensor, young: float, poisson: float
     """Energy, first Piola stress and Cauchy stress for compressible NH."""
     if F.shape[-2:] != (3,3): raise ValueError("F must end in shape [3,3]")
     J=torch.linalg.det(F)
-    if bool(torch.any(J <= torch.finfo(F.dtype).eps)):
-        raise ValueError("deformation gradient is inverted or singular")
+    if not bool(torch.all(torch.isfinite(J) & (J > torch.finfo(F.dtype).eps))):
+        raise InadmissibleTrialError("deformation gradient is inverted or singular")
     energy,P=energy_piola_unchecked(F,young,poisson,J)
     sigma=(P@F.transpose(-1,-2))/J[...,None,None]
     return energy,P,sigma
