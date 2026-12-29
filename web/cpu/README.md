@@ -38,3 +38,9 @@ Run `node --test web/cpu/*.test.mjs` for force, both moments, symmetry, mesh and
 |48|9.863384e-7|6.95804|2.32945|
 
 The consistent support resultant differs from unity by <1e-8 and both first moments are below 1e-8 m. Refinement 24→48 changes compliance by 0.45% and recovered peak by 7.31% relative to n=24. Peak stress does not pass a 5% screen. Do not infer fracture accuracy or physical validation.
+
+### girder.mjs · free-beam-cpu/1
+
+Uniform free-free Euler–Bernoulli beam in an accelerating frame. Create with `girder({length:10,mass:10000,EI:1e7,dt:.001,n:12})`. Each step, accumulate `load(x,force,couple)` (m from the left end, N transverse, N m conjugate to positive slope), then call `advance()`. It returns applied resultants, strain plus kinetic energy (J) and maximum equilibrium residual (N, rotational equations scaled by element length). Read centre curvature in 1/m and alternating displacement/slope DOFs from `curvature` and `u`. The external rigid solver owns translation and rotation. Their exact consistent-mass projections are removed before the implicit Newmark average-acceleration solve. Rayleigh damping defaults to 3.5% at the first and third free bending frequencies. Linear small motion, uniform properties, no torsion, shear deformation or local plate stresses.
+
+Run `node --test --test-isolation=none web/cpu/*.test.mjs`. Four girder checks include uniform inertial relief, opposite end moments, undamped energy after unloading and free vibration. Node 24.22.3, 0.1 ms time step, 10 m / 10,000 kg / EI=10⁷ N m², first frequency from one zero crossing. Continuum root cosh(β)cos(β)=1 gives 3.560819 Hz. Computed 3.564822 Hz (4 elements) and 3.560836 Hz (16 elements). The first pulse energy check initially included the half-step of external unloading work. The regression starts at the zero-load endpoint and retains 1e-8 relative tolerance. No ship-specific measurements.
