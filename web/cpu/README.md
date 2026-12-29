@@ -24,3 +24,17 @@ The tests check the force and moment balance, rigid compliance 4/(k b L),
 fragment. TensorShip compares the full displacement vector against independent
 PyTorch assembly. This is a small-deformation static 1D response. Transverse
 plate stresses, tensile release, dynamics and crack evolution need other models.
+
+### plate.mjs • mitc4-winkler-cpu/1
+
+`plate({n:12,E:1.4e9,h:.55,foundation:989*9.80665})` factors a free 24 × 48 m Mindlin plate (n × 2n uniform Q4, edge-tied shear) with a Winkler foundation in SI. Apply a normalized parabolic line traction at x=0 across ±4 m. Multiply `sample(x,y)` response by downward force in N to obtain w in m and extreme-fibre bending stresses in Pa. `compliance` is work-conjugate to this traction, not point deflection. Solve once per parameter set, then superpose for repeated load evaluations. Coordinates are local to the patch. Linear static small-deflection response, no cracks, water inertia or moving boundary in this kernel.
+
+Run `node --test web/cpu/*.test.mjs` for force, both moments, symmetry, mesh and strip checks. Node 24.22.3, default material above, ν=0.3.
+
+| n | compliance (m/N) | recovered max principal (Pa/N) | σxx at (4,0) (Pa/N) |
+|---|---:|---:|---:|
+|12|9.699522e-7|5.43721|2.11086|
+|24|9.818739e-7|6.48387|2.26883|
+|48|9.863384e-7|6.95804|2.32945|
+
+The consistent support resultant differs from unity by <1e-8 and both first moments are below 1e-8 m. Refinement 24→48 changes compliance by 0.45% and recovered peak by 7.31% relative to n=24. Peak stress does not pass a 5% screen. Do not infer fracture accuracy or physical validation.
