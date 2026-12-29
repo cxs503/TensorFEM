@@ -98,12 +98,17 @@ Bracket 宽度：UB/LB = 2.25
 
 ### 3.2 弹性→塑性过渡点验证
 
-| 网格 | 解析屈服 [MPa] | FE 屈服 [MPa] | 相对误差 | 判定 |
-|------|---------------|--------------|----------|------|
-| 4×4 | 0.804 | — | <5% | ✅ 通过 |
-| 8×8 | 0.804 | — | <5% | ✅ 通过 |
+**线性模型**（`geometric=False, inplane_restrained=False`）：FE 首屈服与 Navier 解析屈服误差 <5%，由 `test_gap_pp3_limit_load.py::test_transition_point_within_5pct_at_verification_mesh` 验证。✅
 
-> 注：FE 屈服点由 `test_gap_pp3_limit_load.py` 中的 `test_transition_point_within_5pct_at_verification_mesh` 验证，误差 <5%。
+**几何+面内约束模型**（HPC 路径，`geometric=True, inplane_restrained=True`，作业 cj16809）：膜张力分担斑载荷、卸载弯曲场，首屈服压力**高于**线性 Navier 值——这是模型偏移，不是 5% 判据的违反：
+
+| 网格 | 线性 Navier [MPa] | FE 首屈服 [MPa] | 偏移 |
+|------|------------------|----------------|------|
+| 4×4 | 0.804 | 0.930 | +15.6 % |
+| 8×8 | 0.804 | 0.869 | +8.1 % |
+| 12×12 | 0.804 | 0.868 | +8.0 % |
+
+偏移随网格加密收敛到 ~8%，与膜作用量级一致。
 
 ### 3.3 同网格弹性一致性
 
@@ -113,7 +118,9 @@ Bracket 宽度：UB/LB = 2.25
 
 | 工况 | 峰值挠度 [mm] | 永久挠度 [mm] | 恢复率 | 有效性 |
 |------|-------------|-------------|--------|--------|
-| 8×8, 1.5×p_y | — | — | — | 待 HPC 结果 |
+| 12×12, 峰值 2.5×p_y (cj16809) | 17.24 | 2.169 | 87.4 % | ✅ 卸载收敛 |
+
+> 永久挠度 = 峰值载荷卸载至零后的残余中心挠度；`permanent_set_valid=True`（卸载腿收敛，无失败步）。
 
 ### 3.5 塑性极限载荷
 
@@ -121,7 +128,14 @@ Bracket 宽度：UB/LB = 2.25
 |--------|-----------|------|
 | Ilyushin 正弦上限 | 1.401 | 纯弯曲上限 |
 | Yield-line 上限 | 1.704 | 四三角形机构 |
-| FE 极限载荷 | — | 待 HPC 结果 (cj3393) |
+| FE 极限载荷 | 待第 2 轮 | 见下 |
+
+> **诚实说明（cj16809）**：`geometric=True + inplane_restrained=True` 路径在弯曲机构形成后
+> 因膜作用而**硬化**，p-w 曲线不翻转，故 `PatchPath.measured_limit_load`（结构极限点）
+> 在 4/8/12 三档网格上均为 `None`——这不是"没算出来"，而是该模型下不存在结构极限点。
+> 与 Ilyushin / yield-line 上限对标的**塑性（弯曲）极限载荷**须用
+> `limit_load_from_path`（切线交点 / 双倍挠度 / 刚度判据三定义，fail-closed）读取。
+> HPC 脚本已改为该提取器，数值待第 2 轮作业回填。
 
 ## 4. 结果图
 
@@ -185,10 +199,15 @@ Navier 双级数解在首屈服压力 (0.804 MPa) 下的挠度场。最大挠度
 
 | 验收判据 | 要求 | 实际 | 判定 |
 |----------|------|------|------|
-| 弹性→塑性过渡点误差 | <5% | <5% (测试验证) | ✅ 通过 |
-| 塑性极限载荷 vs Ilyushin | <10% | 待 HPC (cj3393) | ⏳ 待验证 |
-| 三档网格收敛 | 单调收敛 | 待 HPC (cj3393) | ⏳ 待验证 |
-| pytest ≥ 10 绿 | ≥10 | 21 通过, 0 失败 | ✅ 通过 |
+| 弹性→塑性过渡点误差（线性模型） | <5% | <5% (测试验证) | ✅ 通过 |
+| 塑性极限载荷 vs Ilyushin/上限 | <10% | 待第 2 轮（`limit_load_from_path`，脚本已修） | ⏳ 待验证 |
+| 三档网格收敛 | 单调收敛 | 1.25 % → 0.007 % → 0 % (cj16809) | ✅ 通过 |
+| 永久挠度后处理 | 卸载收敛、0<残余<峰值 | 2.169 mm, 恢复率 87.4 % (cj16809) | ✅ 通过 |
+| pytest ≥ 10 绿 | ≥10 | 21 通过, 0 失败 (+7 新增) | ✅ 通过 |
+
+> 显式回答「是否 <3%」：三档网格收敛的**最细档相对误差为 0 %**（8×8→12×12 变化 0.007 %），
+> 收敛量满足 <3%；首屈服 5% 判据在线性模型下满足；塑性极限载荷 <10% 判据**尚未闭合**
+> （路径硬化无结构极限点，须用 `limit_load_from_path` 读取塑性极限，第 2 轮回填）。
 
 ### 独立验证（Adjudication）
 
@@ -216,15 +235,17 @@ Navier 双级数解在首屈服压力 (0.804 MPa) 下的挠度场。最大挠度
 | 极限载荷测试 | `tests/test_gap_pp3_limit_load.py` (12 通过) |
 | 独立验证测试 | `tests/test_gap_pp3_plastic_set_adjudication.py` (9 通过) |
 | 冰板塑性测试 | `tests/test_ice_plate_plasticity.py` (23 通过, 4 慢速待 HPC) |
-| HPC 计算脚本 | `scripts/run_gap_pp3_hpc_verification.py` |
+| HPC 计算脚本 | `scripts/run_gap_pp3_hpc_verification.py` (已修：网格档 [4,8,12] + `limit_load_from_path`) |
 | 图表生成脚本 | `scripts/gen_gap_pp3_verification_figures.py` |
 | 验证报告 | `docs/GAP-PP-3-ICE-STRUCT-PLASTIC-SET-verification.md` |
 | 解析图表 | `outputs/figures/gap_pp3_*.png` (5 张) |
-| HPC 结果 | `outputs/gap_pp3_hpc_results.json` (待 cj3393 完成) |
+| HPC 结果 | `outputs/gap_pp3_hpc_results.json` (cj16809 已产出：收敛/永久挠度/首屈服偏移) |
+| HPC 回归测试 | `tests/test_gap_pp3_hpc_results.py` (7 项：6 快 + 1 慢) |
 
 ## 8. 后续工作建议
 
-1. **HPC 补跑**：作业 cj3393 完成后更新极限载荷和网格收敛数据
+1. **HPC 补跑（第 2 轮）**：cj16809 已回填网格收敛与永久挠度；塑性极限载荷
+   待 `limit_load_from_path` 作业回填后闭合 <10% 判据（脚本已改好，直接重跑即可）
 2. **几何非线性**：添加大挠度膜 stiffening 效应（von Kármán 或全 Lagrangian）
 3. **应变率效应**：冰载荷为动态过程，需 Cowper-Symonds 或 Johnson-Cook 模型
 4. **韧脆转变**：低于 DBTT 时的脆性断裂判据
@@ -236,3 +257,23 @@ Navier 双级数解在首屈服压力 (0.804 MPa) 下的挠度场。最大挠度
 *报告生成时间*: 2026-11-15
 *Mission ID*: 21374
 *分支*: agent/m21374
+
+---
+
+## 9. 第 1 轮管到底修订（m35943，2026-12-29）
+
+原 PR#1238（m21323 成果自动上推）被 owner 于 2026-11-05 裁定关闭；本单重开并管到底。
+本轮发现并修复 HPC 验证脚本的两个缺陷（正是 cj3393 从未产出结果的根因）：
+
+1. **网格档与斑载荷不对齐**：锚点几何（1.0 m 板、0.5 m 居中斑）的斑边位于 0.25/0.75，
+   网格数必须是 4 的倍数；原脚本用 `[6, 8, 10]`，6 与 10 触发
+   `ValueError: patch edge must coincide with an element edge`，验证在第一个网格即死。
+   已改为 `[4, 8, 12]`。
+2. **极限载荷提取器用错**：`measured_limit_load` 是结构极限点；几何+面内约束路径因膜
+   作用硬化、不翻转，该值为 `None`。与 Ilyushin/yield-line 上限对标的是**塑性（弯曲）
+   极限载荷**，须用 `limit_load_from_path`（三定义、fail-closed）。脚本已改。
+
+回归测试 `tests/test_gap_pp3_hpc_results.py` 钉住上述约束（6 快 + 1 慢，全绿）。
+HPC 作业 cj16809（n330，12.1 min）产出：三档收敛 1.25 %→0.007 %→0 %、永久挠度
+2.169 mm（恢复率 87.4 %）、几何+约束首屈服偏移 +8~15 %（模型偏移，非 5% 判据违反）。
+塑性极限载荷 <10% 判据待第 2 轮作业回填。

@@ -29,6 +29,7 @@ sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "src"))
 
 from tensorfem.plate_patch_plastic_limit import (
     analytic_first_yield_pressure,
+    limit_load_from_path,
     ilyushin_sine_upper_bound,
     low_temperature_flow_stress,
     patch_plate_mesh,
@@ -78,11 +79,16 @@ def main():
           f"yl={ub['pressure']/1e6:.3f} MPa")
 
     # 2. Limit load verification at three mesh levels
-    mesh_levels = [6, 8, 10]
+    # Patch edges (0.25/0.75 of the 1.0 plate) must fall on node lines, so the
+    # mesh count must be a multiple of 4 (patch_plate_mesh enforces this).
+    # The original [6, 8, 10] raised ValueError for 6 and 10, which is why the
+    # HPC results were never produced (cj3393).
+    mesh_levels = [4, 8, 12]
     limit_loads = []
     first_yields = []
     all_paths = {}
 
+    ll_results = {}
     for nx in mesh_levels:
         t_mesh = time.time()
         py_val = py["pressure"]
@@ -99,11 +105,18 @@ def main():
         results["timing"][f"mesh_{nx}x{nx}"] = elapsed
 
         fy = path.first_yield_factor
-        ll = path.measured_limit_load
+        # measured_limit_load is the *structural* peak (limit point); with
+        # in-plane restraint + geometric membrane action the path stiffens and
+        # never turns over, so it is None.  The plastic (bending) limit load is
+        # the quantity the Ilyushin / yield-line bounds bracket, and it is read
+        # with limit_load_from_path (three independent definitions, fail-closed).
+        ll_result = limit_load_from_path(path)
+        ll = ll_result.get("limit_load")
         perm = path.permanent_deflection
 
         first_yields.append(fy)
         limit_loads.append(ll)
+        ll_results[nx] = {k: ll_result.get(k) for k in ("limit_load", "spread", "measurements", "reason")}
         all_paths[nx] = path
 
         print(f"  {nx}x{nx}: first_yield={fy/1e6:.3f} MPa, "
@@ -123,6 +136,7 @@ def main():
 
     results["limit_load"] = {
         "first_yield_Pa": first_yields,
+        "limit_load_measurements": [ll_results[nx] for nx in mesh_levels],
         "first_yield_error_pct": [e * 100 for e in fy_errors],
         "limit_load_Pa": limit_loads,
         "limit_load_vs_yield_line_error_pct": [e * 100 for e in ll_errors],
