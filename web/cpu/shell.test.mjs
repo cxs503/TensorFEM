@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {shell} from './shell.mjs';
+import {shell,solveShellBatch} from './shell.mjs';
 const make=(cfg={})=>shell({nodes:[[0,0,0],[1,0,0],[0,1,0],[1,1,0]],faces:[[0,1,2],[2,1,3]],
   E:200e9,nu:.25,t:.01,mass:50,dt:.001,...cfg});
 test('affine membrane and shear patches reproduce plane stress',()=>{
@@ -71,4 +71,42 @@ test('eccentric footprint retains force, moment and rigid virtual work',()=>{
   assert.ok(f.every((a,i)=>Math.abs(a-n[i])<1e-12));
   assert.ok(Math.abs(work-spin(p).reduce((s,v,k)=>s+v*n[k],0))<1e-12);
   assert.throws(()=>patch(nodes,[[0,1],[1,1]],p,n),/collinear/);
+});
+
+test('deferred factor application matches every serial contact and shell state exactly',async()=>{
+  const a=make(),b=make(),factor=b.factorCopy();
+  for(let i=0;i<64;i++){
+    a.load[7]=b.load[7]=Math.sin(i*.1);
+    a.begin();b.begin(true);
+    const A=[],B=[];
+    for(const H of [[[2,.3],[5,.7]],[[11,1]],[[2,-1],[7,.4]]].slice(0,i%4)){
+      A.push(a.port(H));B.push(b.port(H));
+    }
+    await b.resolveBatch(data=>solveShellBatch(factor,data));
+    for(let j=0;j<A.length;j++){
+      assert.equal(A[j].effective,B[j].effective);
+      assert.equal(A[j].speed(),B[j].speed());
+      A[j].apply(.002);B[j].apply(.002);
+    }
+    assert.deepEqual(a.finish(),b.finish());
+    for(const k of ['u','v','vm'])assert.deepEqual(a[k],b[k]);
+  }
+});
+test('unfinished, duplicate, malformed or failed batches do not partially commit',async()=>{
+  const b=make(),factor=b.factorCopy();
+  b.load[2]=3;b.begin(true);
+  const p=b.port([[11,1]]);
+  assert.throws(()=>p.speed());assert.throws(()=>p.effective);assert.throws(()=>p.apply(1));
+  assert.throws(()=>b.finish());assert.throws(()=>b.begin());
+  await assert.rejects(b.resolveBatch(()=>{throw Error('offline');}));
+  await assert.rejects(b.resolveBatch(()=>new Float64Array(1)));
+  await assert.rejects(b.resolveBatch(x=>x.fill(NaN)));
+  assert.throws(()=>solveShellBatch(factor,new Float64Array(1)));
+  assert.throws(()=>solveShellBatch({...factor,version:'old'},new Float64Array(factor.N)));
+  const task=b.resolveBatch(data=>solveShellBatch(factor,data));
+  assert.throws(()=>b.port([[2,1]]));await assert.rejects(b.resolveBatch(()=>null));
+  await task;
+  assert.ok(p.effective>0);
+  b.finish();
+  assert.throws(()=>p.speed());
 });

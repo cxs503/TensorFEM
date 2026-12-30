@@ -2,12 +2,35 @@
 // CST plane stress and discrete Kirchhoff bending by change in dihedral.
 // Three translational DOFs per vertex. Dynamic inertia relief on all six
 // mass-orthogonal rigid modes; no artificial clamps or diagonal springs.
-export const version='tensorfem.tri-shell-cpu/3';
+export const version='tensorfem.tri-shell-cpu/4';
 const sub=(a,b)=>a.map((v,k)=>v-b[k]);
 const dot=(a,b)=>a[0]*b[0]+a[1]*b[1]+a[2]*b[2];
 const cross=([x,y,z],[a,b,c])=>[y*c-z*b,z*a-x*c,x*b-y*a];
 const norm=a=>Math.sqrt(dot(a,a));
 const unit=a=>a.map(x=>x/norm(a));
+function factorSolve({N,W,R,Rt,column,lo,hi},x){
+  for(let i=0;i<N;i++){
+    let a=x[i];
+    for(let j=lo[i],p=i*W+i-j;j<i;j++,p--)a-=R[p]*x[j];
+    x[i]=a/R[i*W];
+  }
+  for(let i=N-1;i>=0;i--){
+    let a=x[i];
+    for(let j=i+1,p=column[i];j<=hi[i];j++,p++)a-=Rt[p]*x[j];
+    x[i]=a/R[i*W];
+  }
+}
+
+// A column is one independent right-hand side of the same condensed
+// elastic operator. No shell state changes in this routine.
+export function solveShellBatch(factor,data){
+  if(factor?.version!==version||!Number.isInteger(factor.N)||factor.N<1||
+    !(data instanceof Float64Array)||!data.length||data.length%factor.N)
+    throw RangeError('invalid shell batch');
+  const n=factor.N;
+  for(let i=0;i<data.length;i+=n)factorSolve(factor,data.subarray(i,i+n));
+  return data;
+}
 export function shell({nodes,faces,dt,mass,E,nu=.3,t,bending=1,damping=0,members=[]}){
   if(![dt,mass,E,nu,t,bending,damping].every(Number.isFinite)||nu<=-1||nu>=.5||
     Math.min(dt,mass,E,t,bending)<=0||damping<0||!nodes.length||!faces.length||
@@ -222,17 +245,25 @@ export function shell({nodes,faces,dt,mass,E,nu=.3,t,bending=1,damping=0,members
   for(let i=0;i<N;i++)column[i+1]=column[i]+hi[i]-i;
   const Rt=new Float64Array(column[N]);
   for(let i=0;i<N;i++)for(let j=i+1;j<=hi[i];j++)Rt[column[i]+j-i-1]=R[entry(j,i)];
-  function factorSolve(x){
-    for(let i=0;i<N;i++){
-      let a=x[i];
-      for(let j=lo[i],p=i*W+i-j;j<i;j++,p--)a-=R[p]*x[j];
-      x[i]=a/R[i*W];
-    }
-    for(let i=N-1;i>=0;i--){
-      let a=x[i];
-      for(let j=i+1,p=column[i];j<=hi[i];j++,p++)a-=Rt[p]*x[j];
-      x[i]=a/R[i*W];
-    }
+  const factor={version,N,W,R,Rt,column,lo,hi};
+  // A caller can transfer this copy once to a trusted CPU executor.
+  const factorCopy=()=>structuredClone(factor);
+  let batch=null,busy=false;
+  function solve(x){
+    if(batch)batch.push(x);else factorSolve(factor,x);
+  }
+  async function resolveBatch(executor){
+    if(!batch||busy)throw Error('expected one open shell batch');
+    busy=true;
+    try{
+      const data=new Float64Array(N*batch.length);
+      for(let i=0;i<batch.length;i++)data.set(batch[i],i*N);
+      const result=await executor(data);
+      if(!(result instanceof Float64Array)||result.length!==N*batch.length||!result.every(Number.isFinite))
+        throw RangeError('invalid shell response');
+      for(let i=0;i<batch.length;i++)batch[i].set(result.subarray(i*N,(i+1)*N));
+      batch=null;
+    }finally{busy=false;}
   }
   function project(x){
     for(const b of basis){
@@ -242,15 +273,15 @@ export function shell({nodes,faces,dt,mass,E,nu=.3,t,bending=1,damping=0,members
   }
   const prevK=vec();
   let pending=false,generation=0,previousEnergy=0;
-  function begin(){
+  function begin(defer=false){
     if(pending)throw Error('unfinished shell step');
-    pending=true;generation++;
+    pending=true;generation++;batch=defer?[]:null;
     f.set(load);load.fill(0);project(f);
     for(let i=0;i<N;i++)rhs[i]=dt*(f[i]-Ku[i])+M[i]*v[i];
-    factorSolve(rhs);
+    solve(rhs);
   }
   function port(weights){
-    if(!pending)throw Error('begin shell step first');
+    if(!pending||busy)throw Error('begin shell step first');
     const stamp=generation,H=vec();
     const indices=new Set();
     for(const [i,a] of weights){
@@ -259,11 +290,21 @@ export function shell({nodes,faces,dt,mass,E,nu=.3,t,bending=1,damping=0,members
     }
     const active=Array.from(indices).sort((a,b)=>a-b);
     const g=H.slice();project(g);
-    const response=g.slice();factorSolve(response);
-    let effective=0;
-    for(let i=0;i<N;i++)effective+=g[i]*response[i];
-    const check=()=>{if(!pending||generation!==stamp)throw Error('expired shell port');};
-    return {effective,
+    const response=g.slice();solve(response);
+    let effective;
+    const check=()=>{
+      if(!pending||generation!==stamp)throw Error('expired shell port');
+      if(batch)throw Error('unresolved shell batch');
+    };
+    return {
+      get effective(){
+        check();
+        if(effective===undefined){
+          effective=0;
+          for(let i=0;i<N;i++)effective+=g[i]*response[i];
+        }
+        return effective;
+      },
       speed(){
         check();let a=0;
         for(let k=0;k<active.length;k++){const i=active[k];a+=H[i]*rhs[i];}
@@ -281,7 +322,7 @@ export function shell({nodes,faces,dt,mass,E,nu=.3,t,bending=1,damping=0,members
     };
   }
   function finish(){
-    if(!pending)throw Error('missing shell step');
+    if(!pending||batch)throw Error('missing or unresolved shell step');
     pending=false;
     let maxU=0,kinetic=0,work=0,loss=0;
     prevK.set(Ku);
@@ -306,7 +347,7 @@ export function shell({nodes,faces,dt,mass,E,nu=.3,t,bending=1,damping=0,members
   function advance(){begin();return finish();}
   return {members,memberMass,memberStress,normalForce,moment1,moment2,
     segments:bars.map(({i,j})=>[i,j]),jointNodes:joints.map(({left})=>bars[left].j),
-    nodes,faces,dt,u,v,load,M,vm,advance,begin,port,finish,area,band,hinges:hinges.length,
+    nodes,faces,dt,u,v,load,M,vm,advance,begin,port,finish,factorCopy,resolveBatch,area,band,hinges:hinges.length,
     inspect(q){const stats=measure(q);measure(u);return stats;}};
 }
 
