@@ -2,12 +2,12 @@
 
 **Anchor**: `XVAL-FEM-IMPLICIT-IBM-AITKEN-RELAXATION` (reference side: joconnor22/LIFE
 implicit direct forcing + Aitken Δ² relaxation) · **Repo**: TensorFEM ·
-**Branch**: `agent/m21294` · **Mission**: 21294 · **Acceptance**: error < 15 %
+**Branch**: `agent/m36809` · **Mission**: 36809 · **Acceptance**: error < 15 %
 against an analytic / literature reference (owner standard)
 
 Driver: `benchmarks/xval_implicit_ibm_aitken_convergence.py`
 Artifacts: `benchmarks/xval_implicit_ibm_aitken_convergence_artifacts/`
-(`evidence.json`, `summary.md`, 6 figures; cluster job `cj3348`, node n315)
+(`evidence.json`, `summary.md`, 6 figures; refreshed by cluster job `cj17854`, node `m22`, 8 workers)
 
 ## 1. The debt
 
@@ -30,104 +30,88 @@ Coupling is the shipped `IBMImplicitFSI` (3-point kernel, ε conservation, Guo
 half-split force, block Gauss-Seidel sub-iterations with Aitken Δ² relaxation) —
 **no solver code was modified**. Each configuration is a rigid plate of half-width `c`
 on a spring `k` in a quiescent periodic D2Q9 box, designed for a coupled period of
-600 Δt, recorded for 1800 steps (3 cycles).
+600 Δt, recorded for 1800 steps (3 cycles); `B` cases with `c >= 32` and all
+`D` cases use 3600 steps.
 
 Measurement chain (this turned out to be the weak link):
 
 | estimator | role |
 |---|---|
 | `benchmarks/period_estimators.multiharmonic_period` | **primary**: separable least squares on `c0 + e^{-t/τ} Σ_{k≤2}[a_k cos kωt + b_k sin kωt]`, `(T,τ)` minimised by grid + golden section |
-| `estimate_period_damped` (library) | cross-check |
-| `estimate_period` (zero crossings), `estimate_period_fft` | cross-check; `period_spread_rel` reports the estimator spread per case |
+| `estimate_period_damped` (library) | **fallback** when the multiharmonic fit is invalid; selected only when `valid` is true |
+| `estimate_period` (zero crossings), `estimate_period_fft` | cross-checks; zero crossings are the last-resort primary estimator, and `period_spread` uses only valid fits |
 
 The study design is two axes plus a blind check: **A** confinement (`c = 16 Δ` fixed,
 `L = 96…256`), **B** resolution (`2c/L = 0.222` fixed, `c = 8…48 Δ`), **D** two
 configurations (`c = 32, L = 432`; `c = 48, L = 576`) held out of every fit, plus
-controls on lattice viscosity (`ω_lbm`), amplitude (`y0`) and marker density (`ds`).
+controls on lattice viscosity (`ω_lbm`) and amplitude (`y0`); marker density (`ds`)
+is not swept in this study.
 
 ## 3. Results (all numbers from `evidence.json`)
 
-### 3.1 Resolution does move the answer — monotonically
+### 3.1 Resolution reduces the bias, but one point remains an outlier
 
-| `c` [Δ] | 8 | 12 | 16 | 24 | 32 | 48 |
+| `c` [Δ] | 8 | 12 | 24 | 32 | 48 |
 |---|---|---|---|---|---|---|
-| `m_a/(ρπc²)` | 1.831 | 1.567 | 1.466 | 1.465 | 2.026 | 1.340 |
-| coupled-frequency error | 12.7 % | 9.2 % | 7.7 % | 7.7 % | **15.0 %** | 5.8 % |
+| `m_a/(ρπc²)` | 1.831 | 1.567 | 1.465 | 1.594 | 1.318 |
+| coupled-frequency error | 12.7 % | 9.2 % | 7.7 % | **9.6 %** | 5.5 % |
 
-The single-parameter kernel-inflation model `r = (1 + δ/c)²` (physically motivated: a
-strip's added mass scales with the square of its half-span) fits with
-**δ = 3.37 Δ** — the same inflation v6 guessed as "~1.5 Δ" and v7 fitted as
-"3.9–7 Δ" — but with **rms 19.5 %** of the mean ratio and a **failed blind test**
-(predictions for the held-out points are 13.9 % and 16.6 % off). The `c = 32` point is a
-clear outlier: the local trend from `c = 8…48` is monotone while `c = 32` is not, so the
-discrepancy is measurement scatter, not a resolved trend.
+The single-parameter kernel-inflation model `r = (1 + δ/c)²` fits with **δ = 3.25 Δ**, relative RMS 11.4 %, and maximum residual 0.381.  The held-out predictions are 13.8 % and 18.0 % off, so the one-parameter model is not sufficient.  The `c = 32` point remains a local outlier, but the corrected fallback chain measures 1.5943 with 9.57 % error (`damped_ls_fallback`), rather than the stale 15.01 % zero_crossing result.
 
 ### 3.2 The confinement axis is not a confinement axis
 
-`c = 16 Δ`: `r = 1.402 (L = 96) → 1.466 (L = 144) → 1.542 (L = 256)`. The ratio
-**grows** with box size — the opposite sign to potential-flow blockage — and the
-power-law fit returns a negative coefficient (`r₀ = 1.76`, i.e. the `b → 0` limit is
-*above* every measurement). Acoustic scale explains the direction: `c_s T ≈ 378 Δ` for
-the designed period, so `L = 96` is 0.25 λ and `L = 256` is 0.68 λ; the periodic box
-is *compressible* at these sizes, and the box-length dependence is an
-acoustic/added-stiffness effect, not container confinement.
+`c = 16 Δ`: `r = 1.402 (L = 96) → 1.466 (L = 144) → 1.542 (L = 256)`.  The ratio grows with box size, and the power-law fit returns a negative coefficient (`r₀ = 1.76`).  This is consistent with an acoustic/added-stiffness effect in the periodic compressible box, not potential-flow blockage.
 
-### 3.3 Two controls that a "smearing only" story cannot explain
+### 3.3 Controls show viscosity sensitivity and amplitude linearity
 
-| control (at `c = 16 Δ`, `L = 144 Δ`) | ratio | change vs base 1.4656 |
+| control (at `c = 16 Δ`, `L = 144 Δ`) | ratio | change vs base |
 |---|---|---|
-| `y0 = 0.1` (amplitude) | 1.4660 | **+0.03 %** (linear ✓) |
-| `ω_lbm = 1.7` (ν = 0.033) | 1.6221 | **+10.7 %** |
-| `ω_lbm = 1.98` (ν = 0.011) | 1.3797 | **−5.9 %** |
+| base | 1.4656 | — |
+| omega_lbm = 1.7 | 1.6221 | +10.68 % |
+| omega_lbm = 1.98 | 1.3797 | -5.86 % |
+| y0 = 0.1 | 1.4660 | +0.03 % |
 
-The inferred added mass depends on lattice viscosity at the 10 % level, so a part of
-the "added mass" measured through the frequency shift is a viscous response
-(Stokes layer `δ_s = √(2ν/ω) ≈ 1–2.5 Δ` at these settings, i.e. unresolved).
+The inferred added mass depends on lattice viscosity at the 10 % level, while the amplitude control is linear.  The viscous layer remains unresolved at these settings.
 
 ## 4. Error verdict (acceptance < 15 %)
 
 | quantity | reference | measured / extrapolated | error | < 15 % | < 3 % |
 |---|---|---|---|---|---|
-| `f/f_vac`, `c = 48 Δ`, `L = 576 Δ` (finest) | 0.7906 | 0.7458 | **5.66 %** | yes | no |
-| `f/f_vac`, `c = 16 Δ`, `L = 144 Δ` (v6 config) | 0.7906 | 0.7295 | 7.73 % | yes | no |
-| `f/f_vac`, `c = 32 Δ`, `L = 288 Δ` | 0.7906 | 0.6719 | **15.01 %** | **NO** | no |
-| extrapolated limit (`Δ/c → 0`, `b → 0`, joint fit) | 0.7906 | 0.7226 | 8.59 % | yes | no |
-| blind prediction of held-out `c = 48 Δ` | measured 1.3296 | 1.5504 | 16.6 % | **NO** | no |
+| `f/f_vac`, `D_c48_L576` | 0.7906 | 0.7634 | **3.44 %** | yes | no |
+| `f/f_vac`, `A_c16_L144` | 0.7906 | 0.7295 | **7.73 %** | yes | no |
+| `f/f_vac`, `B_c32_L288` | 0.7906 | 0.7149 | **9.57 %** | yes | no |
+| extrapolated limit (`Δ/c → 0`, `b → 0`, joint fit) | 0.7906 | 0.7444 | **5.84 %** | yes | no |
+| blind prediction of held-out `c = 48 Δ` | measured 1.1933 | 1.4080 | 18.0 % | **NO** | no |
 
-**Is the key quantity within 3 %?** **No.** Neither at the finest measured
-configuration (5.66 %) nor in the extrapolated limit (8.59 %), and the extrapolation is
-not trustworthy anyway because the box axis does not converge (§3.2) and the joint fit's
-residual (rms 0.20) is the same size as the effect being extrapolated. Within 15 %: yes
-for 12 of 13 configurations; the `c = 32 Δ` point sits at 15.01 % and is reported as a
-fail rather than dropped.
+**Is the key quantity within 3 %?** **No.**  None of the 13 measured configurations is within 3 %; the smallest error is 3.44 % at `D_c48_L576`.  13 of 13 configurations are within 15 %, and 0 of 13 are within 3 %.  The extrapolated limit is 5.84 % and inherits the joint-fit residual (RMS 0.076); it is not a substitute for a resolved viscous/incompressible validation.
 
 ## 5. What this changes
 
-1. **The 7.5 % of v6 is real and reproducible** (7.73 % here, with a better estimator),
-   and it is *not* an estimator artifact and *not* a solver defect.
-2. **"Kernel smearing" is only part of it.** Body resolution reduces the bias
-   (12.7 % → 5.8 % from `c = 8` to `c = 48`), but the residual cannot be attributed to a
-   single δ because (a) the box axis is acoustic and non-convergent, and (b) lattice
-   viscosity moves the inferred mass by 10 %.
-3. **Consequence for the anchor**: refining the interface alone cannot close the
-   acceptance to 3 %. The honest statement is *WITHHELD below 15 %, PASS at 15 % only
-   for resolved bodies (`c ≳ 10 Δ`), 3 % out of reach without (i) an incompressible
-   fluid solver (`c_s T ≫ L`, i.e. much lower Mach or a projection/artificial-
-   compressibility scheme) and (ii) a resolved viscous layer (`√(2ν/ω) ≫ Δ`).*
-4. **Harness defect found and fixed**: `estimate_period_damped` returned its FFT seed
-   (quantised periods; two different geometries reported identical mass ratios to four
-   digits) on these records. The new `multiharmonic_period` reproduces a synthetic
-   distorted decay to 0.02 % and is the primary estimator here; zero-crossing estimates
-   fail badly on harmonic-distorted records (synthetic: 329 Δ vs 655 Δ truth).
+1. **The 7.5 % of v6 is real and reproducible** (7.73 % here).  It is not explained by the period estimator alone; this study does not by itself prove physical model validity.
+2. **Kernel smearing is only part of it.**  The resolution sweep reduces the bias, but the `c = 32` point remains an outlier, the box axis is acoustic and non-convergent, and lattice viscosity moves the inferred mass by about 10 %.
+3. **Consequence for the anchor:** 13 of 13 measured configurations pass the 15 % gate, but none passes 3 %.  The honest status is therefore *PASS at 15 % for this measured set, WITHHELD at 3 %*; the v7 absolute-added-mass WITHHELD is not cleared.  The `D_c48_L576` blind prediction is 18.00 % off, so the joint model's predictive gate also fails.
+4. **Harness defect found and fixed:** the primary estimator is multiharmonic least squares, with damped least squares and zero crossings as deterministic fallbacks.  For `B_c32_L288`, the current chain selects `damped_ls_fallback` at `T = 663.50` and reports 9.57 % error; the old evidence had stale `zero_crossing` / 15.01 % values.  The current protocol also records 3600 steps for `c >= 32` B cases and all D cases, so four configurations change relative to the old artifact and the difference cannot be attributed to fallback selection alone.  Invalid fits no longer contribute finite periods to the primary result or estimator spread.
 
 ## 6. Files
 
 | file | change |
 |---|---|
-| `benchmarks/xval_implicit_ibm_aitken_convergence.py` | new: two-axis sweep, fits (power law / reciprocal / one-parameter δ / joint), blind checks, resolution plan, figures, `--figures-only` re-render |
-| `benchmarks/period_estimators.py` | new: `multiharmonic_period`, `period_spread` |
-| `tests/test_ibm_aitken_convergence.py` | new: 9 tests — each fit recovers a synthetic truth, blind-prediction check, v6-number consistency, resolution-plan inversion, estimator recovery, one coupled smoke run |
-| `post_ibm_aitken_convergence_report.py` | new: publishes the report with numbers injected from `evidence.json` |
+| `benchmarks/xval_implicit_ibm_aitken_convergence.py` | two-axis sweep and analysis; follow-up adds deterministic period fallback selection, valid-only estimator spread, and `workers` / `period_primary` provenance |
+| `benchmarks/xval_implicit_ibm_aitken_convergence_artifacts/evidence.json` | refreshed from a complete current-main 13-case run; four configurations change relative to the stale artifact |
+| `benchmarks/xval_implicit_ibm_aitken_convergence_artifacts/summary.md` | regenerated from the refreshed evidence |
+| `report_ibm_aitken_convergence.json` | regenerated from the refreshed evidence with six embedded figures |
+| `benchmarks/period_estimators.py` | provides `multiharmonic_period` and `period_spread` (unchanged in this follow-up) |
+| `tests/test_ibm_aitken_convergence.py` | 13 tests — synthetic fit recovery, blind prediction, v6 consistency, resolution-plan inversion, estimator recovery, deterministic fallback branches, checked-in evidence provenance, report/evidence consistency, one coupled smoke run |
+| `docs/m36809/experiment_plan.md` | predeclared decision, hypotheses, thresholds, controls, resource limits, and interpretation limits for this follow-up |
+| `post_ibm_aitken_convergence_report.py` | publishes the report with numbers injected from `evidence.json`; follow-up reports the actual worker mode, held-out set, estimator chain, and evidence tolerances |
 
-No file under `src/` was modified: this mission is a verification increment, and the
-measurement says the library's coupling is not the cause of the discrepancy.
+No file under `src/` was modified: this mission is a verification increment.  The
+measurement does not by itself establish physical model validity or clear the v7
+absolute-added-mass WITHHELD.
+
+**Validation status.**  The targeted suite passes 13/13.  A repository-wide
+sharded run was attempted but is an **honest FAIL / incomplete**: four completed
+shards reported 82 failures and 9 errors outside the changed paths, while three
+shards were blocked by native crashes on the loongarch64 node `n330`.  One
+failure was reproduced locally on files byte-identical to `main`.  Details and
+job IDs are recorded in `docs/m36809/experiment_plan.md`.
