@@ -2,7 +2,7 @@
 // CST plane stress and discrete Kirchhoff bending by change in dihedral.
 // Three translational DOFs per vertex. Dynamic inertia relief on all six
 // mass-orthogonal rigid modes; no artificial clamps or diagonal springs.
-export const version='tensorfem.tri-shell-cpu/1';
+export const version='tensorfem.tri-shell-cpu/2';
 const sub=(a,b)=>a.map((v,k)=>v-b[k]);
 const dot=(a,b)=>a[0]*b[0]+a[1]*b[1]+a[2]*b[2];
 const cross=([x,y,z],[a,b,c])=>[y*c-z*b,z*a-x*c,x*b-y*a];
@@ -122,34 +122,129 @@ export function shell({nodes,faces,dt,mass,E,nu=.3,t,bending=1,damping=0}){
     }
     return {peak,face,membrane,flexural,edgeMoment};
   }
-  function advance(){
-    f.set(load);load.fill(0);
-    for(const b of basis){
-      let a=0;for(let i=0;i<N;i++)a+=b[i]*f[i];
-      for(let i=0;i<N;i++)f[i]-=a*M[i]*b[i];
-    }
+  // Condense the implicit elastic system onto the active scalar contacts.
+  // H is a force distribution per unit normal force, also the velocity
+  // observation H^T v. All ports share the same trial velocity, including
+  // off-diagonal response. No origin or rigid mass is added at a port.
+  const lo=new Int32Array(N),hi=new Int32Array(N);
+  for(let i=0;i<N;i++){
+    let j=Math.max(0,i-band);while(j<i&&!R[entry(i,j)])j++;
+    lo[i]=j;hi[i]=i;
+    for(;j<i;j++)if(R[entry(i,j)])hi[j]=i;
+  }
+  function factorSolve(x){
     for(let i=0;i<N;i++){
-      let a=dt*(f[i]-Ku[i])+M[i]*v[i];
-      for(let j=Math.max(0,i-band);j<i;j++)a-=R[entry(i,j)]*rhs[j];
-      rhs[i]=a/R[i*W];
+      let a=x[i];
+      for(let j=lo[i],p=i*W+i-j;j<i;j++,p--)a-=R[p]*x[j];
+      x[i]=a/R[i*W];
     }
-    let maxU=0,kinetic=0;
     for(let i=N-1;i>=0;i--){
-      let a=rhs[i];
-      for(let j=i+1;j<=Math.min(N-1,i+band);j++)a-=R[entry(j,i)]*rhs[j];
-      rhs[i]=a/R[i*W];u[i]+=dt*rhs[i];
-      kinetic+=.5*M[i]*rhs[i]**2;
+      let a=x[i];
+      for(let j=i+1,p=j*W+1;j<=hi[i];j++,p+=W+1)a-=R[p]*x[j];
+      x[i]=a/R[i*W];
+    }
+  }
+  function project(x){
+    for(const b of basis){
+      let a=0;for(let i=0;i<N;i++)a+=b[i]*x[i];
+      if(a!==0)for(let i=0;i<N;i++)x[i]-=a*M[i]*b[i];
+    }
+  }
+  const prevK=vec();
+  let pending=false,generation=0,previousEnergy=0;
+  function begin(){
+    if(pending)throw Error('unfinished shell step');
+    pending=true;generation++;
+    f.set(load);load.fill(0);project(f);
+    for(let i=0;i<N;i++)rhs[i]=dt*(f[i]-Ku[i])+M[i]*v[i];
+    factorSolve(rhs);
+  }
+  function port(weights){
+    if(!pending)throw Error('begin shell step first');
+    const stamp=generation,H=vec();
+    for(const [i,a] of weights){
+      if(!Number.isInteger(i)||i<0||i>=N||!Number.isFinite(a))throw RangeError('port coefficient');
+      H[i]+=a;
+    }
+    const g=H.slice();project(g);
+    const response=g.slice();factorSolve(response);
+    let effective=0;
+    for(let i=0;i<N;i++)effective+=g[i]*response[i];
+    const check=()=>{if(!pending||generation!==stamp)throw Error('expired shell port');};
+    return {effective,
+      speed(){
+        check();let a=0;
+        for(let i=0;i<N;i++)a+=H[i]*rhs[i];
+        return a;
+      },
+      apply(impulse){
+        check();
+        if(!Number.isFinite(impulse))throw RangeError('impulse');
+        if(!impulse)return;
+        const a=impulse/dt;
+        for(let i=0;i<N;i++){
+          rhs[i]+=impulse*response[i];f[i]+=a*g[i];
+        }
+      }
+    };
+  }
+  function finish(){
+    if(!pending)throw Error('missing shell step');
+    pending=false;
+    let maxU=0,kinetic=0,work=0,loss=0;
+    prevK.set(Ku);
+    for(let i=N-1;i>=0;i--){
+      u[i]+=dt*rhs[i];kinetic+=.5*M[i]*rhs[i]**2;
       if(i%3===0)maxU=Math.max(maxU,Math.hypot(u[i],u[i+1],u[i+2]));
     }
     const stat=measure(u);
     let residual=0;
     for(let i=0;i<N;i++){
-      residual=Math.max(residual,Math.abs(f[i]-Ku[i]-M[i]*((rhs[i]-v[i])/dt+damping*rhs[i])));
+      const dv=rhs[i]-v[i];
+      residual=Math.max(residual,Math.abs(f[i]-Ku[i]-M[i]*(dv/dt+damping*rhs[i])));
+      work+=dt*rhs[i]*f[i];
+      loss+=.5*(M[i]*dv*dv+dt*rhs[i]*(Ku[i]-prevK[i]));
       v[i]=rhs[i];
     }
-    if(!Number.isFinite(maxU+residual+kinetic+stat.peak))throw Error('nonfinite shell');
-    return {...stat,maxU,kinetic,residual};
+    const drag=2*damping*dt*kinetic,energy=kinetic+stat.membrane+stat.flexural;
+    const balance=energy-previousEnergy+loss+drag-work;previousEnergy=energy;
+    if(!Number.isFinite(maxU+residual+kinetic+stat.peak+balance))throw Error('nonfinite shell');
+    return {...stat,maxU,kinetic,residual,work,drag,loss,balance};
   }
-  return {nodes,faces,dt,u,v,load,M,vm,advance,area,band,hinges:hinges.length,
+  function advance(){begin();return finish();}
+  return {nodes,faces,dt,u,v,load,M,vm,advance,begin,port,finish,area,band,hinges:hinges.length,
     inspect(q){const stats=measure(q);measure(u);return stats;}};
+}
+
+// Map a unit contact to a finite patch. Among all distributions with the
+// prescribed resultant and moment choose the minimum weighted correction.
+// Use the returned coefficients for both force and velocity/displacement.
+export function patch(nodes,weights,point,direction){
+  if([point,direction].some(p=>p.length!==3||!p.every(Number.isFinite)))throw RangeError('patch data');
+  let sum=0;
+  const centre=[0,0,0],map=new Map();
+  for(const [i,w] of weights){
+    if(!Number.isInteger(i)||!nodes[i]||!Number.isFinite(w)||w<0)throw RangeError('patch weight');
+    if(!w)continue;
+    sum+=w;map.set(i,(map.get(i)??0)+w);
+    for(let k=0;k<3;k++)centre[k]+=w*nodes[i][k];
+  }
+  if(!(sum>0))throw RangeError('empty patch');
+  for(let k=0;k<3;k++)centre[k]/=sum;
+  const parts=[],A=[[0,0,0],[0,0,0],[0,0,0]];
+  for(const [i,w] of map){
+    const r=sub(nodes[i],centre),rr=dot(r,r);
+    parts.push([i,w/sum,r]);
+    for(let j=0;j<3;j++)for(let k=0;k<3;k++)A[j][k]+=w/sum*((j===k?rr:0)-r[j]*r[k]);
+  }
+  const moment=cross(sub(point,centre),direction);
+  const det=dot(A[0],cross(A[1],A[2]));
+  if(!(det>1e-12*(A[0][0]+A[1][1]+A[2][2])**3))throw RangeError('collinear patch');
+  const b=A.map((_,k)=>dot(moment,cross(A[(k+1)%3],A[(k+2)%3]))/det);
+  const H=[];
+  for(const [i,w,r] of parts){
+    const a=cross(b,r);
+    for(let k=0;k<3;k++)H.push([3*i+k,w*(direction[k]+a[k])]);
+  }
+  return H;
 }
