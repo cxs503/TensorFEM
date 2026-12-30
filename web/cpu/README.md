@@ -60,3 +60,19 @@ Set the noncontact nodal load in N and call begin(). Each port(H) is valid until
 patch(nodes,weights,point,direction) accepts nonnegative tributary weights on at least three non-collinear vertices. It corrects the eccentricity of the applied force with a couple distributed by the weighted patch inertia. This minimizes the sum of squared force corrections divided by the weights. Use the returned H with port(). This operator preserves resultants and rigid virtual work. It cannot establish the physically correct footprint or a converged stress at a point load.
 
 Run node --test --test-isolation=none web/cpu/*.test.mjs. Node 24.22.3 passed 15 tests, including a 50-step comparison to direct nodal loading (velocity within 1e-12 m/s), reciprocal cross-port response, energy balance within 1e-11 J for that fixture and an eccentric load with rigid virtual work error below 1e-12. No full system or vessel qualification is inferred.
+
+### Triangular shell v3 — optional centroidal lines
+
+Call `shell({...options,members:[{ids:[0,2,4],axis:[0,0,1],A:.002,rho:7850,I1:2e-5,I2:1e-6,c1:.15,c2:.03}]})`. SI throughout. Use ordered collinear node indices per run, no overlapping segments. The projection of axis normal to the line defines deflection direction 1. Direction 2 is tangent cross direction 1. I1 and I2 are second moments for deflection in those directions and c1, c2 bound the distances from the centroid. Lines share the shell E, damping, and translations. Each segment contributes EA L ε²/2 and half its mass to each end. The specified total mass includes all lines. The residual mass is area lumped. For each interior node, take the projected difference of segment slopes divided by mean segment length h. Add EI h κ²/2 per axis before factorization and include it in the energy balance. Free terminal half cells supply no curvature energy. Two-node runs are axial only. Break runs at corners. This small-strain approximation omits torsion, offsets, connection rigidity, shear deformation, rotary inertia, yield and buckling.
+
+`segments` index the signed tensile normalForce (N) and memberStress (Pa, upper bound |N|/A + E Σ cᵢ |κᵢ| maximized over adjacent joints). `jointNodes` index moment1 and moment2 (signed EIκ in N m). Both orders follow supplied runs. The step returns memberEnergy (J) and memberPeak (Pa). Shell membrane vm remains separate. `inspect` restores live state after evaluating the test field.
+
+Reproduce from this repository root with Node v24.22.3
+
+```sh
+node --test --test-isolation=none web/cpu/*.test.mjs
+git show 0e10197:web/cpu/shell.mjs > /tmp/old-shell.mjs
+node web/cpu/shell-bench.mjs /tmp/old-shell.mjs
+```
+
+19 tests passed. The unequal-grid quadratic strip recovers the curvature and 0.75, 0.875, 0.9375, 0.96875 of the continuous energy for 4, 8, 16, 32 segments (missing end half cells). Port impulse and energy checks use 1e-6 N residual and 1e-10 J balance thresholds. On a shared Xeon Platinum 8573C, 250 steps of the unreinforced 900-DOF cylinder with one port took 291.64 ms vs 388.88 ms on v2 (median of five alternating blocks after two warm-ups, assembly excluded). Displacement, velocity and membrane stress arrays compared exactly after every block. These are numerical checks and a kernel timing only. Physical validation requires independent section and loading data.

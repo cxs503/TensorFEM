@@ -2,13 +2,13 @@
 // CST plane stress and discrete Kirchhoff bending by change in dihedral.
 // Three translational DOFs per vertex. Dynamic inertia relief on all six
 // mass-orthogonal rigid modes; no artificial clamps or diagonal springs.
-export const version='tensorfem.tri-shell-cpu/2';
+export const version='tensorfem.tri-shell-cpu/3';
 const sub=(a,b)=>a.map((v,k)=>v-b[k]);
 const dot=(a,b)=>a[0]*b[0]+a[1]*b[1]+a[2]*b[2];
 const cross=([x,y,z],[a,b,c])=>[y*c-z*b,z*a-x*c,x*b-y*a];
 const norm=a=>Math.sqrt(dot(a,a));
 const unit=a=>a.map(x=>x/norm(a));
-export function shell({nodes,faces,dt,mass,E,nu=.3,t,bending=1,damping=0}){
+export function shell({nodes,faces,dt,mass,E,nu=.3,t,bending=1,damping=0,members=[]}){
   if(![dt,mass,E,nu,t,bending,damping].every(Number.isFinite)||nu<=-1||nu>=.5||
     Math.min(dt,mass,E,t,bending)<=0||damping<0||!nodes.length||!faces.length||
     nodes.some(v=>v.length!==3||!v.every(Number.isFinite)))throw RangeError('shell input');
@@ -38,7 +38,47 @@ export function shell({nodes,faces,dt,mass,E,nu=.3,t,bending=1,damping=0}){
     return {dof,B,A,normal};
   });
   if(M.some(x=>x<=0))throw RangeError('unused node');
-  for(let i=0;i<N;i++)M[i]*=mass/area;
+  // Straight, centroidal Euler-Bernoulli lines share shell translations.
+  // For unequal spans, curvature is the transverse change in slope per
+  // dual length. A joint between separate runs transfers no end couple.
+  const lineMass=vec(),bars=[],joints=[],used=new Set();
+  let memberMass=0;
+  function mode(ids,coeff,axis,rigidity){
+    span(ids);
+    const dof=ids.flatMap(i=>[3*i,3*i+1,3*i+2]);
+    const g=coeff.flatMap(a=>axis.map(b=>a*b));
+    return {dof,g,k:rigidity};
+  }
+  for(const {ids,axis,A,I1,I2,c1,c2,rho} of members){
+    if(!Array.isArray(ids)||ids.length<2||ids.some(i=>!Number.isInteger(i)||!nodes[i])||
+       !Array.isArray(axis)||axis.length!==3||!axis.every(Number.isFinite)||
+       ![A,I1,I2,c1,c2,rho].every(x=>Number.isFinite(x)&&x>0))throw RangeError('line section');
+    const e=unit(sub(nodes[ids[1]],nodes[ids[0]]));
+    const normal=cross(e,axis);
+    if(!(norm(normal)>1e-10))throw RangeError('line axis');
+    const b=unit(normal),a=cross(b,e);
+    let prev,prevL;
+    for(let j=1;j<ids.length;j++){
+      const i=ids[j-1],k=ids[j],d=sub(nodes[k],nodes[i]),L=norm(d);
+      const key=Math.min(i,k)+','+Math.max(i,k);
+      if(!(L>1e-9)||dot(e,d)<=0||norm(cross(e,d))>L*1e-8||used.has(key))throw RangeError('line segment');
+      used.add(key);
+      const m=rho*A*L;
+      memberMass+=m;
+      for(let r=0;r<3;r++){lineMass[3*i+r]+=m/2;lineMass[3*k+r]+=m/2;}
+      const bar=bars.length;
+      bars.push({...mode([i,k],[-1/L,1/L],e,E*A*L),i,j:k,A});
+      if(j>1){
+        const h=(prevL+L)/2,stencil=[ids[j-2],i,k];
+        const w=[1/prevL/h,-(1/prevL+1/L)/h,1/L/h];
+        joints.push({left:prev,right:bar,c1,c2,I1,I2,
+          strong:mode(stencil,w,a,E*I1*h),weak:mode(stencil,w,b,E*I2*h)});
+      }
+      prev=bar;prevL=L;
+    }
+  }
+  if(!(mass>memberMass))throw RangeError('line mass exceeds total');
+  for(let i=0;i<N;i++)M[i]=M[i]*((mass-memberMass)/area)+lineMass[i];
   const hinges=[];
   for(const pair of edges.values())if(pair.length===2){
     const [{i,k,m},{m:n}]=pair,dx=sub(nodes[k],nodes[i]),L=norm(dx);
@@ -65,6 +105,12 @@ export function shell({nodes,faces,dt,mass,E,nu=.3,t,bending=1,damping=0}){
   }
   for(const {dof,g,k} of hinges)for(let i=0;i<12;i++)for(let j=0;j<12;j++)if(dof[i]>=dof[j])
     K[entry(dof[i],dof[j])]+=k*g[i]*g[j];
+  function assemble({dof,g,k}){
+    for(let i=0;i<dof.length;i++)for(let j=0;j<dof.length;j++)if(dof[i]>=dof[j])
+      K[entry(dof[i],dof[j])]+=k*g[i]*g[j];
+  }
+  for(const bar of bars)assemble(bar);
+  for(const {strong,weak} of joints){assemble(strong);assemble(weak);}
   const basis=[];
   for(let j=0;j<6;j++){
     const e=[0,0,0];e[j%3]=1;
@@ -96,14 +142,35 @@ export function shell({nodes,faces,dt,mass,E,nu=.3,t,bending=1,damping=0}){
   }
   const u=vec(),v=vec(),load=vec(),rhs=vec(),f=vec(),Ku=vec();
   const vm=new Float64Array(faces.length);
+  // Keep diagonal and lower triangle in the original summation order.
+  // Off-bandwidth zeros dominate the shell operator, especially for frames.
+  const row=new Int32Array(N+1);
+  for(let i=0;i<N;i++){
+    row[i+1]=row[i];
+    for(let j=Math.max(0,i-band);j<i;j++)if(K[entry(i,j)])row[i+1]++;
+  }
+  const cols=new Int32Array(row[N]),values=new Float64Array(row[N]);
+  for(let i=0;i<N;i++){
+    let p=row[i];
+    for(let j=Math.max(0,i-band);j<i;j++)if(K[entry(i,j)]){
+      cols[p]=j;values[p++]=K[entry(i,j)];
+    }
+  }
+  const memberStress=new Float64Array(bars.length),normalForce=memberStress.slice();
+  const moment1=new Float64Array(joints.length),moment2=moment1.slice();
+  function strain({dof,g},q){
+    let v=0;for(let i=0;i<dof.length;i++)v+=g[i]*q[dof[i]];
+    return v;
+  }
   function measure(q){
     Ku.fill(0);
     let peak=0,face=0,membrane=0,flexural=0,edgeMoment=0;
     for(let i=0;i<N;i++){
-      Ku[i]+=K[i*W]*q[i];
-      for(let j=Math.max(0,i-band);j<i;j++){
-        const a=K[entry(i,j)];Ku[i]+=a*q[j];Ku[j]+=a*q[i];
+      let sum=Ku[i]+K[i*W]*q[i];
+      for(let p=row[i];p<row[i+1];p++){
+        const a=values[p],j=cols[p];sum+=a*q[j];Ku[j]+=a*q[i];
       }
+      Ku[i]=sum;
     }
     for(let i=0;i<triangles.length;i++){
       const {dof,B,A}=triangles[i];
@@ -120,7 +187,25 @@ export function shell({nodes,faces,dt,mass,E,nu=.3,t,bending=1,damping=0}){
       let angle=0;for(let i=0;i<12;i++)angle+=g[i]*q[dof[i]];
       flexural+=.5*k*angle*angle;edgeMoment=Math.max(edgeMoment,Math.abs(k*angle/L));
     }
-    return {peak,face,membrane,flexural,edgeMoment};
+    let memberEnergy=0,memberPeak=0;
+    for(let j=0;j<bars.length;j++){
+      const b=bars[j],x=strain(b,q);
+      normalForce[j]=E*b.A*x;
+      memberStress[j]=E*Math.abs(x);
+      memberEnergy+=.5*b.k*x*x;
+    }
+    for(let j=0;j<joints.length;j++){
+      const {strong,weak,c1,c2,I1,I2,left,right}=joints[j];
+      const x=strain(strong,q),y=strain(weak,q);
+      moment1[j]=E*I1*x;moment2[j]=E*I2*y;
+      memberEnergy+=.5*(strong.k*x*x+weak.k*y*y);
+      // Conservative bounding box of extreme fibres in the section.
+      const bend=E*(c1*Math.abs(x)+c2*Math.abs(y));
+      memberStress[left]=Math.max(memberStress[left],Math.abs(normalForce[left])/bars[left].A+bend);
+      memberStress[right]=Math.max(memberStress[right],Math.abs(normalForce[right])/bars[right].A+bend);
+    }
+    for(let i=0;i<bars.length;i++)memberPeak=Math.max(memberPeak,memberStress[i]);
+    return {peak,face,membrane,flexural,edgeMoment,memberPeak,memberEnergy};
   }
   // Condense the implicit elastic system onto the active scalar contacts.
   // H is a force distribution per unit normal force, also the velocity
@@ -132,6 +217,11 @@ export function shell({nodes,faces,dt,mass,E,nu=.3,t,bending=1,damping=0}){
     lo[i]=j;hi[i]=i;
     for(;j<i;j++)if(R[entry(i,j)])hi[j]=i;
   }
+  // Pack the transpose once to avoid strided reads on every port solve.
+  const column=new Int32Array(N+1);
+  for(let i=0;i<N;i++)column[i+1]=column[i]+hi[i]-i;
+  const Rt=new Float64Array(column[N]);
+  for(let i=0;i<N;i++)for(let j=i+1;j<=hi[i];j++)Rt[column[i]+j-i-1]=R[entry(j,i)];
   function factorSolve(x){
     for(let i=0;i<N;i++){
       let a=x[i];
@@ -140,7 +230,7 @@ export function shell({nodes,faces,dt,mass,E,nu=.3,t,bending=1,damping=0}){
     }
     for(let i=N-1;i>=0;i--){
       let a=x[i];
-      for(let j=i+1,p=j*W+1;j<=hi[i];j++,p+=W+1)a-=R[p]*x[j];
+      for(let j=i+1,p=column[i];j<=hi[i];j++,p++)a-=Rt[p]*x[j];
       x[i]=a/R[i*W];
     }
   }
@@ -162,10 +252,12 @@ export function shell({nodes,faces,dt,mass,E,nu=.3,t,bending=1,damping=0}){
   function port(weights){
     if(!pending)throw Error('begin shell step first');
     const stamp=generation,H=vec();
+    const indices=new Set();
     for(const [i,a] of weights){
       if(!Number.isInteger(i)||i<0||i>=N||!Number.isFinite(a))throw RangeError('port coefficient');
-      H[i]+=a;
+      H[i]+=a;indices.add(i);
     }
+    const active=Array.from(indices).sort((a,b)=>a-b);
     const g=H.slice();project(g);
     const response=g.slice();factorSolve(response);
     let effective=0;
@@ -174,7 +266,7 @@ export function shell({nodes,faces,dt,mass,E,nu=.3,t,bending=1,damping=0}){
     return {effective,
       speed(){
         check();let a=0;
-        for(let i=0;i<N;i++)a+=H[i]*rhs[i];
+        for(let k=0;k<active.length;k++){const i=active[k];a+=H[i]*rhs[i];}
         return a;
       },
       apply(impulse){
@@ -206,13 +298,15 @@ export function shell({nodes,faces,dt,mass,E,nu=.3,t,bending=1,damping=0}){
       loss+=.5*(M[i]*dv*dv+dt*rhs[i]*(Ku[i]-prevK[i]));
       v[i]=rhs[i];
     }
-    const drag=2*damping*dt*kinetic,energy=kinetic+stat.membrane+stat.flexural;
+    const drag=2*damping*dt*kinetic,energy=kinetic+stat.membrane+stat.flexural+stat.memberEnergy;
     const balance=energy-previousEnergy+loss+drag-work;previousEnergy=energy;
     if(!Number.isFinite(maxU+residual+kinetic+stat.peak+balance))throw Error('nonfinite shell');
     return {...stat,maxU,kinetic,residual,work,drag,loss,balance};
   }
   function advance(){begin();return finish();}
-  return {nodes,faces,dt,u,v,load,M,vm,advance,begin,port,finish,area,band,hinges:hinges.length,
+  return {members,memberMass,memberStress,normalForce,moment1,moment2,
+    segments:bars.map(({i,j})=>[i,j]),jointNodes:joints.map(({left})=>bars[left].j),
+    nodes,faces,dt,u,v,load,M,vm,advance,begin,port,finish,area,band,hinges:hinges.length,
     inspect(q){const stats=measure(q);measure(u);return stats;}};
 }
 
