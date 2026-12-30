@@ -1,0 +1,84 @@
+{
+  "mission_id": 36858,
+  "base_commit": "c7d159c6e2d909b4e21fad131ccc52953ccc327c",
+  "lineage": {
+    "original_delivery_pr": 1034,
+    "closed_duplicate_pr": 1241,
+    "evidence_followup_pr": 1584
+  },
+  "all_eight_present_at_base": true,
+  "files": [
+    {
+      "path": "benchmarks/period_estimators.py",
+      "exists_at_base": true,
+      "base_bytes": 5718,
+      "base_sha256": "54184d6b18fdad818f7fe36eab9b1096d6ef6a82240b3b20da90f05d85aee7f2",
+      "working_tree_bytes": 5718,
+      "working_tree_sha256": "54184d6b18fdad818f7fe36eab9b1096d6ef6a82240b3b20da90f05d85aee7f2",
+      "modified_by_m36858": false
+    },
+    {
+      "path": "benchmarks/xval_implicit_ibm_aitken_convergence.py",
+      "exists_at_base": true,
+      "base_bytes": 37216,
+      "base_sha256": "6f618aa696fc7f89680ec23daf6a5b9965b41957082c532e3943659f67f6e694",
+      "working_tree_bytes": 37216,
+      "working_tree_sha256": "6f618aa696fc7f89680ec23daf6a5b9965b41957082c532e3943659f67f6e694",
+      "modified_by_m36858": false
+    },
+    {
+      "path": "benchmarks/xval_implicit_ibm_aitken_convergence_artifacts/evidence.json",
+      "exists_at_base": true,
+      "base_bytes": 861703,
+      "base_sha256": "4ac8681691cbdf990d61f17a7cdf000cde6482b02da90cd6af154e787b3055ad",
+      "working_tree_bytes": 861703,
+      "working_tree_sha256": "4ac8681691cbdf990d61f17a7cdf000cde6482b02da90cd6af154e787b3055ad",
+      "modified_by_m36858": false
+    },
+    {
+      "path": "benchmarks/xval_implicit_ibm_aitken_convergence_artifacts/summary.md",
+      "exists_at_base": true,
+      "base_bytes": 4088,
+      "base_sha256": "b773ebb8c476b7023e85cc53c56e91223d39430b12482ba04f768f48fc42061c",
+      "working_tree_bytes": 4088,
+      "working_tree_sha256": "b773ebb8c476b7023e85cc53c56e91223d39430b12482ba04f768f48fc42061c",
+      "modified_by_m36858": false
+    },
+    {
+      "path": "docs/xval_implicit_ibm_aitken_convergence.md",
+      "exists_at_base": true,
+      "base_bytes": 8879,
+      "base_sha256": "75cedf19689924c8511476ecb991c71f266f9d41e11550b9e6e6928cd29a38c2",
+      "working_tree_bytes": 8879,
+      "working_tree_sha256": "75cedf19689924c8511476ecb991c71f266f9d41e11550b9e6e6928cd29a38c2",
+      "modified_by_m36858": false
+    },
+    {
+      "path": "post_ibm_aitken_convergence_report.py",
+      "exists_at_base": true,
+      "base_bytes": 16660,
+      "base_sha256": "ac33e95b434c546ff53bbdfcd9f64617c4e90bc589331570e2073c4f51fd65b7",
+      "working_tree_bytes": 17997,
+      "working_tree_sha256": "90410c0c2fb359217266835ced9e9aa2eb564d682d9c8fb13f5a363ba4de7a19",
+      "modified_by_m36858": true
+    },
+    {
+      "path": "report_ibm_aitken_convergence.json",
+      "exists_at_base": true,
+      "base_bytes": 416869,
+      "base_sha256": "5d07f12b48b62d4bb0fcd2a8766c378505f47ad1e193dbdd90f8b78473fb08d4",
+      "working_tree_bytes": 160338,
+      "working_tree_sha256": "a724beed5eef446e28dff6ba06c174e5e4cadb2961edb8cd3a544a550f18c346",
+      "modified_by_m36858": true
+    },
+    {
+      "path": "tests/test_ibm_aitken_convergence.py",
+      "exists_at_base": true,
+      "base_bytes": 9904,
+      "base_sha256": "07e6f36f08e289f64c71a357b806ae8252d3d9df4651152ad1a313095a38392c",
+      "working_tree_bytes": 11246,
+      "working_tree_sha256": "d6629ea67cb19cdbb3bc7091dcea8802c560e09adb744f0fc406431d31d7835e",
+      "modified_by_m36858": true
+    }
+  ]
+}

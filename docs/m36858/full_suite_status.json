@@ -1,0 +1,133 @@
+{
+  "job_id": "cj17924",
+  "state": "failed",
+  "returncode": 1,
+  "wall_seconds": 1500.13405251503,
+  "verdict": "HONEST_FAIL_INCOMPLETE",
+  "test_files": 702,
+  "collected_tests_local": 9433,
+  "completed_shard_counts": {
+    "passed": 2293,
+    "failed": 53,
+    "skipped": 11,
+    "errors": 9
+  },
+  "shards": [
+    {
+      "shard": 0,
+      "files": 83,
+      "returncode": 2,
+      "timed_out": false,
+      "wall_seconds": 18.817264080047607,
+      "log": "artifacts/m36858_full_suite/shard_0.log",
+      "passed": 0,
+      "failed": 0,
+      "skipped": 0,
+      "errors": 1,
+      "status": "collection_error"
+    },
+    {
+      "shard": 1,
+      "files": 88,
+      "returncode": -9,
+      "timed_out": false,
+      "wall_seconds": 1008.8667576313019,
+      "log": "artifacts/m36858_full_suite/shard_1.log",
+      "passed": 0,
+      "failed": 0,
+      "skipped": 0,
+      "errors": 0,
+      "status": "killed_by_signal_9"
+    },
+    {
+      "shard": 2,
+      "files": 89,
+      "returncode": 1,
+      "timed_out": false,
+      "wall_seconds": 587.4392805099487,
+      "log": "artifacts/m36858_full_suite/shard_2.log",
+      "passed": 1165,
+      "failed": 27,
+      "skipped": 0,
+      "errors": 4,
+      "status": "test_failures"
+    },
+    {
+      "shard": 3,
+      "files": 89,
+      "returncode": 2,
+      "timed_out": false,
+      "wall_seconds": 26.294361114501953,
+      "log": "artifacts/m36858_full_suite/shard_3.log",
+      "passed": 0,
+      "failed": 0,
+      "skipped": 0,
+      "errors": 2,
+      "status": "collection_error"
+    },
+    {
+      "shard": 4,
+      "files": 88,
+      "returncode": 2,
+      "timed_out": false,
+      "wall_seconds": 23.233372449874878,
+      "log": "artifacts/m36858_full_suite/shard_4.log",
+      "passed": 0,
+      "failed": 0,
+      "skipped": 0,
+      "errors": 1,
+      "status": "collection_error"
+    },
+    {
+      "shard": 5,
+      "files": 88,
+      "returncode": 1,
+      "timed_out": false,
+      "wall_seconds": 1281.5948359966278,
+      "log": "artifacts/m36858_full_suite/shard_5.log",
+      "passed": 1128,
+      "failed": 26,
+      "skipped": 11,
+      "errors": 0,
+      "status": "test_failures"
+    },
+    {
+      "shard": 6,
+      "files": 88,
+      "returncode": 2,
+      "timed_out": false,
+      "wall_seconds": 24.180062532424927,
+      "log": "artifacts/m36858_full_suite/shard_6.log",
+      "passed": 0,
+      "failed": 0,
+      "skipped": 0,
+      "errors": 1,
+      "status": "collection_error"
+    },
+    {
+      "shard": 7,
+      "files": 89,
+      "returncode": 124,
+      "timed_out": true,
+      "wall_seconds": 1500.1230728626251,
+      "log": "artifacts/m36858_full_suite/shard_7.log",
+      "passed": 0,
+      "failed": 0,
+      "skipped": 0,
+      "errors": 0,
+      "status": "timed_out_1500s"
+    }
+  ],
+  "notes": [
+    "Four shards stopped at collection because pytest-timeout or optional sibling fixtures were unavailable.",
+    "Shard 1 was killed by signal 9 after 1008.87 s; shard 7 hit the 1500 s cap.",
+    "No failure summary mentions tests/test_ibm_aitken_convergence.py.",
+    "The targeted changed-path suite passes 15/15; the combined changed-path plus tracked-secrets suite passes 17/17."
+  ],
+  "previous_attempt": {
+    "job_id": "cj17911",
+    "state": "killed",
+    "age_minutes": 54.6,
+    "reason": "no terminal result; rerun with per-shard logs and a 25-minute cap"
+  }
+}

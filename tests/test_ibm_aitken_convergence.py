@@ -184,6 +184,44 @@ def test_checked_in_evidence_uses_the_declared_fallback_chain():
             assert row["n_steps"] == 3600
 
 
+def test_report_png_encoder_is_compact_and_preserves_dimensions():
+    """The generator must emit valid, smaller PNGs without resizing figures."""
+    import base64
+    import io
+
+    from PIL import Image
+
+    from post_ibm_aitken_convergence_report import _encode_report_png
+
+    image = Image.new("RGBA", (64, 32), (255, 0, 0, 128))
+    source = io.BytesIO()
+    image.save(source, format="PNG")
+    encoded = _encode_report_png(source.getvalue())
+    raw = base64.b64decode(encoded)
+    with Image.open(io.BytesIO(raw)) as decoded:
+        assert decoded.size == image.size
+        assert decoded.mode == "P"
+    assert len(raw) < len(source.getvalue())
+
+
+def test_checked_in_report_payload_is_below_platform_gate():
+    """The publishable six-figure payload must pass the 250 KB report gate."""
+    report_path = (Path(__file__).resolve().parents[1] /
+                   "report_ibm_aitken_convergence.json")
+    raw = report_path.read_bytes()
+    assert len(raw) < 250_000
+    payload = json.loads(raw)
+    assert len(payload["figures"]) == 6
+    assert {figure["name"] for figure in payload["figures"]} == {
+        "xval_conv_confinement.png",
+        "xval_conv_flow_field.png",
+        "xval_conv_inflation_collapse.png",
+        "xval_conv_records.png",
+        "xval_conv_resolution.png",
+        "xval_conv_verdict.png",
+    }
+
+
 def test_report_markdown_is_injected_from_current_evidence():
     """The publishable Markdown must track the artifact, not stale prose."""
     import post_ibm_aitken_convergence_report as report

@@ -10,14 +10,18 @@ from __future__ import annotations
 
 import base64
 import glob
+import io
 import json
 import os
 import urllib.request
 from pathlib import Path
 
+from PIL import Image
+
 BASE = os.environ.get("TENSOR_API_BASE", "http://127.0.0.1:8010/api/v1")
 HERE = Path(__file__).resolve().parent
 ART = HERE / "benchmarks" / "xval_implicit_ibm_aitken_convergence_artifacts"
+REPORT_MAX_BYTES = 250_000
 FIG_CAPTIONS = {
     "xval_conv_records.png": "耦合自由振动位移记录（基准构型 vs 留出构型）与粘性衰减时间 $\\tau/T$ 对照",
     "xval_conv_confinement.png": "围壁轴：附加质量比 vs 堵塞比 $2c/L$，虚线为幂律拟合，星号为 $b\\to0$ 外推",
@@ -48,6 +52,28 @@ def post(path: str, payload: dict, token: str):
 
 def pct(x) -> str:
     return "n/a" if x is None or x != x else f"{100.0 * x:.2f} %"
+
+
+def _encode_report_png(raw: bytes) -> str:
+    """Encode a figure as a compact, report-gate-safe PNG base64 string.
+
+    The platform rejects report payloads above 250 KB.  Matplotlib writes
+    RGBA PNGs with an alpha channel even when the background is opaque; on a
+    white report page that channel and the full true-colour palette are mostly
+    wasted bytes.  Composite on white, quantise to 256 colours, and optimise
+    the PNG stream.  The resulting figures remain visually equivalent while
+    the complete six-figure payload stays well below the gate.
+    """
+    with Image.open(io.BytesIO(raw)) as image:
+        rgba = image.convert("RGBA")
+        background = Image.new("RGB", rgba.size, "white")
+        background.paste(rgba, mask=rgba.getchannel("A"))
+        quantised = background.quantize(
+            colors=256, method=Image.Quantize.MEDIANCUT,
+            dither=Image.Dither.NONE)
+        out = io.BytesIO()
+        quantised.save(out, format="PNG", optimize=True)
+    return base64.b64encode(out.getvalue()).decode()
 
 
 def build() -> tuple[str, dict, list]:
@@ -181,7 +207,7 @@ def build() -> tuple[str, dict, list]:
     for png in sorted(glob.glob(str(ART / "*.png"))):
         name = os.path.basename(png)
         caption = FIG_CAPTIONS.get(name, name)
-        b64 = base64.b64encode(Path(png).read_bytes()).decode()
+        b64 = _encode_report_png(Path(png).read_bytes())
         figs.append({"name": name, "caption": caption, "png_base64": b64})
     for name in sorted(FIG_CAPTIONS):
         md.append(f"**{name}** — {FIG_CAPTIONS[name]}\n")
@@ -265,7 +291,12 @@ def main() -> int:
         "markdown": markdown,
         "figures": figs,
     }
-    (HERE / "report_ibm_aitken_convergence.json").write_text(json.dumps(payload))
+    payload_bytes = json.dumps(payload).encode()
+    if len(payload_bytes) > REPORT_MAX_BYTES:
+        raise RuntimeError(
+            f"report payload is {len(payload_bytes)} bytes; "
+            f"platform gate is {REPORT_MAX_BYTES} bytes")
+    (HERE / "report_ibm_aitken_convergence.json").write_bytes(payload_bytes)
     token = login()
     res = post("tensor/reports", payload, token)
     print(json.dumps({k: res.get(k) for k in ("id", "title", "created_at")}, ensure_ascii=False))
