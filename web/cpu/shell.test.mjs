@@ -40,3 +40,35 @@ test('transient equilibrium, nonnegative energy and passive decay',()=>{
     previous=e;
   }
 });
+
+test('interacting condensed ports equal independent nodal solve and expire after step',()=>{
+  const a=make(),b=make(),H=[[2,.3],[5,.7]],G=[[11,1]];
+  for(let i=0;i<50;i++){
+    const f=5*Math.sin(i);
+    a.load[8]=b.load[8]=f;
+    a.begin();
+    const h=a.port(H),g=a.port(G);
+    const before=h.speed(),other=g.speed();
+    h.apply(.003);g.apply(-.002);h.apply(.001);
+    const speed=h.speed(),cross=(g.speed()-other+.002*g.effective)/.004;
+    assert.ok(Math.abs(speed-(before+.004*h.effective-.002*cross))<1e-13);
+    const stats=a.finish();
+    for(const [j,k] of H)b.load[j]+=4*k;
+    b.load[11]-=2;b.advance();
+    assert.ok(a.v.every((x,k)=>Math.abs(x-b.v[k])<1e-12));
+    assert.ok(Math.abs(stats.balance)<1e-11&&stats.loss>=0);
+    assert.throws(()=>h.apply(1),/expired/);assert.throws(()=>a.finish());
+  }
+});
+
+import {patch} from './shell.mjs';
+test('eccentric footprint retains force, moment and rigid virtual work',()=>{
+  const nodes=[[0,0,0],[2,0,1],[0,2,0],[2,2,.2]],p=[.3,1.4,2],n=[.6,0,-.8];
+  const h=patch(nodes,[[0,1],[1,.4],[2,.2],[3,.2],[2,.2]],p,n);
+  const f=[0,0,0],spin=([x,y,z])=>[y-2*z,3*z-x,2*x-3*y];
+  let work=0;
+  for(const [j,a] of h){f[j%3]+=a;work+=a*spin(nodes[Math.floor(j/3)])[j%3];}
+  assert.ok(f.every((a,i)=>Math.abs(a-n[i])<1e-12));
+  assert.ok(Math.abs(work-spin(p).reduce((s,v,k)=>s+v*n[k],0))<1e-12);
+  assert.throws(()=>patch(nodes,[[0,1],[1,1]],p,n),/collinear/);
+});
