@@ -82,6 +82,7 @@ def test_production_assembly_and_box():
 def test_damage_box_controls():
     assert all(controls().values())
 
+
 if __name__ == '__main__':
     data=run()
     Path(__file__).with_name('at2-production.json').write_text(json.dumps(data,separators=(',',':'))+'\n')
