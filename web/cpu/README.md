@@ -76,3 +76,39 @@ node web/cpu/shell-bench.mjs /tmp/old-shell.mjs
 ```
 
 19 tests passed. The unequal-grid quadratic strip recovers the curvature and 0.75, 0.875, 0.9375, 0.96875 of the continuous energy for 4, 8, 16, 32 segments (missing end half cells). Port impulse and energy checks use 1e-6 N residual and 1e-10 J balance thresholds. On a shared Xeon Platinum 8573C, 250 steps of the unreinforced 900-DOF cylinder with one port took 291.64 ms vs 388.88 ms on v2 (median of five alternating blocks after two warm-ups, assembly excluded). Displacement, velocity and membrane stress arrays compared exactly after every block. These are numerical checks and a kernel timing only. Physical validation requires independent section and loading data.
+
+### Triangular shell v4 — optional batched back substitution
+
+The synchronous begin / port / finish workflow remains available. In a
+partitioned application, prepare one copy of the immutable band factors per
+shell and associate the copy with a trusted worker for that shell only.
+
+```js
+const factor = model.factorCopy()
+model.begin(true)
+const port = model.port(H)
+const ready = model.resolveBatch(data => solveShellBatch(factor, data))
+// Assemble independent rows here. In production the executor can send
+// the Float64Array to another thread and return a promise.
+await ready
+port.apply(impulse)
+const result = model.finish()
+```
+
+solveShellBatch(factor, data) from shell.mjs solves in place, one contiguous
+column per RHS (trial velocity, then projected port loads in insertion order).
+The executor may transfer the data buffer. Use the matching factor copy,
+including timestep, mass, mesh and stiffness, for every batch. Never mix
+copies between models. A failed promise or malformed result leaves the batch
+open for retry. No contact iteration can use an unresolved response. Neither
+the step size nor force sampling changes. The application owns scheduling,
+transport, timeouts and fallback. No thread is created by TensorFEM.
+
+Node 24.22.3, run `node --test --test-isolation=none web/cpu/*.test.mjs`.
+21 tests passed, including exact serial equality over 64 steps with zero
+to three coupled ports and explicit failures for invalid responses and
+reentry. `node web/cpu/shell-bench.mjs /tmp/v3.mjs` with v3 from
+26716bd82a18ed3fb7dbd07d406333e56066f6bf compared all cylinder states
+exactly. Median 250-step times were 491.86 ms and 491.17 ms on a shared
+Xeon Platinum 8573C. This checks the synchronous path only. No parallel
+speedup or physical validation is inferred from this test.
