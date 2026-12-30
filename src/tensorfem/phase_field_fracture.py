@@ -150,8 +150,8 @@ class PhaseFieldProblem:
         inv[:, :, 1, 1] = jac[:, :, 0, 0] / det
         inv[:, :, 0, 1] = -jac[:, :, 0, 1] / det
         inv[:, :, 1, 0] = -jac[:, :, 1, 0] / det
-        # dN/dX[m, g, k, b] = sum_a dN_k/dxi_a * invJ[a, b]
-        dndx = torch.einsum("kag,mgab->mgkb", _DN_T, inv)            # [m, 4, 4, 2]
+        # jac[a,b] = dx_b/dxi_a, hence inv[b,a] = dxi_a/dx_b.
+        dndx = torch.einsum("kag,mgba->mgkb", _DN_T, inv)            # [m, 4, 4, 2]
         b = torch.zeros((self.n_elem, 4, 3, 8), dtype=torch.float64)
         b[:, :, 0, 0::2] = dndx[:, :, :, 0]
         b[:, :, 1, 1::2] = dndx[:, :, :, 1]
