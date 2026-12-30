@@ -1,0 +1,95 @@
+{
+  "mission_id": 36858,
+  "decision": "encode six embedded figures below the 250000-byte report gate",
+  "environment": {
+    "python": "3.11.6",
+    "platform": "Linux-6.6.52-1.7.lns23.loongarch64-loongarch64-with-glibc2.38",
+    "pillow": "12.1.0",
+    "numpy": "2.4.6"
+  },
+  "serialization": "json.dumps(payload).encode()",
+  "before": {
+    "payload_bytes": 416869,
+    "figures": 6,
+    "markdown_sha256": "5d99602c3ce0f08a81fa61081250c17c0fcfcb928e9b68dc9821857667d3786d"
+  },
+  "after": {
+    "payload_bytes": 160338,
+    "figures": 6,
+    "markdown_sha256": "5d99602c3ce0f08a81fa61081250c17c0fcfcb928e9b68dc9821857667d3786d"
+  },
+  "thresholds": {
+    "max_payload_bytes": 250000,
+    "min_psnr_db": 40.0,
+    "required_figures": 6
+  },
+  "figures": [
+    {
+      "name": "xval_conv_confinement.png",
+      "dimensions_px": [
+        806,
+        559
+      ],
+      "original_png_bytes": 46173,
+      "optimised_png_bytes": 15561,
+      "psnr_db": 55.91279809534278,
+      "lossless": false
+    },
+    {
+      "name": "xval_conv_flow_field.png",
+      "dimensions_px": [
+        702,
+        598
+      ],
+      "original_png_bytes": 44471,
+      "optimised_png_bytes": 16004,
+      "psnr_db": 51.33963848843008,
+      "lossless": false
+    },
+    {
+      "name": "xval_conv_inflation_collapse.png",
+      "dimensions_px": [
+        806,
+        559
+      ],
+      "original_png_bytes": 44564,
+      "optimised_png_bytes": 14953,
+      "psnr_db": 62.946428201827885,
+      "lossless": false
+    },
+    {
+      "name": "xval_conv_records.png",
+      "dimensions_px": [
+        1430,
+        520
+      ],
+      "original_png_bytes": 66794,
+      "optimised_png_bytes": 25766,
+      "psnr_db": 70.83374288519279,
+      "lossless": false
+    },
+    {
+      "name": "xval_conv_resolution.png",
+      "dimensions_px": [
+        806,
+        559
+      ],
+      "original_png_bytes": 24698,
+      "optimised_png_bytes": 9168,
+      "psnr_db": null,
+      "lossless": true
+    },
+    {
+      "name": "xval_conv_verdict.png",
+      "dimensions_px": [
+        1430,
+        520
+      ],
+      "original_png_bytes": 77979,
+      "optimised_png_bytes": 27050,
+      "psnr_db": 56.44222351991678,
+      "lossless": false
+    }
+  ],
+  "pass": true
+}
