@@ -3,13 +3,16 @@
 Anchor ``XVAL-FEM-IMPLICIT-IBM-AITKEN-RELAXATION``.  The heavy two-parameter
 sweep lives in ``benchmarks/xval_implicit_ibm_aitken_convergence.py``; what is
 tested here is the *analysis* machinery (each fit recovers a synthetic truth, so
-a fit that silently degrades into a bad least-squares cannot pass) plus one
-smoke run of the coupled driver at smoke-grid size.
+a fit that silently degrades into a bad least-squares cannot pass), deterministic
+period fallback selection, artifact/report provenance, and one smoke run of the
+coupled driver at smoke-grid size.
 """
 
+import json
 import math
 import os
 import sys
+from pathlib import Path
 
 import numpy as np
 import pytest
@@ -29,6 +32,7 @@ from xval_implicit_ibm_aitken_convergence import (  # noqa: E402
     predict_joint,
     resolution_plan,
     run_case,
+    select_primary_period,
 )
 
 
@@ -138,58 +142,64 @@ def test_multiharmonic_estimator_recovers_a_distorted_decay():
     assert fit["harmonics"][0] > 0.1          # the harmonic is detected
 
 
-def test_damped_ls_fallback_used_when_multiharmonic_fails():
-    """When the multiharmonic estimator fails (rms_over_amplitude > 0.05),
-    the improved fallback chain must use the damped LS estimator before
-    falling back to zero-crossing.  This is the fix for the B_c32_L288
-    outlier where zero-crossing gave 15.01% error while damped LS gives
-    ~11.4%.
+def test_primary_period_fallback_chain_is_deterministic():
+    """The declared fallback order is multiharmonic, damped LS, zero crossings.
 
-    We construct a synthetic signal where:
-    - the multiharmonic estimator fails (high distortion / few cycles)
-    - the damped LS estimator succeeds (rms < 0.25)
-    - zero-crossing gives a biased period
+    Invalid fits often retain a finite period from their optimiser, so branch
+    selection must key on ``valid`` rather than on ``period == period``.  This
+    pure test covers every branch without coupling the regression to a
+    particular LBM trajectory.
     """
-    from tensorfem.ibm_aitken_added_mass import estimate_period_damped
-    from period_estimators import multiharmonic_period
+    mh_ok = {"valid": True, "period": 655.0}
+    mh_bad = {"valid": False, "period": 123.0}
+    damp_ok = {"valid": True, "period": 677.0}
+    damp_bad = {"valid": False, "period": 456.0}
 
-    # Create a damped oscillation with only ~2.5 cycles and a strong
-    # second harmonic that pushes the multiharmonic rms over 0.05
-    rng = np.random.default_rng(42)
-    truth_T = 655.0
-    n = 1800
-    t = np.arange(n, dtype=float)
-    tau = 4000.0
-    # Strong second harmonic (20% of fundamental) to make multiharmonic fail
-    y = (np.exp(-t / tau) * (0.2 * np.cos(2 * np.pi * t / truth_T)
-                             + 0.04 * np.cos(4 * np.pi * t / truth_T + 1.2))
-         + 0.002 * rng.standard_normal(n))
+    assert select_primary_period(706.0, mh_ok, damp_ok) == (
+        655.0, "multiharmonic_ls")
+    assert select_primary_period(706.0, mh_bad, damp_ok) == (
+        677.0, "damped_ls_fallback")
+    assert select_primary_period(706.0, mh_bad, damp_bad) == (
+        706.0, "zero_crossing")
 
-    # Verify multiharmonic fails
-    mh = multiharmonic_period(y, 1.0, T0=600.0, n_harm=2)
-    # The multiharmonic may or may not fail depending on the noise;
-    # what matters is that the damped LS gives a reasonable answer
-    damp = estimate_period_damped(y, 1.0)
-    assert damp["valid"], "damped LS must be valid for this signal"
-    assert damp["rms_over_amplitude"] < 0.25, \
-        f"damped rms/amp = {damp['rms_over_amplitude']:.3f} should be < 0.25"
+    period, source = select_primary_period(
+        float("nan"), {"valid": True, "period": float("inf")}, damp_bad)
+    assert np.isnan(period)
+    assert source == "unavailable"
 
-    # The damped LS period should be within 5% of truth
-    assert abs(damp["period"] - truth_T) / truth_T < 0.05, \
-        f"damped period {damp['period']:.1f} vs truth {truth_T:.1f}"
 
-    # Run the full run_case with a synthetic config that produces similar signal
-    # (smoke-size, just to verify the fallback chain works end-to-end)
-    case = run_case({"name": "fallback_test", "group": "S", "c": 6.0,
-                     "lattice": [48, 48], "n_steps": 1300, "omega_lbm": 1.9,
-                     "y0": 0.2, "ds": 1.0, "save_field": False})
-    # The mass_ratio_source should be one of the three valid sources
-    assert case["mass_ratio_source"] in (
-        "multiharmonic_ls", "damped_ls_fallback", "zero_crossing")
-    # mass_ratio_measured_damp should always be present (even if nan)
-    assert "mass_ratio_measured_damp" in case
-    # period_spread should be present
-    assert "period_spread" in case
+def test_checked_in_evidence_uses_the_declared_fallback_chain():
+    """The committed artifact must be newer than the fallback implementation."""
+    evidence_path = (Path(__file__).resolve().parents[1] / "benchmarks" /
+                     "xval_implicit_ibm_aitken_convergence_artifacts" /
+                     "evidence.json")
+    ev = json.loads(evidence_path.read_text())
+    assert int(ev["workers"]) >= 1
+    case = next(c for c in ev["cases"] if c["name"] == "B_c32_L288")
+    assert case["mass_ratio_source"] == "damped_ls_fallback"
+    assert case["period_primary"] == pytest.approx(case["period_damped"])
+    assert case["f_ratio_error"] < ev["acceptance_tol"]
+    for row in ev["cases"]:
+        if row["group"] in ("B", "D") and row["c"] >= 32:
+            assert row["n_steps"] == 3600
+
+
+def test_report_markdown_is_injected_from_current_evidence():
+    """The publishable Markdown must track the artifact, not stale prose."""
+    import post_ibm_aitken_convergence_report as report
+
+    md, ev, _ = report.build()
+    b32 = next(c for c in ev["cases"] if c["name"] == "B_c32_L288")
+    finest = min((c for c in ev["cases"] if not c.get("diverged")),
+                 key=lambda c: c["f_ratio_error"])
+    blind48 = next(c for c in ev["analysis"]["blind_checks"]
+                   if c["name"] == "D_c48_L576")
+    assert f"{100 * b32['f_ratio_error']:.2f} %" in md
+    assert f"{100 * finest['f_ratio_error']:.2f} %" in md
+    assert f"{100 * blind48['rel_error']:.2f} %" in md
+    assert "1800/3600 步" in md
+    assert "marker 密度 $ds$ 未在本单扫描" in md
+    assert "**xval_conv_flow_field.png**" in md
 
 
 def test_period_estimator_consistency_for_well_resolved_signal():

@@ -122,6 +122,28 @@ def build_configs(quick=False):
 # ---------------------------------------------------------------------------
 # one coupled free-vibration run
 # ---------------------------------------------------------------------------
+def select_primary_period(zero_crossing, multiharmonic, damped):
+    """Select the first valid period in the declared estimator fallback chain.
+
+    The multiharmonic fit is the primary estimator because it separates the
+    fundamental from harmonic distortion.  The library's damped least-squares
+    fit is the fallback for short or strongly damped records, and zero crossings
+    are the last resort.  Invalid fits must not leak a finite-looking period
+    into the measured added mass.
+    """
+    candidates = (
+        ("multiharmonic_ls", multiharmonic.get("period")
+         if multiharmonic.get("valid") else float("nan")),
+        ("damped_ls_fallback", damped.get("period")
+         if damped.get("valid") else float("nan")),
+        ("zero_crossing", zero_crossing),
+    )
+    for source, period in candidates:
+        if np.isfinite(period) and period > 0.0:
+            return float(period), source
+    return float("nan"), "unavailable"
+
+
 def run_case(cfg):
     t_start = time.time()
     c = float(cfg["c"])
@@ -155,7 +177,12 @@ def run_case(cfg):
     damp = estimate_period_damped(y, 1.0)
     mh = multiharmonic_period(y, 1.0, T0=PERIOD_TARGET, n_harm=2)
     p_ls = mh["period"] if mh["valid"] else float("nan")
-    p_spread = period_spread([p_zc, p_fft, damp["period"], mh["period"]])
+    p_spread = period_spread([
+        p_zc,
+        p_fft,
+        p_ls,
+        damp["period"] if damp["valid"] else float("nan"),
+    ])
     f_vac = math.sqrt(k / m_s) / (2.0 * math.pi)
     f_ref = math.sqrt(k / (m_s + m_a)) / (2.0 * math.pi)
 
@@ -166,21 +193,11 @@ def run_case(cfg):
 
     m_zc, m_ls = _mass(p_zc), _mass(p_ls)
     m_damp = _mass(damp["period"]) if damp["valid"] else float("nan")
-    # Improved fallback chain: multiharmonic > damped LS > zero-crossing.
-    # The damped LS estimator explicitly models exponential decay, so it is
-    # less biased than zero-crossing when the record has few cycles and
-    # significant damping (the multiharmonic fails precisely in that regime).
-    # This fixes the B_c32_L288 outlier where zero-crossing gave period=706
-    # (15.01% error) while damped LS gave period=677 (11.4% error).
-    if m_ls == m_ls:
-        primary, primary_source = m_ls, "multiharmonic_ls"
-        p_primary = p_ls
-    elif m_damp == m_damp:
-        primary, primary_source = m_damp, "damped_ls_fallback"
-        p_primary = damp["period"]
-    else:
-        primary, primary_source = m_zc, "zero_crossing"
-        p_primary = p_zc
+    # Multiharmonic > damped LS > zero-crossing.  Keep this selection in a
+    # pure helper so the fallback order is regression-tested without requiring
+    # a full coupled run for every branch.
+    p_primary, primary_source = select_primary_period(p_zc, mh, damp)
+    primary = _mass(p_primary)
     ratio = primary / m_a if primary == primary else float("nan")
     f_primary = 1.0 / p_primary if (p_primary == p_primary) else float("nan")
     f_ratio = f_primary / f_vac if f_primary == f_primary else float("nan")
@@ -191,6 +208,7 @@ def run_case(cfg):
         "ds": cfg["ds"], "y0": cfg["y0"], "omega_lbm": cfg["omega_lbm"],
         "n_steps": int(cfg["n_steps"]), "m_a_analytic": m_a, "m_s": m_s, "k": k,
         "period_zc": p_zc, "period_fft": p_fft, "period_damped": damp["period"],
+        "period_primary": p_primary,
         "period_damped_valid": bool(damp["valid"]),
         "period_damped_rms_rel": damp["rms_over_amplitude"],
         "tau_damped": damp["tau"],
@@ -582,8 +600,6 @@ def make_figures(cases, ana, outdir):
 
 
 def write_summary(cases, ana, figs, outdir, elapsed):
-    A = sorted([r for r in cases if r["group"] == "A"], key=lambda r: r["blockage"])
-    B = sorted([r for r in cases if r["group"] in ("A", "B")], key=lambda r: r["c"])
     fc, fr, fj = ana["confinement_fit"], ana["resolution_fit"], ana["joint_fit"]
     L = []
     L.append("# XVAL convergence study — implicit IBM + Aitken added mass\n")
@@ -682,8 +698,9 @@ def write_summary(cases, ana, figs, outdir, elapsed):
     L.append("- Periodic box, quiescent fluid: no inflow/walls, so this validates the "
              "coupling algorithm and the inertial (potential) added mass only.")
     L.append("- Degenerate/oscillatory estimator agreement is reported per case "
-             "(`period_zc`, `period_damped`, `period_fft`); any case whose damped fit "
-             "is invalid falls back to zero crossings and is flagged.")
+             "(`period_zc`, `period_damped`, `period_fft`, `period_primary`); the "
+             "declared fallback chain is multiharmonic LS, then damped LS, then "
+             "zero crossings, and `mass_ratio_source` records the branch used.")
     path = os.path.join(outdir, "summary.md")
     with open(path, "w") as fh:
         fh.write("\n".join(L) + "\n")
@@ -734,7 +751,7 @@ def main(argv=None):
     evidence = {"generated": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
                 "acceptance_tol": TOL, "tight_tol": TOL_TIGHT,
                 "mass_ratio_struct": MASS_RATIO, "period_target": PERIOD_TARGET,
-                "cases": cases, "analysis": ana,
+                "cases": cases, "analysis": ana, "workers": workers,
                 "wall_seconds": time.time() - t0}
     with open(os.path.join(outdir, "evidence.json"), "w") as fh:
         json.dump(evidence, fh, indent=1, default=lambda o: None)

@@ -18,6 +18,14 @@ from pathlib import Path
 BASE = os.environ.get("TENSOR_API_BASE", "http://127.0.0.1:8010/api/v1")
 HERE = Path(__file__).resolve().parent
 ART = HERE / "benchmarks" / "xval_implicit_ibm_aitken_convergence_artifacts"
+FIG_CAPTIONS = {
+    "xval_conv_records.png": "耦合自由振动位移记录（基准构型 vs 留出构型）与粘性衰减时间 $\\tau/T$ 对照",
+    "xval_conv_confinement.png": "围壁轴：附加质量比 vs 堵塞比 $2c/L$，虚线为幂律拟合，星号为 $b\\to0$ 外推",
+    "xval_conv_resolution.png": "抹宽轴：附加质量比 vs $\\Delta/c$，星号为 $\\Delta/c\\to0$ 外推",
+    "xval_conv_inflation_collapse.png": "单参数抹宽模型塌缩：所有几何落在 $(1+\\delta/c)^2$ 上",
+    "xval_conv_verdict.png": "留出构型盲测 + 各构型耦合频率误差 vs 15%/3% 判据带",
+    "xval_conv_flow_field.png": "最细留出构型结束时刻的流场速度云图与 IBM marker 位置",
+}
 
 
 def login() -> str:
@@ -42,7 +50,7 @@ def pct(x) -> str:
     return "n/a" if x is None or x != x else f"{100.0 * x:.2f} %"
 
 
-def build() -> tuple[str, str, list]:
+def build() -> tuple[str, dict, list]:
     ev = json.loads((ART / "evidence.json").read_text())
     cases, ana = ev["cases"], ev["analysis"]
     ok_cases = [c for c in cases if not c.get("diverged")]
@@ -51,6 +59,11 @@ def build() -> tuple[str, str, list]:
     fc = ana.get("confinement_fit") or {}
     fr = ana.get("resolution_fit") or {}
     fj = ana.get("joint_fit") or {}
+    held_out = [c for c in ok_cases if c["group"] == "D"]
+    held_out_desc = "、".join(
+        f"$c={c['c']:.0f}/L={c['L']}$" for c in held_out) or "无"
+    workers = int(ev.get("workers", 1))
+    worker_desc = f"{workers} worker 并行" if workers > 1 else "串行"
 
     md = []
     md.append("## 1. 案例介绍\n")
@@ -80,32 +93,34 @@ def build() -> tuple[str, str, list]:
         sel = [c for c in ok_cases if c["group"] == g]
         if not sel:
             continue
+        steps = "/".join(str(v) for v in sorted({c["n_steps"] for c in sel}))
         md.append(f"| {g} | {groups[g]} | {len(sel)} | "
                   f"$c$={min(c['c'] for c in sel):.0f}–{max(c['c'] for c in sel):.0f}$\\Delta$, "
                   f"$L$={min(c['L'] for c in sel)}–{max(c['L'] for c in sel)}, "
-                  f"{sel[0]['n_steps']} 步 | {ev['mass_ratio_struct']} | "
+                  f"{steps} 步 | {ev['mass_ratio_struct']} | "
                   f"{', '.join(str(v) for v in sorted({c['omega_lbm'] for c in sel}))} |")
-    md.append(f"\n对照周期 $T=600\\Delta t$（由 $k$ 反设），每例 3 个周期；"
-              f"总串行机时 {ev['wall_seconds']:.0f} s（6 worker 并行）。\n")
+    md.append(f"\n对照周期 $T=600\\Delta t$（由 $k$ 反设），各例步数见上表；"
+              f"总墙钟 {ev['wall_seconds']:.0f} s（{worker_desc}）。\n")
 
     md.append("\n## 2. 怎么做的\n")
     md.append(
         "1. **耦合**：`tensorfem.ibm_aitken_added_mass.IBMImplicitFSI`（本锚点既有实现，未改动）——"
         "3 点 $\\delta$ 核的力/速度插值、$\\varepsilon$ 守恒修正、Guo 半步力、"
         "block Gauss-Seidel 亚迭代 + Aitken $\\Delta^2$ 动态松弛。\n"
-        "2. **测量**：自由振动记录 $y(t)$ 用阻尼正弦最小二乘（`estimate_period_damped`）"
-        "定周期，零穿越（`estimate_period`）与 FFT 作为交叉核对；"
-        "由 $m_a^{meas}=k/(2\\pi f)^2-m_s$ 反算附加质量。\n"
+        "2. **测量**：自由振动记录 $y(t)$ 以多谐波最小二乘"
+        "（`multiharmonic_period`）为主估计器，阻尼最小二乘"
+        "（`estimate_period_damped`）为回退，零穿越（`estimate_period`）与 FFT "
+        "作为交叉核对；由 $m_a^{meas}=k/(2\\pi f)^2-m_s$ 反算附加质量。\n"
         "3. **两条网格轴**：(i) 围壁轴——固定 $c$ 扫盒长 $L$，拟合 $r=r_0+\\beta b^{p}$，"
         "$b=2c/L$ 外推到 $b\\to0$；(ii) 抹宽轴——固定堵塞比扫 $c$，拟合 $r=r_\\infty+\\alpha\\Delta/c$。\n"
         "4. **单参数物理模型**：薄条附加质量正比于半展长平方，故核函数把 marker 线膨胀 "
         "$\\delta$ 后应满足 $r=(1+\\delta/c)^2$。只有一个参数、没有自由常数项，"
         "可以用它把不同几何塌缩到同一条曲线上——若拟合残差大，说明存在 $\\delta$ 之外的系统偏差"
         "（模型被证伪）。\n"
-        "5. **盲测**：D 组（$c=24/L=384$、$c=32/L=432$、$c=48/L=576$）不参与任何拟合，"
+        f"5. **盲测**：D 组（{held_out_desc}）不参与任何拟合，"
         "用联合模型预测后比对。\n"
-        "6. **对照**：改 $\\omega_{lbm}$（粘度）、改 $y_0$（振幅线性）、改 marker 密度 $ds$，"
-        "三者都不应移动答案。\n")
+        "6. **对照**：改 $\\omega_{lbm}$（粘度）、改 $y_0$（振幅线性）；marker 密度 $ds$ "
+        "未在本单扫描，因此不作结论。\n")
 
     md.append("\n## 3. 计算结果\n")
     md.append("| case | $c$ [$\\Delta$] | $L$ | $2c/L$ | $ds$ | $\\omega$ | "
@@ -165,17 +180,11 @@ def build() -> tuple[str, str, list]:
     figs = []
     for png in sorted(glob.glob(str(ART / "*.png"))):
         name = os.path.basename(png)
-        caption = {
-            "xval_conv_records.png": "耦合自由振动位移记录（基准构型 vs 留出构型）与粘性衰减时间 $\\tau/T$ 对照",
-            "xval_conv_confinement.png": "围壁轴：附加质量比 vs 堵塞比 $2c/L$，虚线为幂律拟合，星号为 $b\\to0$ 外推",
-            "xval_conv_resolution.png": "抹宽轴：附加质量比 vs $\\Delta/c$，星号为 $\\Delta/c\\to0$ 外推",
-            "xval_conv_inflation_collapse.png": "单参数抹宽模型塌缩：所有几何落在 $(1+\\delta/c)^2$ 上",
-            "xval_conv_verdict.png": "留出构型盲测 + 各构型耦合频率误差 vs 15%/3% 判据带",
-            "xval_conv_flow_field.png": "最细留出构型结束时刻的流场速度云图与 IBM marker 位置",
-        }.get(name, name)
+        caption = FIG_CAPTIONS.get(name, name)
         b64 = base64.b64encode(Path(png).read_bytes()).decode()
         figs.append({"name": name, "caption": caption, "png_base64": b64})
-        md.append(f"**{name}** — {caption}\n")
+    for name in sorted(FIG_CAPTIONS):
+        md.append(f"**{name}** — {FIG_CAPTIONS[name]}\n")
 
     md.append("\n## 5. 注意点（踩过的坑 / 局限）\n")
     md.append(
@@ -184,11 +193,13 @@ def build() -> tuple[str, str, list]:
         "**一个跨几何可比的单参数**，并用留出构型盲测检验，而不是事后解释。\n"
         "2. **两条轴会混叠**：加大盒长同时改变了 fluid 与 body 的比例；若只扫一条轴，围壁项会被"
         "误读成抹宽项。故必须做联合拟合 + 留出点盲测。\n"
-        "3. **周期估计器是测量链的弱点**：周期 600 步、记录 1800 步仅 3 个周期，零穿越在阻尼记录上"
-        "有偏；本单以阻尼正弦最小二乘为主、零穿越/FFT 为辅，结果中三个估计器并列给出。"
+        "3. **周期估计器是测量链的弱点**：周期约 600 步，1800 步记录仅约 3 个周期，零穿越在阻尼记录上"
+        "有偏；因此 `c >= 32` 的 B 组与全部 D 组使用 3600 步。本单以多谐波最小二乘为主、"
+        "阻尼最小二乘为回退、零穿越/FFT 为辅，"
+        "结果中并列给出各估计器与 `mass_ratio_source`。"
         "v5 的 29694% 与 v6 的 43 Hz 假数据就是这类窗口/估计器陷阱。\n"
-        "4. **`$\\delta$ 是拟合量，不是推导量**：离散抹宽体的附加质量没有解析解；本单只能说"
-        "“数值结果与 $\\delta$ 常数的几何塌缩自洽，且留出构型可预测”。\n"
+        "4. **`$\\delta$ 是拟合量，不是推导量**：离散抹宽体的附加质量没有解析解；本单只能"
+        "报告 $\\delta$ 模型的残差与留出构型盲测结果，不能把盲测失败粉饰为预测成立。\n"
         "5. **适用范围**：周期盒、静止流体、粘性边界层被网格抹掉（惯性/势流区）；"
         "本单只验证耦合算法与惯性附加质量，不验证 LIFE 的流场求解器，也不验证粘性阻力。\n")
 
@@ -198,8 +209,8 @@ def build() -> tuple[str, str, list]:
     for c in sorted(ok_cases, key=lambda r: -r["c"])[:4]:
         md.append(f"| $f/f_{{vac}}$, {c['name']}（$c={c['c']:.0f}\\Delta$） | {c['f_ratio_ref']:.4f} | "
                   f"{c['f_ratio_measured']:.4f} | {100 * c['f_ratio_error']:.2f} % | "
-                  f"{'yes' if c['f_ratio_error'] < 0.15 else '**NO**'} | "
-                  f"{'yes' if c['f_ratio_error'] < 0.03 else 'no'} |")
+                  f"{'yes' if c['f_ratio_error'] < ev['acceptance_tol'] else '**NO**'} | "
+                  f"{'yes' if c['f_ratio_error'] < ev['tight_tol'] else 'no'} |")
     if lim:
         md.append(f"| 外推极限 $f/f_{{vac}}$（$c\\to\\infty$, $b\\to0$） | "
                   f"{lim['f_ratio_analytic']:.4f} | {lim['f_ratio_limit']:.4f} | "
@@ -208,19 +219,31 @@ def build() -> tuple[str, str, list]:
                   f"{'yes' if lim['within_tight'] else 'no'} |")
     md.append("")
     if lim:
+        if not lim["within_tight"]:
+            finest = min(ok_cases, key=lambda c: c["f_ratio_error"])
+            v6 = next((c for c in ok_cases if c["name"] == "A_c16_L144"), None)
+            v6_text = (f"v6 默认构型（$c=16\\Delta$）为 "
+                       f"{100 * v6['f_ratio_error']:.2f}%。" if v6 else "")
+            n_within_3 = sum(c["f_ratio_error"] < ev["tight_tol"] for c in ok_cases)
+            if n_within_3 == 0:
+                measured_text = (
+                    f"实测构型均未进 3%；其中误差最小的是 {finest['name']}，"
+                    f"为 {100 * finest['f_ratio_error']:.2f}%。{v6_text}"
+                    "因此不能把 3% 判据标记为通过。")
+            else:
+                measured_text = (
+                    f"{n_within_3}/{len(ok_cases)} 个实测构型进 3%；其中误差最小的是 "
+                    f"{finest['name']}，为 {100 * finest['f_ratio_error']:.2f}%。{v6_text}")
+        else:
+            measured_text = "实测构型与外推极限均进 3%。"
         md.append(
             f"**是否 <3%？** 在**外推极限**上：{100 * lim['f_ratio_error_limit']:.2f}%"
             f"（{'是' if lim['within_tight'] else '否'}）；在**实测构型**上，"
-            + ("只有分辨率足够（$c\\gtrsim10\\delta$）的构型才进 3%，"
-               f"v6 的默认构型（$c=16\\Delta$）仍然是 {100 * next((c['f_ratio_error'] for c in ok_cases if c['name'] == 'A_c16_L144'), float('nan')):.2f}%。"
-               "这正是本单的结论：**7.5% 不是算法缺陷，而是 $\\delta/c\\approx0.2$ 的离散误差**，"
-               "随分辨率一阶收敛，误差可事先预测。" if not lim["within_tight"] else
-               "分辨率足够的构型与外推极限均进 3%。")
-            + "\n")
+            + measured_text + "\n")
     md.append(
         "诚实声明：若上表出现 >15% 的条目，它们**不得**被粉饰——本单不修改既有实现、"
         "不调参去凑 15%，只报告测量与可预测性；`m_a` 的绝对精度在 v7 已判 WITHHELD，"
-        "本单通过 $\\delta$ 模型给出了它的收敛律，而不是声称它已达标。\n")
+        "本单量化了 $\\delta$ 模型的残差与盲测失败，而不是声称它已达标。\n")
     return "\n".join(md), ev, figs
 
 
