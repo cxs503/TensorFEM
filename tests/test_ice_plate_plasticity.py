@@ -335,6 +335,7 @@ class TestReferenceInvariants:
         assert abs(p_y - 355e6 * 0.02 ** 2 / (6 * 0.0479)) / p_y < 0.01
 
 
+@pytest.mark.slow
 class TestNoFalsePass:
     """The verification drivers must not report agreement when the FE fails."""
 

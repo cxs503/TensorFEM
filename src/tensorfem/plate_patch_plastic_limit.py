@@ -1230,6 +1230,9 @@ def path_admissibility(path: "PatchPath", *,
 # collapse branch.  Below this ratio the path is truncated by the section gate
 # before a collapse branch forms, and the intersection is numerically unstable.
 COLLAPSE_SLOPE_RATIO = 3.0
+#: Measurements above this fraction of the peak load are rejected as
+#: extrapolations rather than genuine limit-load estimates.
+PEAK_REJECTION_RATIO = 0.95
 
 
 def limit_load_from_path(path: "PatchPath", *,
@@ -1356,7 +1359,7 @@ def limit_load_from_path(path: "PatchPath", *,
     # intersection of two stiffening lines is to the left of the origin), and a
     # measurement above the peak is an extrapolation, not a measurement.
     for key, value in list(measurements.items()):
-        if not (0.0 < value <= last.load_factor):
+        if not (0.0 < value <= last.load_factor * PEAK_REJECTION_RATIO):
             rejected[key] = measurements.pop(key)
     out["rejected_measurements"] = rejected
     values = list(measurements.values())
