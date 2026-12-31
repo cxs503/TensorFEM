@@ -627,6 +627,8 @@ def _advance(problem: MembraneProblem, state: MembraneState, u: Tensor, idx: Ten
     u2, r2, ok2, c2 = _advance(problem, r1.state, u1, idx, values, half_fext, fext_to,
                                tol, max_iter, depth + 1, max_depth,
                                derivative_backend=derivative_backend)
+    if ok2:
+        r2.dWp = r1.dWp + r2.dWp
     return u2, r2, ok2, c1 + c2
 
 
