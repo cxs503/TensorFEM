@@ -2,21 +2,45 @@
   "schema": "tensorfem.anchor-certificates/1",
   "gate_schema": "tensorfem.verified-gates.v1",
   "git_tracking_checked": true,
-  "anchors": 46,
-  "certified": 38,
+  "anchors": 50,
+  "certified": 39,
   "contradicted": 2,
-  "uncertified": 6,
-  "gates_total": 503,
-  "gates_recomputed": 501,
+  "uncertified": 9,
+  "gates_total": 511,
+  "gates_recomputed": 509,
   "gates_contradicted": 0,
   "gates_contradicted_inferred": 0,
   "gates_without_numeric_criterion": 1,
   "gates_unrecomputable": 2,
   "defect_counts": {
     "E_ARTIFACT_MISSING": 2,
-    "E_NO_GATES": 6
+    "E_NO_GATES": 9
   },
   "records": [
+    {
+      "anchor": "bimetal_signed_temperature",
+      "directory": "benchmarks/verified/bimetal_signed_temperature",
+      "grade": "uncertified",
+      "certified": false,
+      "has_runner": false,
+      "has_result": false,
+      "has_gates": false,
+      "declared_overall": null,
+      "recomputed_overall": null,
+      "gates": 0,
+      "gates_passed": 0,
+      "gates_failed": 0,
+      "gates_contradicted": 0,
+      "gates_contradicted_inferred": 0,
+      "gates_unrecomputable": 0,
+      "defects": [
+        "E_NO_GATES"
+      ],
+      "warnings": [
+        "W_NO_RUNNER"
+      ],
+      "gate_detail": []
+    },
     {
       "anchor": "fem_axisym_shell",
       "directory": "benchmarks/verified/fem_axisym_shell",
@@ -5353,6 +5377,133 @@
       ]
     },
     {
+      "anchor": "fem_point_force_acoustics",
+      "directory": "benchmarks/verified/fem_point_force_acoustics",
+      "grade": "certified",
+      "certified": true,
+      "has_runner": true,
+      "has_result": true,
+      "has_gates": true,
+      "declared_overall": true,
+      "recomputed_overall": true,
+      "gates": 8,
+      "gates_passed": 8,
+      "gates_failed": 0,
+      "gates_contradicted": 0,
+      "gates_contradicted_inferred": 0,
+      "gates_unrecomputable": 0,
+      "defects": [],
+      "warnings": [
+        "W_ARTIFACT_AMBIGUOUS"
+      ],
+      "gate_detail": [
+        {
+          "id": "A1_plate_modal_first6",
+          "quantity": "max |f_fem - f_kirchhoff|/f over the first six modes, 24x24 Q4",
+          "operator": "<=",
+          "operator_source": "declared",
+          "value": 0.0234305728030315,
+          "threshold": 0.03,
+          "declared_passed": true,
+          "recomputed_passed": true,
+          "status": "agrees",
+          "defects": [],
+          "warnings": []
+        },
+        {
+          "id": "B1_plate_sigma_low_ka",
+          "quantity": "fitted sigma ~ (ka)^p for sine(1,1), ka in [0.2, 0.7]",
+          "operator": "<=",
+          "operator_source": "declared",
+          "value": 0.006806916227003468,
+          "threshold": 0.1,
+          "declared_passed": true,
+          "recomputed_passed": true,
+          "status": "agrees",
+          "defects": [],
+          "warnings": []
+        },
+        {
+          "id": "B2_plate_sigma_high_ka",
+          "quantity": "sigma -> 1.0 (modal-RMS normalisation), mean over ka in {20, 30, 50}",
+          "operator": "<=",
+          "operator_source": "declared",
+          "value": 0.03398678638950159,
+          "threshold": 0.05,
+          "declared_passed": true,
+          "recomputed_passed": true,
+          "status": "agrees",
+          "defects": [],
+          "warnings": []
+        },
+        {
+          "id": "C1_cylinder_esm_vs_jf",
+          "quantity": "point-force ESM vs J&F window closure, ka in [0.5, 3]",
+          "operator": "<=",
+          "operator_source": "declared",
+          "value": 0.11933619868604228,
+          "threshold": 0.15,
+          "declared_passed": true,
+          "recomputed_passed": true,
+          "status": "agrees",
+          "defects": [],
+          "warnings": []
+        },
+        {
+          "id": "C2_cylinder_three_way_midband",
+          "quantity": "same, ka in [1.0, 2.5] (mid-band)",
+          "operator": "<=",
+          "operator_source": "declared",
+          "value": 0.09028006712410441,
+          "threshold": 0.1,
+          "declared_passed": true,
+          "recomputed_passed": true,
+          "status": "agrees",
+          "defects": [],
+          "warnings": []
+        },
+        {
+          "id": "D1_three_way_runs",
+          "quantity": "three-way cross-check returns one record per ka, all routes positive",
+          "operator": "==",
+          "operator_source": "declared",
+          "value": 7.0,
+          "threshold": 7.0,
+          "declared_passed": true,
+          "recomputed_passed": true,
+          "status": "agrees",
+          "defects": [],
+          "warnings": []
+        },
+        {
+          "id": "E1_negative_control",
+          "quantity": "rigid baffle (v_n = 0) radiated power",
+          "operator": "<=",
+          "operator_source": "declared",
+          "value": 0.0,
+          "threshold": 1e-30,
+          "declared_passed": true,
+          "recomputed_passed": true,
+          "status": "agrees",
+          "defects": [],
+          "warnings": []
+        },
+        {
+          "id": "F1_pytest",
+          "quantity": "pytest tests/test_point_force_radiation.py",
+          "operator": ">=",
+          "operator_source": "declared",
+          "value": 19.0,
+          "threshold": 12.0,
+          "declared_passed": true,
+          "recomputed_passed": true,
+          "status": "agrees",
+          "defects": [],
+          "warnings": []
+        }
+      ]
+    },
+    {
       "anchor": "fem_sent_j_integral",
       "directory": "benchmarks/verified/fem_sent_j_integral",
       "grade": "contradicted",
@@ -6277,7 +6428,7 @@
           "quantity": "max over Gauss points of |sigma_theta/(pR/2t) - 1|, 8 facets (27 dof)",
           "operator": "<=",
           "operator_source": "declared",
-          "value": 7.309107154185312e-07,
+          "value": 7.309107164843454e-07,
           "threshold": 0.03,
           "declared_passed": true,
           "recomputed_passed": true,
@@ -6290,7 +6441,7 @@
           "quantity": "max over Gauss points of |sigma_phi/(pR/2t) - 1|, 8 facets",
           "operator": "<=",
           "operator_source": "declared",
-          "value": 1.203855199882753e-06,
+          "value": 1.2038552013038384e-06,
           "threshold": 0.03,
           "declared_passed": true,
           "recomputed_passed": true,
@@ -6303,7 +6454,7 @@
           "quantity": "|N_phi - N_theta| / (pR/2), 8 facets",
           "operator": "<=",
           "operator_source": "declared",
-          "value": 1.5248483988372641e-06,
+          "value": 1.5248483981267214e-06,
           "threshold": 0.03,
           "declared_passed": true,
           "recomputed_passed": true,
@@ -6316,7 +6467,7 @@
           "quantity": "|w_pole/w_ref - 1|, 8 facets",
           "operator": "<=",
           "operator_source": "declared",
-          "value": 6.261665223315587e-06,
+          "value": 6.261665208516227e-06,
           "threshold": 0.03,
           "declared_passed": true,
           "recomputed_passed": true,
@@ -6329,7 +6480,7 @@
           "quantity": "e(8)/e(4), e = max Gauss sigma_theta rel. error",
           "operator": "<",
           "operator_source": "declared",
-          "value": 0.06479793475822572,
+          "value": 0.06479793484455054,
           "threshold": 1.0,
           "declared_passed": true,
           "recomputed_passed": true,
@@ -6342,7 +6493,7 @@
           "quantity": "e(32)/e(8), e = max Gauss sigma_theta rel. error",
           "operator": "<",
           "operator_source": "declared",
-          "value": 0.0038693632212954522,
+          "value": 0.0038693734230540737,
           "threshold": 1.0,
           "declared_passed": true,
           "recomputed_passed": true,
@@ -6368,7 +6519,7 @@
           "quantity": "max over nu in {0,0.2,0.3,0.4,0.49} of the sigma_theta rel. error",
           "operator": "<=",
           "operator_source": "declared",
-          "value": 8.572343833890272e-07,
+          "value": 8.572343816126704e-07,
           "threshold": 0.03,
           "declared_passed": true,
           "recomputed_passed": true,
@@ -6394,7 +6545,7 @@
           "quantity": "sigma_theta rel. error at 8 facets with the meridian represented by straight chords",
           "operator": ">=",
           "operator_source": "declared",
-          "value": 2.078740587504627,
+          "value": 2.078740587504614,
           "threshold": 0.03,
           "declared_passed": true,
           "recomputed_passed": true,
@@ -6407,7 +6558,7 @@
           "quantity": "N_mean rel. error of the merged flat-facet Shell4 path, 24 facets",
           "operator": ">=",
           "operator_source": "declared",
-          "value": 133.16588851674985,
+          "value": 0.1270563570664196,
           "threshold": 0.03,
           "declared_passed": true,
           "recomputed_passed": true,
@@ -7497,6 +7648,30 @@
       ]
     },
     {
+      "anchor": "hull_girder_ultimate",
+      "directory": "benchmarks/verified/hull_girder_ultimate",
+      "grade": "uncertified",
+      "certified": false,
+      "has_runner": false,
+      "has_result": false,
+      "has_gates": false,
+      "declared_overall": null,
+      "recomputed_overall": null,
+      "gates": 0,
+      "gates_passed": 0,
+      "gates_failed": 0,
+      "gates_contradicted": 0,
+      "gates_contradicted_inferred": 0,
+      "gates_unrecomputable": 0,
+      "defects": [
+        "E_NO_GATES"
+      ],
+      "warnings": [
+        "W_NO_RUNNER"
+      ],
+      "gate_detail": []
+    },
+    {
       "anchor": "lbm_akai2018_geometrical_wetting",
       "directory": "benchmarks/verified/lbm_akai2018_geometrical_wetting",
       "grade": "uncertified",
@@ -7538,6 +7713,30 @@
         "E_NO_GATES"
       ],
       "warnings": [],
+      "gate_detail": []
+    },
+    {
+      "anchor": "q8_parent_refinement",
+      "directory": "benchmarks/verified/q8_parent_refinement",
+      "grade": "uncertified",
+      "certified": false,
+      "has_runner": false,
+      "has_result": false,
+      "has_gates": false,
+      "declared_overall": null,
+      "recomputed_overall": null,
+      "gates": 0,
+      "gates_passed": 0,
+      "gates_failed": 0,
+      "gates_contradicted": 0,
+      "gates_contradicted_inferred": 0,
+      "gates_unrecomputable": 0,
+      "defects": [
+        "E_NO_GATES"
+      ],
+      "warnings": [
+        "W_NO_RUNNER"
+      ],
       "gate_detail": []
     },
     {
