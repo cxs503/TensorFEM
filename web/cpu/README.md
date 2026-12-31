@@ -112,3 +112,39 @@ reentry. `node web/cpu/shell-bench.mjs /tmp/v3.mjs` with v3 from
 exactly. Median 250-step times were 491.86 ms and 491.17 ms on a shared
 Xeon Platinum 8573C. This checks the synchronous path only. No parallel
 speedup or physical validation is inferred from this test.
+
+### Transient MITC4 patches • mitc4-winkler-cpu/2
+
+```js
+import {plate} from './plate.mjs';
+const model=plate({n:12,E:1.4e9,h:.55,foundation:989*9.80665});
+const transient=model.dynamic({density:906,dt:.0025,alpha:5});
+const p=transient.patch();
+for(let i=0;i<40;i++)p.advance(1e5);
+console.log(p.w,p.peak,p.kinetic+p.strain,p.sample(4,0));
+```
+
+SI. The static API is unchanged. Each patch owns the complete nodal
+motion history and shares a band factor and a unit impulse response.
+Backward Euler uses the tributary lumped masses ρhA and rotary inertias
+ρh³A/12 per slope, with C = αM (α in 1/s). The effective matrix is
+(1+αΔt)M + Δt²K. For implicit contact replace advance(force_N) by a
+pair of calls. predict() returns the unloaded next edge speed. Add
+transient.effective times the trial downward impulse in N·s for the
+contact iteration. Call finish(acceptedImpulse) exactly once afterwards.
+w and speed are pressure-weighted edge motion, mean is area-mean deflection.
+sample includes local speed. Work and mass damping dissipation are
+cumulative J. Their difference also includes time discretization losses
+in addition to the current kinetic and strain energy.
+
+Run `node --test --test-isolation=none web/cpu/*.test.mjs` from the root.
+Node 24.22.3 passed 24 tests. The uniform mode satisfies integrated force
+balance to 1e-4 N and approaches its analytical response at first order.
+Tests also cover free decay, work inequality, an independent stiffness
+quadratic form, shared-factor isolation, and recovery of the static limit.
+For the 100 kN step above, at 0.1 s the edge motion at n=6,12,24 was
+25.724, 31.001, 32.486 mm. Peak stresses were 0.233, 0.412, 0.519 MPa.
+Halving dt twice at n=12 gave 31.052 and 31.084 mm. The peak stress
+is mesh sensitive. Independent linear patches have fixed local frames,
+no crack boundaries, fluid added mass or cross-patch inertia. Damping
+is an input assumption. These checks do not validate fracture physics.
