@@ -585,21 +585,33 @@ def solve_step(problem: MembraneProblem, committed: MembraneState, u0: Tensor, *
         if iteration == max_iter:
             break
         resp.iterations = iteration + 1
-        du = torch.linalg.solve(resp.stiffness[free][:, free], r[free])
-        step = du.clone()
         accepted = False
-        for _ in range(line_search):
-            trial = u.clone()
-            trial[free] += step
-            trial_resp = gauss_response(problem, trial, committed, tangent=False,
-                                        derivative_backend=derivative_backend)
-            trial_rn = (float((fext - trial_resp.fint)[free].abs().max()) / scale
-                        if bool(free.any()) else 0.0)
-            if trial_rn < rn or trial_rn <= tol:
-                u = trial
-                accepted = True
+        for stiffness in (resp.stiffness, None):
+            if stiffness is None:
+                kin = problem.kinematics
+                c = problem.material.plane_stress_matrix(dtype=u.dtype, device=u.device)
+                ke = torch.einsum("egki,kl,eglj,eg->eij", kin.b, c, kin.b, kin.weight)
+                ndof = problem.n_dofs
+                rows = problem.element_dofs[:, :, None].expand(-1, 8, 8).reshape(-1)
+                cols = problem.element_dofs[:, None, :].expand(-1, 8, 8).reshape(-1)
+                flatk = u.new_zeros(ndof * ndof)
+                flatk.index_add_(0, rows * ndof + cols, ke.reshape(-1))
+                stiffness = flatk.view(ndof, ndof)
+            step = torch.linalg.solve(stiffness[free][:, free], r[free])
+            for _ in range(line_search):
+                trial = u.clone()
+                trial[free] += step
+                trial_resp = gauss_response(problem, trial, committed, tangent=False,
+                                            derivative_backend=derivative_backend)
+                trial_rn = (float((fext - trial_resp.fint)[free].abs().max()) / scale
+                            if bool(free.any()) else 0.0)
+                if trial_rn < rn or trial_rn <= tol:
+                    u = trial
+                    accepted = True
+                    break
+                step = 0.5 * step
+            if accepted:
                 break
-            step = 0.5 * step
         if not accepted:
             return u, resp, False
         resp = gauss_response(problem, u, committed, derivative_backend=derivative_backend)
