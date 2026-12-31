@@ -556,9 +556,18 @@ def solve_step(problem: MembraneProblem, committed: MembraneState, u0: Tensor, *
                prescribed: Tensor | None = None, values: Tensor | None = None,
                fext: Tensor | None = None, tol: float = 1e-11,
                max_iter: int = 40, line_search: int = 6, derivative_backend: str = "analytic"):
-    """One Newton increment from a committed state (the state is not mutated)."""
+    """One Newton increment from a committed state (the state is not mutated).
+
+    As in elastic_solve, omitted prescribed DOFs use problem.fixed_dofs.
+    Explicit prescribed indices override that default. iterations counts attempted
+    Newton corrections; the terminal residual is checked even at the budget limit.
+    """
     u = u0.clone()
-    if prescribed is not None and len(prescribed):
+    if prescribed is None:
+        prescribed = problem.fixed_dofs
+        if values is None:
+            values = torch.zeros_like(u[prescribed])
+    if len(prescribed):
         u[prescribed] = values
     free = _free_mask(problem, prescribed)
     if fext is None:
@@ -566,13 +575,16 @@ def solve_step(problem: MembraneProblem, committed: MembraneState, u0: Tensor, *
     resp = gauss_response(problem, u, committed, derivative_backend=derivative_backend)
     scale = max(float(fext.abs().max()) if fext.numel() else 0.0,
                 float(resp.fint.abs().max()) if resp.fint.numel() else 0.0, 1e-30)
-    for _ in range(max_iter):
+    for iteration in range(max_iter + 1):
         r = fext - resp.fint
         rn = float(r[free].abs().max()) / scale if bool(free.any()) else 0.0
-        resp.residual_norm, resp.iterations = rn, resp.iterations + 1
+        resp.residual_norm, resp.iterations = rn, iteration
         if rn <= tol:
             resp.converged = True
             return u, resp, True
+        if iteration == max_iter:
+            break
+        resp.iterations = iteration + 1
         du = torch.linalg.solve(resp.stiffness[free][:, free], r[free])
         step = du.clone()
         accepted = False
