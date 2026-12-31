@@ -148,3 +148,72 @@ Halving dt twice at n=12 gave 31.052 and 31.084 mm. The peak stress
 is mesh sensitive. Independent linear patches have fixed local frames,
 no crack boundaries, fluid added mass or cross-patch inertia. Damping
 is an input assumption. These checks do not validate fracture physics.
+
+### Cracked transverse plate · cracked-sheet-cpu/1
+
+`sheet.mjs` exports sheet({nodes,faces,links,E,h,density,water,dt,nu,alpha,ligaments,incremental}).
+SI. A node has x, y, tributary area and optional fixed flag. Faces and
+links are triples and pairs of zero-based indices. Each triangle needs
+all three links. Provide one damage entry per link, initially zero.
+Each active node carries one downward displacement and its velocity
+with mass ρhA. The reference mesh is fixed. A free bending edge uses the
+same discrete Kirchhoff energy as shell.mjs, D L Δθ²/(2d), where D is
+Eh³/(12(1−ν²)), L is the common edge length, d is half the sum of the
+triangle altitudes, and Δθ is the signed normal derivative jump of the
+piecewise affine displacement. Free boundaries have no exterior hinge.
+Fixed nodes constrain displacement only.
+
+```js
+import {sheet} from './sheet.mjs';
+const m=sheet({nodes:[[0,0],[1,0],[0,1],[1,1]].map(([x,y])=>({x,y,area:.25})),
+  links:[[0,1],[0,2],[1,2],[1,3],[2,3]],faces:[[0,1,2],[1,2,3]],
+  E:1.4e9,h:.55,density:906,water:989,dt:.0025,alpha:5});
+const damage=new Float64Array(5);
+m.begin(damage);
+m.port(0).apply(25);
+m.finish();
+damage[2]=1;
+m.begin(damage);
+m.finish();
+console.log(m.stats,m.release([0,1,2,3]));
+```
+
+Each hinge stiffness scales with one minus the greatest damage on the
+five links of its two triangles. A severed triangle removes every hinge
+that used it. At fixed w, lost elastic energy is recorded once as modeled
+fracture work. This is a stencil deletion law, with mesh-dependent
+dissipation. If positive transverse ligament stiffnesses (N/m) are
+provided, a live link losing its last bending stencil receives a spring
+with zero initial slip at that step. It then carries signed transverse
+force. stress gives undamaged fibre stress in Pa per hinge link and
+shear gives undamaged transverse force on the first endpoint in upward N.
+Unbraced mechanisms can remain if ligaments are omitted.
+
+Call begin(damage), use port(i,c) for work-conjugate scalar channels
+with signed coefficient c, then finish(). Trial speed is c times velocity.
+apply(J) adds c J N·s to node i and updates all ports in the same step.
+Invalid, fixed and retired ports are rejected. release(indices) accepts
+a union of disconnected live components after finish. The caller must
+transfer outgoing kinetic, buoyancy potential and surviving elastic
+modes into the receiving model. Retired w and v retain their last values
+for inspection. Mutating these arrays externally invalidates the initial
+zero-state energy contract.
+
+The hydrostatic potential at a node is k y (w−y/2), with k=ρwater g A
+and y equal to w clipped to [−draft,h−draft]. Each step uses force
+−k(y₀+Δw). Backward Euler dissipation is assembled independently from
+half the squared mass norm of Δv, half the elastic norm of Δw, and
+k(y₀+Δw)Δw−ΔUhydro. Physical damping work is α Δt v₁ᵀ M v₁. Compare
+these and the cumulative contact work with stored energy, released
+energy and fracture work using stats.residual_J. Independent Cholesky
+rows preceding the first changed index are reused in descending x order.
+Set incremental=false to reassemble and refactor the full band.
+
+Run `node --test --test-isolation=none web/cpu/*.test.mjs`. Node 24.22.3
+passed 31 tests. On a square cylindrical bending patch the discrete
+energy error is 1/n for n=2,4,8. Other checks include an analytical
+two-port inverse, rigid tilt, damage, loss of cross-crack influence,
+hydrostatic clipping, release and exact full versus partial refactor
+agreement on 50 sequential updates. Small slope transverse model only.
+No rotational inertia, membrane stiffening, crack tip enrichment, water
+added mass or experimental qualification of damage and shear parameters.
