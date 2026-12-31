@@ -556,9 +556,17 @@ def solve_step(problem: MembraneProblem, committed: MembraneState, u0: Tensor, *
                prescribed: Tensor | None = None, values: Tensor | None = None,
                fext: Tensor | None = None, tol: float = 1e-11,
                max_iter: int = 40, line_search: int = 6, derivative_backend: str = "analytic"):
-    """One Newton increment from a committed state (the state is not mutated)."""
+    """One Newton increment from a committed state (the state is not mutated).
+
+    As in elastic_solve, omitted prescribed DOFs use problem.fixed_dofs.
+    Explicit prescribed indices override that default.
+    """
     u = u0.clone()
-    if prescribed is not None and len(prescribed):
+    if prescribed is None:
+        prescribed = problem.fixed_dofs
+        if values is None:
+            values = torch.zeros_like(u[prescribed])
+    if len(prescribed):
         u[prescribed] = values
     free = _free_mask(problem, prescribed)
     if fext is None:
