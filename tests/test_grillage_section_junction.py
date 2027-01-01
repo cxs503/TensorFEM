@@ -177,3 +177,52 @@ def test_junction_correction_raises_member_capacity(record_property):
         assert error < 1e-6
     assert new > old
     assert new / old == pytest.approx(1.1847, rel=5e-3)
+
+# ---------------------------------------------------------------------------
+# 9. the checked-in round-7 document is reproducible from its checked-in evidence
+# ---------------------------------------------------------------------------
+def _load_benchmark_module():
+    """Load ``benchmarks/grillage_section_junction.py`` without package machinery."""
+    import importlib.util
+    import os
+
+    path = os.path.join(os.path.dirname(os.path.abspath(__file__)),
+                        os.pardir, "benchmarks", "grillage_section_junction.py")
+    spec = importlib.util.spec_from_file_location("grillage_section_junction_bench", path)
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    return mod
+
+
+def test_round7_report_regenerates_byte_identical_from_checked_in_evidence():
+    """Reopen round 1 (m37854) regression lock.
+
+    ``stage_report()`` rewrites ``docs/CASE-GAP-PP-5-ICE-STRUCT-GRILLAGE-ULTIMATE-
+    round7.md`` on every run.  The round-8 closure note had been hand-patched into
+    the checked-in document after generation, so a re-run silently dropped it.
+    The note now lives in the generator; this test pins the invariant
+
+        checked-in report == build_report(checked-in differential.json)
+
+    so the document and its evidence can no longer drift apart.
+    """
+    import json
+    import pathlib
+
+    root = pathlib.Path(__file__).resolve().parents[1]
+    payload = json.loads(
+        (root / "docs" / "grillage_section_junction" / "differential.json")
+        .read_text(encoding="utf-8"))
+    checked_in = (root / "docs" / "CASE-GAP-PP-5-ICE-STRUCT-GRILLAGE-ULTIMATE-round7.md"
+                  ).read_text(encoding="utf-8")
+
+    bench = _load_benchmark_module()
+    regenerated = bench.build_report(payload["sections"], payload["cases"],
+                                     payload["figures"], payload["checks"])
+
+    assert regenerated == checked_in, (
+        "docs/CASE-GAP-PP-5-ICE-STRUCT-GRILLAGE-ULTIMATE-round7.md is out of sync "
+        "with docs/grillage_section_junction/differential.json; re-run "
+        "`PYTHONPATH=src python benchmarks/grillage_section_junction.py report` "
+        "after updating the evidence, and keep post-round annotations in the "
+        "generator, not in hand-patched document edits")

@@ -533,7 +533,14 @@ def build_report(sections: list[dict], cases: list[dict],
       "构件控制算例的板格利用率 < 0.9；修正后纵骨更强、p_ult 上移，板格在构件极限处的"
       "利用率升到 0.911（light 工况），故该上界放宽到 0.95——判据本意仍是「板格不控制」"
       "（1.0 才是板格控制），0.9 只是当时的余量经验值。这是一处**判据收紧面变松**的改动，"
-      "如实记录，仍需后续用更厚的板重设算例以恢复 0.9 级余量。")
+      "如实记录，仍需后续用更厚的板重设算例以恢复 0.9 级余量。"
+      # round-8 closure note (m21967): kept in the generator so that re-running
+      # this stage stays byte-identical with the checked-in document instead of
+      # silently dropping the closure record (drift found on reopen round 1).
+      "**round 8 已闭合**：见 `docs/CASE-GAP-PP-5-ICE-STRUCT-GRILLAGE-ULTIMATE-round8.md`——"
+      "构件控制板架板厚 25→26 mm（+1 mm），三档板格利用率全部回到 < 0.9"
+      "（0.838 / 0.759 / 0.719），回归锁收紧回 0.9，纵骨仍为控制构件；"
+      "构件控制 p_ult 新值 1.9149 / 1.2042 / 0.9627 MPa（本文 §3.3 表为 t=25 mm 口径）。")
     A("6. **对既有 21 门链的影响面**：`web_origin` 默认改动只经由 `MemberSection` 属性"
       "进入，`GrillageGeometry.validate()` 与所有载荷/分配逻辑未改；差分表给出的"
       "属性变化是唯一的影响路径。")
