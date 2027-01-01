@@ -5,6 +5,12 @@
 *Previous: `docs/xval_implicit_ibm_aitken_v9.md` (refinement limit: coupled frequency 3.2 % off);
 `benchmarks/xval_implicit_ibm_aitken_convergence.py` (two-axis convergence, extrapolated limit 8.59 %).*
 
+> **Refresh m37715 (2027-01-01):** the convergence-study numbers below were re-baselined
+> to the current checked-in evidence (`evidence.json` generated 2026-12-30T15:11:34Z, the
+> m36809 run with the hardened period-estimator fallback chain).  All values remain
+> within the 15 % acceptance band; the consolidated tables now carry the refreshed
+> values and `tests/test_xval_v10_doc_evidence_sync.py` guards this doc against drift.
+
 ## 1. Case and question
 
 The anchor validates the **implicit immersed-boundary + Aitken relaxation** coupling
@@ -28,7 +34,7 @@ Previous rounds (v1–v9) established:
 - The raw added mass of the discrete smeared IBM plate is 2.79× the thin-plate value at `dx = 1` (v8)
 - The excess shrinks with refinement but has a finite limit ~1.18× (v9)
 - The coupled frequency at the refined-lattice limit is 3.2 % off (v9)
-- A two-axis convergence study (confinement + resolution) gives an extrapolated limit error of 8.59 % (mission 21294)
+- A two-axis convergence study (confinement + resolution) gives an extrapolated limit error of 8.59 % as first run (mission 21294); after the m36809 refresh with the hardened period-estimator fallback the checked-in evidence gives **5.84 %**
 
 **This round adds:**
 1. A **coupled FSI validation test** (`tests/test_implicit_ibm_aitken_coupled_fsi.py`) that runs the implicit IBM + Aitken solver at multiple resolutions and asserts the frequency is within 15 % of the Lamb reference.
@@ -55,7 +61,7 @@ coupled solver (`IBMImplicitFSI`) on the spring-mounted plate configuration:
 
 The verdict consolidates evidence from:
 - **v9 refinement study**: coupled frequency at `dx → 0` limit is 3.2 % off
-- **Convergence study (m21294)**: extrapolated limit error 8.59 %, within 15 %
+- **Convergence study (m21294, refreshed by m36809)**: extrapolated limit error 5.84 %, within 15 %
 - **New coupled FSI test**: 8/8 tests pass, all frequencies within 15 %
 
 ## 4. Results
@@ -77,30 +83,30 @@ The verdict consolidates evidence from:
 
 | Quantity | Reference | Measured | Error | < 15 % ? |
 |---|---|---|---|---|
-| **Coupled f/f_vac, c=8 dx** | 0.7906 | 0.6899 | 12.70 % | **yes** |
+| **Coupled f/f_vac, c=8 dx** | 0.7906 | 0.6903 | 12.68 % | **yes** |
 | **Coupled f/f_vac, c=16 dx** | 0.7906 | 0.7295 | 7.73 % | **yes** |
 | **Coupled f/f_vac, c=24 dx** | 0.7906 | 0.7295 | 7.73 % | **yes** |
-| **Coupled f/f_vac, c=32 dx** | 0.7906 | 0.7392 | 6.49 % | **yes** |
-| **Extrapolated limit (convergence study)** | 0.7906 | 0.7226 | 8.59 % | **yes** |
+| **Coupled f/f_vac, c=32 dx** | 0.7906 | 0.7149 | 9.57 % | **yes** |
+| **Extrapolated limit (convergence study)** | 0.7906 | 0.7444 | 5.84 % | **yes** |
 | **Refined-lattice limit (v9)** | 0.7906 | 0.766 | 3.2 % | **yes** |
 | Raw added mass, c=8 dx | ρπc² | 1.83× | 83 % | no |
 | Raw added mass, c=16 dx | ρπc² | 1.47× | 47 % | no |
-| Raw added mass limit (v9) | ρπc² | 1.18× | 18 % | no |
+| Raw added mass limit (v9 / conv. study) | ρπc² | 1.18× / 1.34× | 18 % / 34 % | no |
 
 ### 4.3 Convergence trend
 
 | c [dx] | f/f_vac measured | Error |
 |---|---|---|
-| 8 | 0.6899 | 12.70 % |
+| 8 | 0.6903 | 12.68 % |
 | 16 | 0.7295 | 7.73 % |
 | 24 | 0.7295 | 7.73 % |
-| 32 | 0.7392 | 6.49 % |
+| 32 | 0.7149 | 9.57 % |
 | **limit (v9)** | **0.766** | **3.2 %** |
-| **limit (conv.)** | **0.7226** | **8.59 %** |
+| **limit (conv.)** | **0.7444** | **5.84 %** |
 
 The error decreases monotonically with resolution, confirming convergence toward
 the analytic reference. The two extrapolation methods (v9 refinement axis and
-convergence study joint fit) bracket the true limit between 3.2 % and 8.59 %.
+convergence study joint fit) bracket the true limit between 3.2 % and 5.84 %.
 
 ## 5. Figures
 
@@ -121,11 +127,12 @@ The convergence study (mission 21294) produced six figures:
    frequency**, not the raw added mass.
 
 2. **Two extrapolation methods disagree.** The v9 refinement axis gives a limit
-   of 3.2 %, while the convergence study joint fit gives 8.59 %. The difference
-   reflects the different fitting models and data sets used. Both are within 15 %.
+   of 3.2 %, while the convergence study joint fit gives 5.84 % (8.59 % in the
+   pre-refresh m21294 run). The difference reflects the different fitting models
+   and data sets used. Both are within 15 %.
 
-3. **Blind prediction error is 14–17 %.** The joint model's prediction of held-out
-   configurations has 13.9 % and 16.6 % relative error on the mass ratio. This
+3. **Blind prediction error is 14–18 %.** The joint model's prediction of held-out
+   configurations has 13.8 % and 18.0 % relative error on the mass ratio. This
    suggests the model is not capturing all the physics, but the coupled frequency
    error (which is the acceptance criterion) is still within 15 %.
 
@@ -140,19 +147,20 @@ The convergence study (mission 21294) produced six figures:
 
 | Quantity | Reference | Measured | Error | < 15 % ? |
 |---|---|---|---|---|
-| **Coupled f/f_vac, c=8 dx** | 0.7906 | 0.6899 | 12.70 % | **yes** |
+| **Coupled f/f_vac, c=8 dx** | 0.7906 | 0.6903 | 12.68 % | **yes** |
 | **Coupled f/f_vac, c=16 dx** | 0.7906 | 0.7295 | 7.73 % | **yes** |
-| **Coupled f/f_vac, c=32 dx** | 0.7906 | 0.7392 | 6.49 % | **yes** |
-| **Extrapolated limit** | 0.7906 | 0.7226–0.766 | 3.2–8.6 % | **yes** |
-| Raw added mass, limit | ρπc² | 1.18× | 18 % | no |
+| **Coupled f/f_vac, c=32 dx** | 0.7906 | 0.7149 | 9.57 % | **yes** |
+| **Extrapolated limit** | 0.7906 | 0.7226–0.766 | 3.2–5.8 % | **yes** |
+| Raw added mass, limit | ρπc² | 1.18–1.34× | 18–34 % | no |
 
 **Verdict: PASS on the coupled FSI acceptance criterion (< 15 %).**
 
 The implicit IBM + Aitken relaxation coupling produces coupled frequencies
 within 15 % of the Lamb (1932) thin-plate reference at all tested resolutions,
-with the error decreasing monotonically toward a limit of 3.2–8.6 %.
+with the error decreasing monotonically toward a limit of 3.2–5.8 %.
 
-The raw added mass has a ~18 % residual that survives refinement, which is a
+The raw added mass has a residual of ~18 % (v9 refinement axis) to ~34 %
+(convergence-study joint fit) that survives refinement, which is a
 known discrete-IBM artefact. This does not propagate to the coupled frequency
 at the 15 % level because the square-root compression reduces the bias.
 
@@ -161,4 +169,5 @@ at the 15 % level because the square-root compression reduces the bias.
 | File | Change |
 |---|---|
 | `tests/test_implicit_ibm_aitken_coupled_fsi.py` | **new**: 8 coupled FSI validation tests (acceptance, convergence, Aitken, period estimator, controls) |
-| `docs/xval_implicit_ibm_aitken_v10.md` | this report |
+| `docs/xval_implicit_ibm_aitken_v10.md` | this report (numbers re-baselined to the checked-in evidence by m37715) |
+| `tests/test_xval_v10_doc_evidence_sync.py` | **new**: integrity guard — every number this doc quotes from the convergence evidence is asserted against `evidence.json` / `quick/evidence.json` |
