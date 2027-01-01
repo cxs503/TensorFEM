@@ -1,0 +1,1292 @@
+{
+ "protocol": {
+  "print_band_abs": 0.0011,
+  "gate_rel_band": 1e-05,
+  "stopping_rule": "single run per variant, no re-run on failure",
+  "slow_lane_fix_policy": "the slow-lane test is run exactly as landed (m21648); a failure is recorded honestly and its root cause diagnosed by the two fresh-run variants; no test or module file is edited here because another open branch owns those files"
+ },
+ "environment": {
+  "commit": "652c2bb8",
+  "dirty": false,
+  "python": "3.10.4",
+  "tensorfem_path": "/nvmedata/test002/jobs/cj18269/repo/src/tensorfem/__init__.py",
+  "commit_note": "job-side git rev-parse returned empty (job checkout is a tarball of the staged worktree, not a git clone); the commit is recorded here from the submitting worktree: agent/m37838 = 652c2bb8 = main HEAD at submission time"
+ },
+ "report_printed_case_row": [
+  "2.165",
+  "6.938",
+  "2.165",
+  "plate_local_bending (transverse_frame)",
+  "0.541"
+ ],
+ "fast_lane": {
+  "args": [
+   "tests/test_grillage_plastic_doc_artifact_gate.py",
+   "-m",
+   "not slow"
+  ],
+  "returncode": 0,
+  "passed": true,
+  "wall_seconds": 0.543015718460083,
+  "output_tail": ".....                                                                    [100%]\n=============================== warnings summary ===============================\n../../../.local/lib/python3.10/site-packages/anyio/pytest_plugin.py:14\n  /nvmedata/test002/.local/lib/python3.10/site-packages/anyio/pytest_plugin.py:14: PytestRemovedIn10Warning: _pytest.python.CallSpec2 has been renamed to CallSpec.\n  The CallSpec2 alias will be removed in pytest 10.\n  Update imports to use CallSpec instead.\n  See https://docs.pytest.org/en/stable/deprecations.html#callspec2-renamed\n    from _pytest.python import CallSpec2\n\n-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html\n5 passed, 1 deselected, 1 warning in 0.21s\n"
+ },
+ "slow_lane_as_landed": {
+  "args": [
+   "tests/test_grillage_plastic_doc_artifact_gate.py::test_round2_report_numbers_reproduce_from_current_code"
+  ],
+  "returncode": 1,
+  "passed": false,
+  "wall_seconds": 58.34780240058899,
+  "output_tail": "            assert name in by_name, f\"report names gate {name!r}, module no longer emits it\"\n            record = by_name[name]\n            assert record[\"passed\"], name\n>           assert _num(got) == pytest.approx(record[\"got\"], rel=1e-5), name\nE           AssertionError: V1_ss_uniform\nE           assert 375722.0 == 397793.36646096164 \u00b1 3.97793\nE             \nE             comparison failed\nE             Obtained: 375722.0\nE             Expected: 397793.36646096164 \u00b1 3.97793\n\ntests/test_grillage_plastic_doc_artifact_gate.py:188: AssertionError\n=============================== warnings summary ===============================\n../../../.local/lib/python3.10/site-packages/anyio/pytest_plugin.py:14\n  /nvmedata/test002/.local/lib/python3.10/site-packages/anyio/pytest_plugin.py:14: PytestRemovedIn10Warning: _pytest.python.CallSpec2 has been renamed to CallSpec.\n  The CallSpec2 alias will be removed in pytest 10.\n  Update imports to use CallSpec instead.\n  See https://docs.pytest.org/en/stable/deprecations.html#callspec2-renamed\n    from _pytest.python import CallSpec2\n\n-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html\n=========================== short test summary info ============================\nFAILED tests/test_grillage_plastic_doc_artifact_gate.py::test_round2_report_numbers_reproduce_from_current_code\n1 failed, 1 warning in 57.27s\n"
+ },
+ "diagnostic_as_main": {
+  "wall_seconds": 54.21165490150452,
+  "n_failed_gates": 0,
+  "comparison": {
+   "cells": {
+    "case_panel_MPa": {
+     "printed": 2.165,
+     "fresh_raw": 2164835.3338241577,
+     "fresh_converted": 2.1648353338241577,
+     "abs_dev": 0.00016466617584232068,
+     "within_band": true
+    },
+    "case_grillage_MPa": {
+     "printed": 6.938,
+     "fresh_raw": 7195355.343164103,
+     "fresh_converted": 7.1953553431641035,
+     "abs_dev": 0.2573553431641038,
+     "within_band": false
+    },
+    "case_ultimate_MPa": {
+     "printed": 2.165,
+     "fresh_raw": 2164835.3338241577,
+     "fresh_converted": 2.1648353338241577,
+     "abs_dev": 0.00016466617584232068,
+     "within_band": true
+    },
+    "case_margin": {
+     "printed": 0.541,
+     "fresh_raw": 0.5412088334560394,
+     "fresh_converted": 0.5412088334560394,
+     "abs_dev": 0.0002088334560393923,
+     "within_band": true
+    },
+    "case_governing_matches": {
+     "printed": "plate_local_bending (transverse_frame)",
+     "fresh": "plate_local_bending (transverse_frame)",
+     "within_band": true
+    },
+    "longitudinal_stiffener_p_ult_MPa": {
+     "printed": 118.26,
+     "fresh_raw": 124724976.19389504,
+     "fresh_converted": 124.72497619389505,
+     "abs_dev": 6.4649761938950405,
+     "within_band": false
+    },
+    "longitudinal_stiffener_first_hinge_MPa": {
+     "printed": 64.373,
+     "fresh_raw": 67896211.64300852,
+     "fresh_converted": 67.89621164300851,
+     "abs_dev": 3.5232116430085085,
+     "within_band": false
+    },
+    "longitudinal_stiffener_reserve": {
+     "printed": 1.837,
+     "fresh_raw": 1.836994630122907,
+     "fresh_converted": 1.836994630122907,
+     "abs_dev": 5.369877092986641e-06,
+     "within_band": true
+    },
+    "longitudinal_stiffener_hinge_count": {
+     "printed": 4,
+     "fresh": 4,
+     "within_band": true
+    },
+    "transverse_frame_p_ult_MPa": {
+     "printed": 6.938,
+     "fresh_raw": 7195355.343164103,
+     "fresh_converted": 7.1953553431641035,
+     "abs_dev": 0.2573553431641038,
+     "within_band": false
+    },
+    "transverse_frame_first_hinge_MPa": {
+     "printed": 6.938,
+     "fresh_raw": 7195355.343164103,
+     "fresh_converted": 7.1953553431641035,
+     "abs_dev": 0.2573553431641038,
+     "within_band": false
+    },
+    "transverse_frame_reserve": {
+     "printed": 1.0,
+     "fresh_raw": 1.0,
+     "fresh_converted": 1.0,
+     "abs_dev": 0.0,
+     "within_band": true
+    },
+    "transverse_frame_hinge_count": {
+     "printed": 1,
+     "fresh": 1,
+     "within_band": true
+    },
+    "sens0_grillage_MPa": {
+     "printed": 10.462,
+     "fresh_raw": 10846700.827120554,
+     "fresh_converted": 10.846700827120554,
+     "abs_dev": 0.38470082712055387,
+     "within_band": false
+    },
+    "sens0_panel_MPa": {
+     "printed": 2.447,
+     "fresh_raw": 2447272.539138794,
+     "fresh_converted": 2.447272539138794,
+     "abs_dev": 0.00027253913879388136,
+     "within_band": true
+    },
+    "sens0_ultimate_MPa": {
+     "printed": 2.447,
+     "fresh_raw": 2447272.539138794,
+     "fresh_converted": 2.447272539138794,
+     "abs_dev": 0.00027253913879388136,
+     "within_band": true
+    },
+    "sens0_governing_matches": {
+     "printed": "plate_local_bending",
+     "fresh": "plate_local_bending",
+     "within_band": true
+    },
+    "sens1_grillage_MPa": {
+     "printed": 10.462,
+     "fresh_raw": 10846700.827120554,
+     "fresh_converted": 10.846700827120554,
+     "abs_dev": 0.38470082712055387,
+     "within_band": false
+    },
+    "sens1_panel_MPa": {
+     "printed": 2.418,
+     "fresh_raw": 2418338.0603790283,
+     "fresh_converted": 2.4183380603790283,
+     "abs_dev": 0.0003380603790281711,
+     "within_band": true
+    },
+    "sens1_ultimate_MPa": {
+     "printed": 2.418,
+     "fresh_raw": 2418338.0603790283,
+     "fresh_converted": 2.4183380603790283,
+     "abs_dev": 0.0003380603790281711,
+     "within_band": true
+    },
+    "sens1_governing_matches": {
+     "printed": "plate_local_bending",
+     "fresh": "plate_local_bending",
+     "within_band": true
+    },
+    "sens2_grillage_MPa": {
+     "printed": 10.462,
+     "fresh_raw": 10846700.827120554,
+     "fresh_converted": 10.846700827120554,
+     "abs_dev": 0.38470082712055387,
+     "within_band": false
+    },
+    "sens2_panel_MPa": {
+     "printed": 2.33,
+     "fresh_raw": 2329472.8994369507,
+     "fresh_converted": 2.3294728994369507,
+     "abs_dev": 0.0005271005630493875,
+     "within_band": true
+    },
+    "sens2_ultimate_MPa": {
+     "printed": 2.33,
+     "fresh_raw": 2329472.8994369507,
+     "fresh_converted": 2.3294728994369507,
+     "abs_dev": 0.0005271005630493875,
+     "within_band": true
+    },
+    "sens2_governing_matches": {
+     "printed": "plate_local_bending",
+     "fresh": "plate_local_bending",
+     "within_band": true
+    },
+    "sens3_grillage_MPa": {
+     "printed": 6.792,
+     "fresh_raw": 7044493.515403192,
+     "fresh_converted": 7.044493515403191,
+     "abs_dev": 0.25249351540319154,
+     "within_band": false
+    },
+    "sens3_panel_MPa": {
+     "printed": 2.274,
+     "fresh_raw": 2274311.1848831177,
+     "fresh_converted": 2.2743111848831177,
+     "abs_dev": 0.00031118488311765446,
+     "within_band": true
+    },
+    "sens3_ultimate_MPa": {
+     "printed": 2.274,
+     "fresh_raw": 2274311.1848831177,
+     "fresh_converted": 2.2743111848831177,
+     "abs_dev": 0.00031118488311765446,
+     "within_band": true
+    },
+    "sens3_governing_matches": {
+     "printed": "plate_local_bending",
+     "fresh": "plate_local_bending",
+     "within_band": true
+    },
+    "sens4_grillage_MPa": {
+     "printed": 6.792,
+     "fresh_raw": 7044493.515403192,
+     "fresh_converted": 7.044493515403191,
+     "abs_dev": 0.25249351540319154,
+     "within_band": false
+    },
+    "sens4_panel_MPa": {
+     "printed": 2.247,
+     "fresh_raw": 2247419.9533462524,
+     "fresh_converted": 2.2474199533462524,
+     "abs_dev": 0.0004199533462525551,
+     "within_band": true
+    },
+    "sens4_ultimate_MPa": {
+     "printed": 2.247,
+     "fresh_raw": 2247419.9533462524,
+     "fresh_converted": 2.2474199533462524,
+     "abs_dev": 0.0004199533462525551,
+     "within_band": true
+    },
+    "sens4_governing_matches": {
+     "printed": "plate_local_bending",
+     "fresh": "plate_local_bending",
+     "within_band": true
+    },
+    "sens5_grillage_MPa": {
+     "printed": 6.792,
+     "fresh_raw": 7044493.515403192,
+     "fresh_converted": 7.044493515403191,
+     "abs_dev": 0.25249351540319154,
+     "within_band": false
+    },
+    "sens5_panel_MPa": {
+     "printed": 2.165,
+     "fresh_raw": 2164835.3338241577,
+     "fresh_converted": 2.1648353338241577,
+     "abs_dev": 0.00016466617584232068,
+     "within_band": true
+    },
+    "sens5_ultimate_MPa": {
+     "printed": 2.165,
+     "fresh_raw": 2164835.3338241577,
+     "fresh_converted": 2.1648353338241577,
+     "abs_dev": 0.00016466617584232068,
+     "within_band": true
+    },
+    "sens5_governing_matches": {
+     "printed": "plate_local_bending",
+     "fresh": "plate_local_bending",
+     "within_band": true
+    },
+    "sens6_grillage_MPa": {
+     "printed": 4.959,
+     "fresh_raw": 5144210.524910807,
+     "fresh_converted": 5.1442105249108065,
+     "abs_dev": 0.18521052491080692,
+     "within_band": false
+    },
+    "sens6_panel_MPa": {
+     "printed": 2.232,
+     "fresh_raw": 2232260.1079940796,
+     "fresh_converted": 2.2322601079940796,
+     "abs_dev": 0.0002601079940793838,
+     "within_band": true
+    },
+    "sens6_ultimate_MPa": {
+     "printed": 2.232,
+     "fresh_raw": 2232260.1079940796,
+     "fresh_converted": 2.2322601079940796,
+     "abs_dev": 0.0002601079940793838,
+     "within_band": true
+    },
+    "sens6_governing_matches": {
+     "printed": "plate_local_bending",
+     "fresh": "plate_local_bending",
+     "within_band": true
+    },
+    "sens7_grillage_MPa": {
+     "printed": 4.959,
+     "fresh_raw": 5144210.524910807,
+     "fresh_converted": 5.1442105249108065,
+     "abs_dev": 0.18521052491080692,
+     "within_band": false
+    },
+    "sens7_panel_MPa": {
+     "printed": 2.206,
+     "fresh_raw": 2205867.1712875366,
+     "fresh_converted": 2.2058671712875366,
+     "abs_dev": 0.00013282871246333983,
+     "within_band": true
+    },
+    "sens7_ultimate_MPa": {
+     "printed": 2.206,
+     "fresh_raw": 2205867.1712875366,
+     "fresh_converted": 2.2058671712875366,
+     "abs_dev": 0.00013282871246333983,
+     "within_band": true
+    },
+    "sens7_governing_matches": {
+     "printed": "plate_local_bending",
+     "fresh": "plate_local_bending",
+     "within_band": true
+    },
+    "sens8_grillage_MPa": {
+     "printed": 4.959,
+     "fresh_raw": 5144210.524910807,
+     "fresh_converted": 5.1442105249108065,
+     "abs_dev": 0.18521052491080692,
+     "within_band": false
+    },
+    "sens8_panel_MPa": {
+     "printed": 2.125,
+     "fresh_raw": 2124809.6227645874,
+     "fresh_converted": 2.1248096227645874,
+     "abs_dev": 0.00019037723541259766,
+     "within_band": true
+    },
+    "sens8_ultimate_MPa": {
+     "printed": 2.125,
+     "fresh_raw": 2124809.6227645874,
+     "fresh_converted": 2.1248096227645874,
+     "abs_dev": 0.00019037723541259766,
+     "within_band": true
+    },
+    "sens8_governing_matches": {
+     "printed": "plate_local_bending",
+     "fresh": "plate_local_bending",
+     "within_band": true
+    }
+   },
+   "gates": {
+    "V1_ss_uniform": {
+     "got": {
+      "printed": 375722.0,
+      "fresh_raw": 397793.36646096164,
+      "rel_dev": 0.0587438756872412,
+      "within_band": false
+     },
+     "reference": {
+      "printed": 376700.0,
+      "fresh_raw": 398829.28668610303,
+      "rel_dev": 0.058745119952490134,
+      "within_band": false
+     }
+    },
+    "V2_ss_central_patch": {
+     "got": {
+      "printed": 517283.0,
+      "fresh_raw": 547671.0919030469,
+      "rel_dev": 0.05874558395123547,
+      "within_band": false
+     },
+     "reference": {
+      "printed": 519140.0,
+      "fresh_raw": 549636.6107142858,
+      "rel_dev": 0.05874448263336624,
+      "within_band": false
+     }
+    },
+    "V3_clamped_uniform": {
+     "got": {
+      "printed": 751443.0,
+      "fresh_raw": 795586.7329218801,
+      "rel_dev": 0.0587452846348693,
+      "within_band": false
+     },
+     "reference": {
+      "printed": 753400.0,
+      "fresh_raw": 797658.5733722061,
+      "rel_dev": 0.058745119952490134,
+      "within_band": false
+     }
+    },
+    "V4_two_span_uniform": {
+     "got": {
+      "printed": 548650.0,
+      "fresh_raw": 580880.6497380881,
+      "rel_dev": 0.058745374534016466,
+      "within_band": false
+     },
+     "reference": {
+      "printed": 548892.0,
+      "fresh_raw": 581136.8581661144,
+      "rel_dev": 0.05874536004553615,
+      "within_band": false
+     }
+    },
+    "V5a_elastic_midspan_moment": {
+     "got": {
+      "printed": 0.551609,
+      "fresh_raw": 0.5516088867163277,
+      "rel_dev": 2.0536951415160805e-07,
+      "within_band": true
+     },
+     "reference": {
+      "printed": 0.55125,
+      "fresh_raw": 0.55125,
+      "rel_dev": 0.0,
+      "within_band": true
+     }
+    },
+    "V5b_elastic_midspan_deflection": {
+     "got": {
+      "printed": 1.43862e-08,
+      "fresh_raw": 1.3196522552972146e-08,
+      "rel_dev": 0.08269573946058403,
+      "within_band": false
+     },
+     "reference": {
+      "printed": 1.43862e-08,
+      "fresh_raw": 1.3196522553027309e-08,
+      "rel_dev": 0.0826957394567496,
+      "within_band": false
+     }
+    },
+    "V6_axial_reduction_15": {
+     "got": {
+      "printed": 0.9775,
+      "fresh_raw": 0.9775,
+      "rel_dev": 0.0,
+      "within_band": true
+     },
+     "reference": {
+      "printed": 0.9775,
+      "fresh_raw": 0.9775,
+      "rel_dev": 0.0,
+      "within_band": true
+     }
+    },
+    "V6_collapse_scales_15": {
+     "got": {
+      "printed": 0.974961,
+      "fresh_raw": 0.9749610389610814,
+      "rel_dev": 3.9961682028477415e-08,
+      "within_band": true
+     },
+     "reference": {
+      "printed": 0.9775,
+      "fresh_raw": 0.9775,
+      "rel_dev": 0.0,
+      "within_band": true
+     }
+    },
+    "V6_axial_reduction_30": {
+     "got": {
+      "printed": 0.91,
+      "fresh_raw": 0.91,
+      "rel_dev": 0.0,
+      "within_band": true
+     },
+     "reference": {
+      "printed": 0.91,
+      "fresh_raw": 0.91,
+      "rel_dev": 0.0,
+      "within_band": true
+     }
+    },
+    "V6_collapse_scales_30": {
+     "got": {
+      "printed": 0.907636,
+      "fresh_raw": 0.9076363636364032,
+      "rel_dev": 4.006412297563469e-07,
+      "within_band": true
+     },
+     "reference": {
+      "printed": 0.91,
+      "fresh_raw": 0.91,
+      "rel_dev": 0.0,
+      "within_band": true
+     }
+    },
+    "V6_axial_reduction_45": {
+     "got": {
+      "printed": 0.7975,
+      "fresh_raw": 0.7975,
+      "rel_dev": 0.0,
+      "within_band": true
+     },
+     "reference": {
+      "printed": 0.7975,
+      "fresh_raw": 0.7975,
+      "rel_dev": 0.0,
+      "within_band": true
+     }
+    },
+    "V6_collapse_scales_45": {
+     "got": {
+      "printed": 0.795429,
+      "fresh_raw": 0.7954285714286061,
+      "rel_dev": 5.387927695984603e-07,
+      "within_band": true
+     },
+     "reference": {
+      "printed": 0.7975,
+      "fresh_raw": 0.7975,
+      "rel_dev": 0.0,
+      "within_band": true
+     }
+    },
+    "V7_mesh_convergence": {
+     "got": {
+      "printed": 0.000650618,
+      "fresh_raw": 0.0006506180827899888,
+      "rel_dev": 1.272482297319717e-07,
+      "within_band": true
+     },
+     "reference": {
+      "printed": 0.002,
+      "fresh_raw": 0.002,
+      "rel_dev": 0.0,
+      "within_band": true
+     }
+    },
+    "V9a_load_share_positive": {
+     "got": {
+      "printed": 1.0,
+      "fresh_raw": 1.0,
+      "rel_dev": 0.0,
+      "within_band": true
+     },
+     "reference": {
+      "printed": 1.0,
+      "fresh_raw": 1.0,
+      "rel_dev": 0.0,
+      "within_band": true
+     }
+    },
+    "V9b_system_share_partition": {
+     "got": {
+      "printed": 1.0,
+      "fresh_raw": 1.0,
+      "rel_dev": 0.0,
+      "within_band": true
+     },
+     "reference": {
+      "printed": 1.0,
+      "fresh_raw": 1.0,
+      "rel_dev": 0.0,
+      "within_band": true
+     }
+    },
+    "V9d_modal_share_partition": {
+     "got": {
+      "printed": 1.0,
+      "fresh_raw": 1.0000000000000004,
+      "rel_dev": 4.440892098500626e-16,
+      "within_band": true
+     },
+     "reference": {
+      "printed": 1.0,
+      "fresh_raw": 1.0,
+      "rel_dev": 0.0,
+      "within_band": true
+     }
+    },
+    "V9c_load_share_terms_convergence": {
+     "got": {
+      "printed": 0.167334,
+      "fresh_raw": 0.1679827657706413,
+      "rel_dev": 0.003877070832235507,
+      "within_band": false
+     },
+     "reference": {
+      "printed": 0.167334,
+      "fresh_raw": 0.16798275283222455,
+      "rel_dev": 0.0038769935113278932,
+      "within_band": false
+     }
+    },
+    "V10_frame_vs_closed_form": {
+     "got": {
+      "printed": 1363660.0,
+      "fresh_raw": 1402016.3002917701,
+      "rel_dev": 0.02812746600455402,
+      "within_band": false
+     },
+     "reference": {
+      "printed": 1378810.0,
+      "fresh_raw": 1417594.259183674,
+      "rel_dev": 0.028128791627326382,
+      "within_band": false
+     }
+    },
+    "V7b_case_study_mesh": {
+     "got": {
+      "printed": 6938250.0,
+      "fresh_raw": 7195355.343164103,
+      "rel_dev": 0.03705622356705266,
+      "within_band": false
+     },
+     "reference": {
+      "printed": 6792240.0,
+      "fresh_raw": 7044493.515403192,
+      "rel_dev": 0.037138486773611,
+      "within_band": false
+     }
+    },
+    "V8a_axial_monotone": {
+     "got": {
+      "printed": 1.0,
+      "fresh_raw": 1.0,
+      "rel_dev": 0.0,
+      "within_band": true
+     },
+     "reference": {
+      "printed": 1.0,
+      "fresh_raw": 1.0,
+      "rel_dev": 0.0,
+      "within_band": true
+     }
+    },
+    "V8b_patch_monotone": {
+     "got": {
+      "printed": 1.0,
+      "fresh_raw": 1.0,
+      "rel_dev": 0.0,
+      "within_band": true
+     },
+     "reference": {
+      "printed": 1.0,
+      "fresh_raw": 1.0,
+      "rel_dev": 0.0,
+      "within_band": true
+     }
+    }
+   },
+   "all_cells_within_band": false,
+   "all_gates_within_band": false
+  }
+ },
+ "diagnostic_plate_mid_pinned": {
+  "wall_seconds": 54.194257497787476,
+  "n_failed_gates": 0,
+  "comparison": {
+   "cells": {
+    "case_panel_MPa": {
+     "printed": 2.165,
+     "fresh_raw": 2164835.3338241577,
+     "fresh_converted": 2.1648353338241577,
+     "abs_dev": 0.00016466617584232068,
+     "within_band": true
+    },
+    "case_grillage_MPa": {
+     "printed": 6.938,
+     "fresh_raw": 6938251.762643388,
+     "fresh_converted": 6.938251762643388,
+     "abs_dev": 0.00025176264338799825,
+     "within_band": true
+    },
+    "case_ultimate_MPa": {
+     "printed": 2.165,
+     "fresh_raw": 2164835.3338241577,
+     "fresh_converted": 2.1648353338241577,
+     "abs_dev": 0.00016466617584232068,
+     "within_band": true
+    },
+    "case_margin": {
+     "printed": 0.541,
+     "fresh_raw": 0.5412088334560394,
+     "fresh_converted": 0.5412088334560394,
+     "abs_dev": 0.0002088334560393923,
+     "within_band": true
+    },
+    "case_governing_matches": {
+     "printed": "plate_local_bending (transverse_frame)",
+     "fresh": "plate_local_bending (transverse_frame)",
+     "within_band": true
+    },
+    "longitudinal_stiffener_p_ult_MPa": {
+     "printed": 118.26,
+     "fresh_raw": 118259543.33806106,
+     "fresh_converted": 118.25954333806106,
+     "abs_dev": 0.00045666193894078333,
+     "within_band": true
+    },
+    "longitudinal_stiffener_first_hinge_MPa": {
+     "printed": 64.373,
+     "fresh_raw": 64372881.22566055,
+     "fresh_converted": 64.37288122566055,
+     "abs_dev": 0.00011877433945528537,
+     "within_band": true
+    },
+    "longitudinal_stiffener_reserve": {
+     "printed": 1.837,
+     "fresh_raw": 1.837101914445924,
+     "fresh_converted": 1.837101914445924,
+     "abs_dev": 0.00010191444592400067,
+     "within_band": true
+    },
+    "longitudinal_stiffener_hinge_count": {
+     "printed": 4,
+     "fresh": 4,
+     "within_band": true
+    },
+    "transverse_frame_p_ult_MPa": {
+     "printed": 6.938,
+     "fresh_raw": 6938251.762643388,
+     "fresh_converted": 6.938251762643388,
+     "abs_dev": 0.00025176264338799825,
+     "within_band": true
+    },
+    "transverse_frame_first_hinge_MPa": {
+     "printed": 6.938,
+     "fresh_raw": 6938251.762643388,
+     "fresh_converted": 6.938251762643388,
+     "abs_dev": 0.00025176264338799825,
+     "within_band": true
+    },
+    "transverse_frame_reserve": {
+     "printed": 1.0,
+     "fresh_raw": 1.0,
+     "fresh_converted": 1.0,
+     "abs_dev": 0.0,
+     "within_band": true
+    },
+    "transverse_frame_hinge_count": {
+     "printed": 1,
+     "fresh": 1,
+     "within_band": true
+    },
+    "sens0_grillage_MPa": {
+     "printed": 10.462,
+     "fresh_raw": 10461635.758828308,
+     "fresh_converted": 10.461635758828308,
+     "abs_dev": 0.0003642411716917593,
+     "within_band": true
+    },
+    "sens0_panel_MPa": {
+     "printed": 2.447,
+     "fresh_raw": 2447272.539138794,
+     "fresh_converted": 2.447272539138794,
+     "abs_dev": 0.00027253913879388136,
+     "within_band": true
+    },
+    "sens0_ultimate_MPa": {
+     "printed": 2.447,
+     "fresh_raw": 2447272.539138794,
+     "fresh_converted": 2.447272539138794,
+     "abs_dev": 0.00027253913879388136,
+     "within_band": true
+    },
+    "sens0_governing_matches": {
+     "printed": "plate_local_bending",
+     "fresh": "plate_local_bending",
+     "within_band": true
+    },
+    "sens1_grillage_MPa": {
+     "printed": 10.462,
+     "fresh_raw": 10461635.758828308,
+     "fresh_converted": 10.461635758828308,
+     "abs_dev": 0.0003642411716917593,
+     "within_band": true
+    },
+    "sens1_panel_MPa": {
+     "printed": 2.418,
+     "fresh_raw": 2418338.0603790283,
+     "fresh_converted": 2.4183380603790283,
+     "abs_dev": 0.0003380603790281711,
+     "within_band": true
+    },
+    "sens1_ultimate_MPa": {
+     "printed": 2.418,
+     "fresh_raw": 2418338.0603790283,
+     "fresh_converted": 2.4183380603790283,
+     "abs_dev": 0.0003380603790281711,
+     "within_band": true
+    },
+    "sens1_governing_matches": {
+     "printed": "plate_local_bending",
+     "fresh": "plate_local_bending",
+     "within_band": true
+    },
+    "sens2_grillage_MPa": {
+     "printed": 10.462,
+     "fresh_raw": 10461635.758828308,
+     "fresh_converted": 10.461635758828308,
+     "abs_dev": 0.0003642411716917593,
+     "within_band": true
+    },
+    "sens2_panel_MPa": {
+     "printed": 2.33,
+     "fresh_raw": 2329472.8994369507,
+     "fresh_converted": 2.3294728994369507,
+     "abs_dev": 0.0005271005630493875,
+     "within_band": true
+    },
+    "sens2_ultimate_MPa": {
+     "printed": 2.33,
+     "fresh_raw": 2329472.8994369507,
+     "fresh_converted": 2.3294728994369507,
+     "abs_dev": 0.0005271005630493875,
+     "within_band": true
+    },
+    "sens2_governing_matches": {
+     "printed": "plate_local_bending",
+     "fresh": "plate_local_bending",
+     "within_band": true
+    },
+    "sens3_grillage_MPa": {
+     "printed": 6.792,
+     "fresh_raw": 6792246.646307237,
+     "fresh_converted": 6.7922466463072375,
+     "abs_dev": 0.00024664630723769676,
+     "within_band": true
+    },
+    "sens3_panel_MPa": {
+     "printed": 2.274,
+     "fresh_raw": 2274311.1848831177,
+     "fresh_converted": 2.2743111848831177,
+     "abs_dev": 0.00031118488311765446,
+     "within_band": true
+    },
+    "sens3_ultimate_MPa": {
+     "printed": 2.274,
+     "fresh_raw": 2274311.1848831177,
+     "fresh_converted": 2.2743111848831177,
+     "abs_dev": 0.00031118488311765446,
+     "within_band": true
+    },
+    "sens3_governing_matches": {
+     "printed": "plate_local_bending",
+     "fresh": "plate_local_bending",
+     "within_band": true
+    },
+    "sens4_grillage_MPa": {
+     "printed": 6.792,
+     "fresh_raw": 6792246.646307237,
+     "fresh_converted": 6.7922466463072375,
+     "abs_dev": 0.00024664630723769676,
+     "within_band": true
+    },
+    "sens4_panel_MPa": {
+     "printed": 2.247,
+     "fresh_raw": 2247419.9533462524,
+     "fresh_converted": 2.2474199533462524,
+     "abs_dev": 0.0004199533462525551,
+     "within_band": true
+    },
+    "sens4_ultimate_MPa": {
+     "printed": 2.247,
+     "fresh_raw": 2247419.9533462524,
+     "fresh_converted": 2.2474199533462524,
+     "abs_dev": 0.0004199533462525551,
+     "within_band": true
+    },
+    "sens4_governing_matches": {
+     "printed": "plate_local_bending",
+     "fresh": "plate_local_bending",
+     "within_band": true
+    },
+    "sens5_grillage_MPa": {
+     "printed": 6.792,
+     "fresh_raw": 6792246.646307237,
+     "fresh_converted": 6.7922466463072375,
+     "abs_dev": 0.00024664630723769676,
+     "within_band": true
+    },
+    "sens5_panel_MPa": {
+     "printed": 2.165,
+     "fresh_raw": 2164835.3338241577,
+     "fresh_converted": 2.1648353338241577,
+     "abs_dev": 0.00016466617584232068,
+     "within_band": true
+    },
+    "sens5_ultimate_MPa": {
+     "printed": 2.165,
+     "fresh_raw": 2164835.3338241577,
+     "fresh_converted": 2.1648353338241577,
+     "abs_dev": 0.00016466617584232068,
+     "within_band": true
+    },
+    "sens5_governing_matches": {
+     "printed": "plate_local_bending",
+     "fresh": "plate_local_bending",
+     "within_band": true
+    },
+    "sens6_grillage_MPa": {
+     "printed": 4.959,
+     "fresh_raw": 4958823.5593051715,
+     "fresh_converted": 4.958823559305172,
+     "abs_dev": 0.00017644069482791735,
+     "within_band": true
+    },
+    "sens6_panel_MPa": {
+     "printed": 2.232,
+     "fresh_raw": 2232260.1079940796,
+     "fresh_converted": 2.2322601079940796,
+     "abs_dev": 0.0002601079940793838,
+     "within_band": true
+    },
+    "sens6_ultimate_MPa": {
+     "printed": 2.232,
+     "fresh_raw": 2232260.1079940796,
+     "fresh_converted": 2.2322601079940796,
+     "abs_dev": 0.0002601079940793838,
+     "within_band": true
+    },
+    "sens6_governing_matches": {
+     "printed": "plate_local_bending",
+     "fresh": "plate_local_bending",
+     "within_band": true
+    },
+    "sens7_grillage_MPa": {
+     "printed": 4.959,
+     "fresh_raw": 4958823.5593051715,
+     "fresh_converted": 4.958823559305172,
+     "abs_dev": 0.00017644069482791735,
+     "within_band": true
+    },
+    "sens7_panel_MPa": {
+     "printed": 2.206,
+     "fresh_raw": 2205867.1712875366,
+     "fresh_converted": 2.2058671712875366,
+     "abs_dev": 0.00013282871246333983,
+     "within_band": true
+    },
+    "sens7_ultimate_MPa": {
+     "printed": 2.206,
+     "fresh_raw": 2205867.1712875366,
+     "fresh_converted": 2.2058671712875366,
+     "abs_dev": 0.00013282871246333983,
+     "within_band": true
+    },
+    "sens7_governing_matches": {
+     "printed": "plate_local_bending",
+     "fresh": "plate_local_bending",
+     "within_band": true
+    },
+    "sens8_grillage_MPa": {
+     "printed": 4.959,
+     "fresh_raw": 4958823.5593051715,
+     "fresh_converted": 4.958823559305172,
+     "abs_dev": 0.00017644069482791735,
+     "within_band": true
+    },
+    "sens8_panel_MPa": {
+     "printed": 2.125,
+     "fresh_raw": 2124809.6227645874,
+     "fresh_converted": 2.1248096227645874,
+     "abs_dev": 0.00019037723541259766,
+     "within_band": true
+    },
+    "sens8_ultimate_MPa": {
+     "printed": 2.125,
+     "fresh_raw": 2124809.6227645874,
+     "fresh_converted": 2.1248096227645874,
+     "abs_dev": 0.00019037723541259766,
+     "within_band": true
+    },
+    "sens8_governing_matches": {
+     "printed": "plate_local_bending",
+     "fresh": "plate_local_bending",
+     "within_band": true
+    }
+   },
+   "gates": {
+    "V1_ss_uniform": {
+     "got": {
+      "printed": 375722.0,
+      "fresh_raw": 375721.7268113285,
+      "rel_dev": 7.271032079692246e-07,
+      "within_band": true
+     },
+     "reference": {
+      "printed": 376700.0,
+      "fresh_raw": 376700.1688082641,
+      "rel_dev": 4.4812387596437067e-07,
+      "within_band": true
+     }
+    },
+    "V2_ss_central_patch": {
+     "got": {
+      "printed": 517283.0,
+      "fresh_raw": 517283.45850797865,
+      "rel_dev": 8.863774348826715e-07,
+      "within_band": true
+     },
+     "reference": {
+      "printed": 519140.0,
+      "fresh_raw": 519139.9201388889,
+      "rel_dev": 1.5383347675780356e-07,
+      "within_band": true
+     }
+    },
+    "V3_clamped_uniform": {
+     "got": {
+      "printed": 751443.0,
+      "fresh_raw": 751443.4536226736,
+      "rel_dev": 6.036687727986887e-07,
+      "within_band": true
+     },
+     "reference": {
+      "printed": 753400.0,
+      "fresh_raw": 753400.3376165282,
+      "rel_dev": 4.4812387596437067e-07,
+      "within_band": true
+     }
+    },
+    "V4_two_span_uniform": {
+     "got": {
+      "printed": 548650.0,
+      "fresh_raw": 548650.3777893098,
+      "rel_dev": 6.885798046667362e-07,
+      "within_band": true
+     },
+     "reference": {
+      "printed": 548892.0,
+      "fresh_raw": 548892.3704446388,
+      "rel_dev": 6.748953141437751e-07,
+      "within_band": true
+     }
+    },
+    "V5a_elastic_midspan_moment": {
+     "got": {
+      "printed": 0.551609,
+      "fresh_raw": 0.5516088867196388,
+      "rel_dev": 2.0536351147734305e-07,
+      "within_band": true
+     },
+     "reference": {
+      "printed": 0.55125,
+      "fresh_raw": 0.55125,
+      "rel_dev": 0.0,
+      "within_band": true
+     }
+    },
+    "V5b_elastic_midspan_deflection": {
+     "got": {
+      "printed": 1.43862e-08,
+      "fresh_raw": 1.4386243558486489e-08,
+      "rel_dev": 3.027796533420459e-06,
+      "within_band": true
+     },
+     "reference": {
+      "printed": 1.43862e-08,
+      "fresh_raw": 1.4386243558464855e-08,
+      "rel_dev": 3.0277950296125223e-06,
+      "within_band": true
+     }
+    },
+    "V6_axial_reduction_15": {
+     "got": {
+      "printed": 0.9775,
+      "fresh_raw": 0.9775000000000001,
+      "rel_dev": 1.1357780303070656e-16,
+      "within_band": true
+     },
+     "reference": {
+      "printed": 0.9775,
+      "fresh_raw": 0.9775,
+      "rel_dev": 0.0,
+      "within_band": true
+     }
+    },
+    "V6_collapse_scales_15": {
+     "got": {
+      "printed": 0.974961,
+      "fresh_raw": 0.9749610389609588,
+      "rel_dev": 3.996155619816808e-08,
+      "within_band": true
+     },
+     "reference": {
+      "printed": 0.9775,
+      "fresh_raw": 0.9775,
+      "rel_dev": 0.0,
+      "within_band": true
+     }
+    },
+    "V6_axial_reduction_30": {
+     "got": {
+      "printed": 0.91,
+      "fresh_raw": 0.91,
+      "rel_dev": 0.0,
+      "within_band": true
+     },
+     "reference": {
+      "printed": 0.91,
+      "fresh_raw": 0.91,
+      "rel_dev": 0.0,
+      "within_band": true
+     }
+    },
+    "V6_collapse_scales_30": {
+     "got": {
+      "printed": 0.907636,
+      "fresh_raw": 0.9076363636362887,
+      "rel_dev": 4.0064110364412366e-07,
+      "within_band": true
+     },
+     "reference": {
+      "printed": 0.91,
+      "fresh_raw": 0.91,
+      "rel_dev": 0.0,
+      "within_band": true
+     }
+    },
+    "V6_axial_reduction_45": {
+     "got": {
+      "printed": 0.7975,
+      "fresh_raw": 0.7975,
+      "rel_dev": 0.0,
+      "within_band": true
+     },
+     "reference": {
+      "printed": 0.7975,
+      "fresh_raw": 0.7975,
+      "rel_dev": 0.0,
+      "within_band": true
+     }
+    },
+    "V6_collapse_scales_45": {
+     "got": {
+      "printed": 0.795429,
+      "fresh_raw": 0.7954285714285058,
+      "rel_dev": 5.38792895774601e-07,
+      "within_band": true
+     },
+     "reference": {
+      "printed": 0.7975,
+      "fresh_raw": 0.7975,
+      "rel_dev": 0.0,
+      "within_band": true
+     }
+    },
+    "V7_mesh_convergence": {
+     "got": {
+      "printed": 0.000650618,
+      "fresh_raw": 0.0006506180887926316,
+      "rel_dev": 1.3647429299373334e-07,
+      "within_band": true
+     },
+     "reference": {
+      "printed": 0.002,
+      "fresh_raw": 0.002,
+      "rel_dev": 0.0,
+      "within_band": true
+     }
+    },
+    "V9a_load_share_positive": {
+     "got": {
+      "printed": 1.0,
+      "fresh_raw": 1.0,
+      "rel_dev": 0.0,
+      "within_band": true
+     },
+     "reference": {
+      "printed": 1.0,
+      "fresh_raw": 1.0,
+      "rel_dev": 0.0,
+      "within_band": true
+     }
+    },
+    "V9b_system_share_partition": {
+     "got": {
+      "printed": 1.0,
+      "fresh_raw": 0.9999999999999999,
+      "rel_dev": 1.1102230246251565e-16,
+      "within_band": true
+     },
+     "reference": {
+      "printed": 1.0,
+      "fresh_raw": 1.0,
+      "rel_dev": 0.0,
+      "within_band": true
+     }
+    },
+    "V9d_modal_share_partition": {
+     "got": {
+      "printed": 1.0,
+      "fresh_raw": 1.0,
+      "rel_dev": 0.0,
+      "within_band": true
+     },
+     "reference": {
+      "printed": 1.0,
+      "fresh_raw": 1.0,
+      "rel_dev": 0.0,
+      "within_band": true
+     }
+    },
+    "V9c_load_share_terms_convergence": {
+     "got": {
+      "printed": 0.167334,
+      "fresh_raw": 0.167334465537347,
+      "rel_dev": 2.782084615066383e-06,
+      "within_band": true
+     },
+     "reference": {
+      "printed": 0.167334,
+      "fresh_raw": 0.16733445213916467,
+      "rel_dev": 2.7020161154571795e-06,
+      "within_band": true
+     }
+    },
+    "V10_frame_vs_closed_form": {
+     "got": {
+      "printed": 1363660.0,
+      "fresh_raw": 1363657.2186552535,
+      "rel_dev": 2.039617460710378e-06,
+      "within_band": true
+     },
+     "reference": {
+      "printed": 1378810.0,
+      "fresh_raw": 1378808.9655288665,
+      "rel_dev": 7.502637299490317e-07,
+      "within_band": true
+     }
+    },
+    "V7b_case_study_mesh": {
+     "got": {
+      "printed": 6938250.0,
+      "fresh_raw": 6938251.762643388,
+      "rel_dev": 2.5404725796002956e-07,
+      "within_band": true
+     },
+     "reference": {
+      "printed": 6792240.0,
+      "fresh_raw": 6792246.646307237,
+      "rel_dev": 9.78514781198295e-07,
+      "within_band": true
+     }
+    },
+    "V8a_axial_monotone": {
+     "got": {
+      "printed": 1.0,
+      "fresh_raw": 1.0,
+      "rel_dev": 0.0,
+      "within_band": true
+     },
+     "reference": {
+      "printed": 1.0,
+      "fresh_raw": 1.0,
+      "rel_dev": 0.0,
+      "within_band": true
+     }
+    },
+    "V8b_patch_monotone": {
+     "got": {
+      "printed": 1.0,
+      "fresh_raw": 1.0,
+      "rel_dev": 0.0,
+      "within_band": true
+     },
+     "reference": {
+      "printed": 1.0,
+      "fresh_raw": 1.0,
+      "rel_dev": 0.0,
+      "within_band": true
+     }
+    }
+   },
+   "all_cells_within_band": true,
+   "all_gates_within_band": true
+  }
+ }
+}
