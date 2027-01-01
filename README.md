@@ -11,6 +11,16 @@ analytical or recognized benchmark evidence.
 **System-wide overview:** [Tensor Ecosystem System Overview](https://github.com/cxs503/TensorPhysics/blob/main/docs/SYSTEM_OVERVIEW.md) — architecture, repository boundaries, shared contracts, end-to-end workflow and icebreaker application roadmap.
 
 
+## Ship–ice–water coupling · Ice bending and hull stress
+
+**TensorFEM computes how the cracked ice sheet bends and where the hull carries the load.** In this TensorShip run, MT Uikku enters 0.55 m landfast ice at an initial 2 m/s. TensorDEM supplies contact loads and updates broken bonds. TensorFVM supplies water pressure. Structural deflections in turn change contact gaps and displaced volume.
+
+![MT Uikku icebreaking simulation with synchronized ice bending, hull membrane stress, broken bonds and water elevation](https://raw.githubusercontent.com/cxs503/TensorDEM/e44d958d65d1a7929961a0b7bf1ea9ab7fef13d0/docs/media/tensorship-ice.gif)
+
+Watch the hull stress map as the bow loads the ice. The peak hull membrane stress in the full time history was **23.09 MPa at 7.845 s**. The 20 s replay samples a 10 s CPU simulation and slows down contact and floe rotation. This research case is sensitive to time step and boundary conditions and has no full-scale calibration.
+
+[Cracked sheet](web/cpu/sheet.mjs) · [Hull shell](web/cpu/shell.mjs) · [Shell verification tests](web/cpu/shell.test.mjs)
+
 ## Role as a programmable scientific instrument
 
 Within the Agent-first science factory, TensorFEM is the **specialist finite-element instrument** for structural mechanics and body-fitted flow research. It owns discretization, mechanics kernels, and solver-specific verification. TensorPhysics coordinates research workflows and coupling; TensorPlatform manages governed artifacts, datasets, lineage, and research records.
