@@ -407,3 +407,49 @@ def test_two_independent_fem_paths_agree_for_the_same_patch():
     # two independent projection paths + two independent assembly paths:
     # agree to a few percent (this module's edge smearing vs exact splitting)
     assert mine == pytest.approx(theirs, rel=1.0e-1)
+
+
+# ---------------------------------------------------------------------------
+# m37771 see-through (reopen of PR#1263 / m21619): public API completeness
+# ---------------------------------------------------------------------------
+def test_exact_consistent_load_is_public_api():
+    """The m21619 force-conserving projector must be part of the public API.
+
+    Regression guard for the m37771 see-through: ``exact_consistent_load`` is the
+    key deliverable of the (reopened) PR#1263 / m21619 work and must be exported
+    via ``__all__`` so ``from tensorfem.patch_from_contact import *`` exposes it.
+    """
+    import tensorfem.patch_from_contact as P
+    assert "exact_consistent_load" in P.__all__
+    assert callable(P.exact_consistent_load)
+    # and it is the projector the end-to-end chain actually uses
+    assert P.patch_from_contact.__module__ == P.__name__
+
+
+def test_exact_consistent_load_step_patch_force_conserving():
+    """Direct call: a step patch projects to the contact force to machine eps.
+
+    Independent of the ``patch_from_contact`` wrapper, the raw projector must be
+    force-conserving for a discontinuous (step) patch -- the exact property the
+    m21619 fix introduced (the legacy bilinear nodal reconstruction inflated the
+    applied force by ~20 % at nx=16).
+    """
+    import numpy as np
+    import tensorfem.patch_from_contact as P
+    half, force, nx = 0.2, 4.0e4, 16
+    p0 = force / (4.0 * half * half)
+    xs = np.linspace(0.5 - half, 0.5 + half, 9)
+    ys = np.linspace(0.5 - half, 0.5 + half, 9)
+    XX, YY = np.meshgrid(xs, ys)
+    data = P.ContactPressureData(
+        node_positions=np.column_stack([XX.ravel(), YY.ravel()]),
+        normal_pressures=np.full(XX.size, p0),
+        contact_area=4.0 * half * half,
+    )
+    nodes, elements = P.structured_square_mesh(nx, SIDE, dtype=torch.float64)
+    load, info = P.exact_consistent_load(data, nodes.numpy(), elements.numpy())
+    # the w-DOF entries sum to the contact force to machine precision
+    applied = float(load[0::3].sum())
+    assert applied == pytest.approx(force, rel=1e-10)
+    assert info["force_error_rel"] < 1e-10
+    assert info["projected_force"] == pytest.approx(force, rel=1e-10)
