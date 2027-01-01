@@ -1,12 +1,12 @@
 // Shared transverse plate. Reference coordinates, SI, positive w down.
 // P1 triangles and linearized changes of dihedral as in shell.mjs.
 // A link bounds up to two triangles. Its damage is imposed by the caller.
-export const version='tensorfem.cracked-sheet-cpu/1';
-export function sheet({nodes,links,faces,ligaments=null,incremental=true,E,h,nu=.3,density,water,gravity=9.80665,dt,alpha=0}){
+export const version='tensorfem.cracked-sheet-cpu/2';
+export function sheet({nodes,links,faces,ligaments=null,incremental=true,skyline=true,E,h,nu=.3,density,water,gravity=9.80665,dt,alpha=0}){
   if(![E,h,nu,density,water,gravity,dt,alpha].every(Number.isFinite)||
      Math.min(E,h,density,gravity,dt)<=0||water<=density||nu<=-1||nu>=.5||alpha<0||
      !nodes.length||!faces.length)throw RangeError('sheet inputs');
-  if(typeof incremental!=='boolean')throw RangeError('sheet refactor');
+  if(typeof incremental!=='boolean'||typeof skyline!=='boolean')throw RangeError('sheet refactor');
   const N=nodes.length,vec=()=>new Float64Array(N);
   const D=E*h**3/(12*(1-nu*nu)),draft=h*density/water,free=h-draft;
   const mass=vec(),bed=vec(),fixed=new Uint8Array(N),inactive=new Uint8Array(N);
@@ -57,17 +57,71 @@ export function sheet({nodes,links,faces,ligaments=null,incremental=true,E,h,nu=
     for(const e of hinges)for(const k of e.deps)support[k]++;
     for(const [i,j] of links)bw=Math.max(bw,1+Math.abs(rank[i]-rank[j]));
   }
+  // One stencil can depend on up to five candidate cuts. A previously
+  // accepted cut in this same sweep consumes the whole stencil once.
+  const incident=links.map(()=>[]),slips=new Array(links.length);
+  for(const e of hinges)for(const id of e.deps)incident[id].push(e);
+  function cutEnergy(id,isCut=()=>false){
+    if(open||!Number.isInteger(id)||id<0||id>=links.length||typeof isCut!=='function')
+      throw RangeError('invalid sheet cut');
+    if(isCut(id))return 0;
+    let released=0;
+    for(const e of incident[id])if(e.scale&&!e.off&&!e.deps.some(isCut))
+      released+=.5*e.k*e.scale*angle(e)**2;
+    const b=slips[id];
+    if(b&&b.scale&&!b.off)released+=.5*b.k*b.scale*(w[b.j]-w[b.i]-b.ref)**2;
+    return released;
+  }
+  // Optional local strain release at fixed displacement before begin().
+  // Kick parallel to the strain gradient. A four-node hinge gradient
+  // annihilates constant and linear w, preserving transverse momentum
+  // and its first moments on a free stencil. Fixed nodes carry reactions.
+  function rebound(id,isCut,fraction){
+    if(!(Number.isFinite(fraction)&&fraction>=0&&fraction<=1)||open||
+       typeof isCut!=='function'||!Number.isInteger(id)||id<0||id>=links.length)
+      throw RangeError('invalid strain release');
+    let total=0;
+    const kick=(ids,g,angle,k)=>{
+      if(!angle||!k||!fraction)return;
+      const target=fraction*.5*k*angle*angle;
+      let inv=0,speed=0;
+      for(let l=0;l<ids.length;l++){
+        const i=ids[l];
+        if(fixed[i])continue;
+        inv+=g[l]*g[l]/mass[i];speed+=g[l]*v[i];
+      }
+      if(!inv)return;
+      // Choose the root aligned with the velocity projection to avoid
+      // a finite reversal as the available energy tends to zero.
+      const J=(Math.sign(speed)||-Math.sign(angle))*2*target/
+        (Math.abs(speed)+Math.sqrt(speed*speed+2*inv*target));
+      for(let l=0;l<ids.length;l++){
+        const i=ids[l];
+        if(fixed[i])continue;
+        const old=v[i];v[i]+=J*g[l]/mass[i];
+        total+=.5*mass[i]*(v[i]-old)*(v[i]+old);
+      }
+    };
+    for(const e of incident[id])if(e.scale&&!e.off&&!e.deps.some(isCut))
+      kick(e.ids,e.g,angle(e),e.k*e.scale);
+    const b=slips[id];
+    if(b&&b.scale&&!b.off&&!isCut(id))kick([b.i,b.j],[-1,1],w[b.j]-w[b.i]-b.ref,b.k*b.scale);
+    return total;
+  }
   function enable(id){
     const [i,j]=links[id];
     bridges.push({i,j,id,k:ligaments[id],ref:w[j]-w[i],scale:1-history[id],off:false,old:0});
-    stats.bridges++;
+    slips[id]=bridges.at(-1);stats.bridges++;
     dirty=Math.min(dirty,rank[i],rank[j]);
   }
-  const stats={factorRows:0,bridges:0,nodes:N,triangles:faces.length,hinges:hinges.length,activeHinges:hinges.length,
+  const stats={returned_J:0,factorRows:0,bridges:0,nodes:N,triangles:faces.length,hinges:hinges.length,activeHinges:hinges.length,
     steps:0,factors:0,responses:0,work_J:0,damping_J:0,algorithmic_J:0,fracture_J:0,
     kinetic_J:0,bed_J:0,strain_J:0,exportKinetic_J:0,exportBed_J:0,exportStrain_J:0,
     residual_J:0,maxResidual_J:0,retired:0,bandwidth:bw};
   const A=new Float64Array(N*bw),columns=new Map(),history=new Float64Array(links.length);
+  // Profile Cholesky. Entries left of a row's first structural nonzero
+  // stay zero through ordered elimination. Recompute only changed rows.
+  const width=new Int32Array(N);
   let open=false,generation=0,dirty=0;
   if(ligaments)for(let i=0;i<links.length;i++)if(!support[i])enable(i);
   function factor(){
@@ -94,10 +148,12 @@ export function sheet({nodes,links,faces,ligaments=null,incremental=true,E,h,nu=
       if(Math.max(a,b)>=first&&!fixed[i]&&!fixed[j])A[Math.max(a,b)*bw+Math.abs(a-b)]-=k;
     }
     for(let i=first;i<N;i++){
-      const lo=Math.max(0,i-bw+1);
+      let lo=Math.max(0,i-bw+1);
+      if(skyline)while(lo<i&&!A[i*bw+i-lo])lo++;
+      width[i]=i-lo;
       for(let j=lo;j<=i;j++){
         let x=A[i*bw+i-j];
-        for(let k=lo;k<j;k++)x-=A[i*bw+i-k]*A[j*bw+j-k];
+        for(let k=Math.max(lo,j-width[j]);k<j;k++)x-=A[i*bw+i-k]*A[j*bw+j-k];
         if(i===j&&!(x>0))throw Error('sheet factor');
         A[i*bw+i-j]=i===j?Math.sqrt(x):x/A[j*bw];
       }
@@ -105,16 +161,17 @@ export function sheet({nodes,links,faces,ligaments=null,incremental=true,E,h,nu=
     dirty=N;
   }
   const tmp=vec();
-  function solve(x){
-    for(let i=0;i<N;i++){
+  function solve(x,first=0){
+    if(first)tmp.fill(0,0,first);
+    for(let i=first;i<N;i++){
       let value=x[order[i]];
-      for(let j=1;j<=Math.min(i,bw-1);j++)value-=A[i*bw+j]*tmp[i-j];
+      for(let j=1;j<=width[i];j++)value-=A[i*bw+j]*tmp[i-j];
       tmp[i]=value/A[i*bw];
     }
     for(let i=N-1;i>=0;i--){
       const value=tmp[i]/A[i*bw];
       x[order[i]]=value;
-      for(let j=1;j<=Math.min(i,bw-1);j++)tmp[i-j]-=A[i*bw+j]*value;
+      for(let j=1;j<=width[i];j++)tmp[i-j]-=A[i*bw+j]*value;
     }
     return x;
   }
@@ -126,17 +183,35 @@ export function sheet({nodes,links,faces,ligaments=null,incremental=true,E,h,nu=
     const u=clip(x);
     return bed[i]*u*(x-.5*u);
   }
-  function begin(damage){
+  function begin(damage,external=null,returns=null){
+    if(external&&(external.length!==N||!external.every(Number.isFinite)))throw RangeError('nodal loads');
     if(open||damage.length!==history.length)throw RangeError('sheet step');
     let changed=false;
     for(let j=0;j<history.length;j++){
       if(!(damage[j]>=history[j]&&damage[j]<=1))throw RangeError('irreversible damage');
       if(damage[j]!==history[j])changed=true;
     }
+    if(returns!=null&&!Array.isArray(returns))throw RangeError('invalid returns');
+    if(returns?.length){
+      const used=new Set();
+      for(const {id,fraction} of returns){
+        if(!Number.isInteger(id)||id<0||id>=history.length||history[id]!==0||damage[id]!==1||
+           used.has(id)||!Number.isFinite(fraction)||fraction<0||fraction>1)throw RangeError('invalid cut return');
+        used.add(id);
+      }
+      used.clear();
+      for(const {id,fraction} of returns){
+        stats.returned_J+=rebound(id,k=>used.has(k),fraction);
+        used.add(id);
+      }
+    }
     if(changed)history.set(damage);
     open=true;generation++;impulse.fill(0);
     for(let i=0;i<N;i++)
       trial[i]=inactive[i]||fixed[i]?0:mass[i]*v[i]-dt*bed[i]*clip(w[i]);
+    if(external)for(let i=0;i<N;i++)if(!inactive[i]&&!fixed[i]){
+      impulse[i]=dt*external[i];trial[i]+=impulse[i];
+    }
     for(const e of hinges)if(e.scale&&!e.off){
       const a=e.old=angle(e);
       if(changed){
@@ -172,7 +247,7 @@ export function sheet({nodes,links,faces,ligaments=null,incremental=true,E,h,nu=
     if(!open||!valid(i)||inactive[i]||fixed[i]||!Number.isFinite(c))throw RangeError('sheet port');
     let col=columns.get(i);
     if(!col){
-      col=vec();col[i]=1;solve(col);columns.set(i,col);stats.responses++;
+      col=vec();col[i]=1;solve(col,skyline?rank[i]:0);columns.set(i,col);stats.responses++;
     }
     const token=generation;
     const check=()=>{if(!open||token!==generation)throw Error('expired sheet port');};
@@ -187,13 +262,37 @@ export function sheet({nodes,links,faces,ligaments=null,incremental=true,E,h,nu=
   }
   function balance(){
     const z=stats;
-    z.residual_J=z.work_J-z.damping_J-z.algorithmic_J-z.fracture_J-
+    z.residual_J=z.work_J+z.returned_J-z.damping_J-z.algorithmic_J-z.fracture_J-
       z.kinetic_J-z.bed_J-z.strain_J-z.exportKinetic_J-z.exportBed_J-z.exportStrain_J;
     if(!Number.isFinite(z.residual_J))throw Error('sheet energy');
     z.maxResidual_J=Math.max(z.maxResidual_J,Math.abs(z.residual_J));
   }
+  // When the elastic diagonal dominates the inertial one, cancellation
+  // in the assembled system can affect nearly rigid modes. Recompute
+  // the residual from element forces, not from the energy ledger.
+  const stiff=hinges.some(e=>e.ids.some((i,l)=>dt*dt*e.k*e.g[l]**2>64*mass[i]))||
+    (ligaments&&links.some(([i,j],id)=>dt*dt*ligaments[id]>64*Math.min(mass[i],mass[j])));
+  const correction=stiff?vec():null;
+  function refine(){
+    for(let i=0;i<N;i++)correction[i]=inactive[i]||fixed[i]?0:impulse[i]-
+      mass[i]*(trial[i]-v[i]+dt*alpha*trial[i])-dt*bed[i]*(clip(w[i])+dt*trial[i]);
+    for(const e of hinges)if(e.scale&&!e.off){
+      let a=e.old;
+      for(let l=0;l<4;l++)a+=dt*trial[e.ids[l]]*e.g[l];
+      const f=dt*e.scale*e.k*a;
+      for(let l=0;l<4;l++)if(!fixed[e.ids[l]])correction[e.ids[l]]-=e.g[l]*f;
+    }
+    for(const e of bridges)if(!e.off&&e.scale){
+      const {i,j,k,scale,old}=e,f=dt*k*scale*(old+dt*(trial[j]-trial[i]));
+      if(!fixed[i])correction[i]+=f;
+      if(!fixed[j])correction[j]-=f;
+    }
+    solve(correction);
+    for(let i=0;i<N;i++)trial[i]+=correction[i];
+  }
   function finish(){
     if(!open)throw Error('begin sheet first');
+    if(stiff)refine();
     open=false;stats.steps++;
     let kinetic=0,foundation=0,strain=0,numerical=0,work=0;
     for(let i=0;i<N;i++)if(!inactive[i]&&!fixed[i]){
@@ -251,5 +350,5 @@ export function sheet({nodes,links,faces,ligaments=null,incremental=true,E,h,nu=
     stats.retired+=indices.length;balance();
     return {kinetic,foundation,strain,stored};
   }
-  return {w,v,stress,shear,stats,begin,port,finish,release,potential};
+  return {w,v,stress,shear,stats,begin,port,finish,release,potential,cutEnergy};
 }
