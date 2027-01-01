@@ -628,15 +628,15 @@
     }
   ],
   "figures": {
-    "fig1_junction": "/srv/tensor/agent/work/m21686/docs/assets/grillage_section_junction/fig1_junction.png",
-    "fig2_property_change": "/srv/tensor/agent/work/m21686/docs/assets/grillage_section_junction/fig2_property_change.png",
-    "fig3_ultimate_shift": "/srv/tensor/agent/work/m21686/docs/assets/grillage_section_junction/fig3_ultimate_shift.png"
+    "fig1_junction": "/root/tp-agent/work/m37878/docs/assets/grillage_section_junction/fig1_junction.png",
+    "fig2_property_change": "/root/tp-agent/work/m37878/docs/assets/grillage_section_junction/fig2_property_change.png",
+    "fig3_ultimate_shift": "/root/tp-agent/work/m37878/docs/assets/grillage_section_junction/fig3_ultimate_shift.png"
   },
   "checks": {
     "n_ice_gates": 40,
     "n_ice_failed": 0,
     "n_plastic_gates": 33,
     "n_plastic_failed": 0,
-    "pytest_summary": "tests/test_grillage_ice_ultimate.py + tests/test_grillage_section_junction.py: 26 passed (93.7 s); tests/test_grillage_plastic_collapse.py: 10 passed; grillage_ice_verification 40/40 gates; grillage_plastic_verification 33/33 gates"
+    "pytest_summary": "tests/test_grillage_ice_ultimate.py + tests/test_grillage_section_junction.py: 33 passed (86.52 s); tests/test_grillage_plastic_collapse.py: 10 passed; grillage_ice_verification 40/40 gates; grillage_plastic_verification 33/33 gates (re-run first-hand on reopen round 2, m37878, 2027-01-01)"
   }
 }

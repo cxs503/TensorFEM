@@ -75,7 +75,7 @@
 
 - `grillage_ice_verification`：40 条门，失败 0 条（T1–T13 含 T11 独立 FD、T12 手算闭式）。
 - `grillage_plastic_verification`：33 条门，失败 0 条（V1–V15）。
-- `pytest tests/test_grillage_*.py tests/test_stiffener_tripping.py`：tests/test_grillage_ice_ultimate.py + tests/test_grillage_section_junction.py: 26 passed (93.7 s); tests/test_grillage_plastic_collapse.py: 10 passed; grillage_ice_verification 40/40 gates; grillage_plastic_verification 33/33 gates
+- `pytest tests/test_grillage_*.py tests/test_stiffener_tripping.py`：tests/test_grillage_ice_ultimate.py + tests/test_grillage_section_junction.py: 33 passed (86.52 s); tests/test_grillage_plastic_collapse.py: 10 passed; grillage_ice_verification 40/40 gates; grillage_plastic_verification 33/33 gates (re-run first-hand on reopen round 2, m37878, 2027-01-01)
 
 ## 4. 结果图
 
