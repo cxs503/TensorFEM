@@ -217,3 +217,42 @@ hydrostatic clipping, release and exact full versus partial refactor
 agreement on 50 sequential updates. Small slope transverse model only.
 No rotational inertia, membrane stiffening, crack tip enrichment, water
 added mass or experimental qualification of damage and shear parameters.
+
+## Cracked sheet CPU v2
+
+`m.cutEnergy(linkId, alreadyCut)` evaluates the positive loss of stored
+energy in joules at the present displacement. Supply a predicate over link
+IDs accepted earlier in this sweep. A shared stencil contributes at most
+once. A surviving slip spring contributes only to its own cut. This is a
+fixed-configuration discrete energy difference, without a crack-tip
+continuum solution or displacement re-equilibration.
+
+Use `m.begin(damage, external, returns)` to add nodal loads (N, down
+positive, including pressure) and an optional ordered list of
+`{id,fraction}` for newly severed, previously intact links. Omit the
+last two arguments for v1 behavior. Fractions in [0,1] return a portion
+of the allocated strain loss to transverse kinetic energy before the
+implicit step. Submit all simultaneous cuts in their allocation order,
+including zero-fraction cuts that share stencils with later ones.
+For an element gradient g and velocity v, the impulse J solves
+J gᵀv + J² gᵀM⁻¹g/2 = fraction times released energy.
+Choose the smaller absolute root and, for zero projection, unload strain.
+Free hinge gradients annihilate affine motions. Fixed nodes receive
+constraint reactions. A two-point vertical spring preserves the net
+vertical momentum only. This is a numerical energy-return hypothesis.
+No calibration of the mode partition or crack-wave spectrum is implied.
+
+stats.fracture_J is the gross stiffness loss. Subtract stats.returned_J
+for the net sink. Input work includes distributed forces. The optional
+profile solve skips exact leading zeros. Use skyline=false with
+incremental=false for a full band reference. For large elastic terms
+(dt² times any single modal diagonal above 64 nodal masses) finish()
+performs one iterative refinement using the element force residual.
+
+Run `node --test --test-isolation=none web/cpu/*.test.mjs` on Node 24.22.3.
+35 tests passed. The 10 by 10 stress test with 50 changing cuts exceeded
+the original 1e-6 J gate before refinement (final residual −7.63e-6 J).
+The final residual after refinement was −2.64e-10 J. The profile and
+full-band solutions agree exactly on displacements and velocities.
+The square test independently measures impulse work, net momentum and
+first moments at recovery fractions 0, 0.4 and 1.

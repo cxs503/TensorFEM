@@ -107,3 +107,60 @@ test('suffix factorization matches full assembly under growing cracks, bridges a
   }
   assert.ok(a.stats.factorRows<b.stats.factorRows);
 });
+test('two simultaneous cuts consume a shared hinge only once and a surviving slip only on its own cut',()=>{
+  const m=make({ligaments:state.map(()=>3e5)}),d=state.slice();
+  m.begin(d);m.port(0).apply(45);
+  assert.throws(()=>m.cutEnergy(1));m.finish();
+  const release=m.cutEnergy(0);
+  assert.ok(release>0);close(m.cutEnergy(1),release);
+  d[0]=1;close(m.cutEnergy(1,i=>d[i]===1),0);d[1]=1;
+  m.begin(d);m.port(3).apply(40);m.finish();
+  close(m.stats.fracture_J,release);
+  const slip=m.cutEnergy(3);assert.ok(slip>0);
+  d[3]=1;m.begin(d);m.finish();
+  close(m.stats.fracture_J,release+slip);
+  assert.throws(()=>m.cutEnergy(100));close(m.cutEnergy(0),0);
+});
+test('distributed force work equals the equivalent nodal impulse and leaves cut work separate',()=>{
+  const a=make(),b=make(),q=[500,-200,900,0];
+  assert.throws(()=>a.begin(state,[42]));
+  assert.throws(()=>a.begin(state,[1,NaN,3,4]));
+  a.begin(state,q);b.begin(state);
+  q.forEach((v,i)=>b.port(i).apply(v*dt));
+  a.finish();b.finish();
+  for(let i=0;i<4;i++)close(a.v[i],b.v[i],1e-14);
+  close(a.stats.work_J,q.reduce((w,f,i)=>w+dt*f*a.v[i],0));
+  close(a.stats.maxResidual_J,0);
+});
+test('cut return recovers the requested energy once, preserving momentum and first moments on a free hinge',()=>{
+  for(const fraction of [0,.4,1]){
+    const a=make(),d=state.slice();
+    a.begin(d);a.port(1).apply(-60);a.finish();
+    const strain=a.stats.strain_J,before=a.v.slice(),M=density*h/4;
+    d[0]=d[1]=1;
+    assert.throws(()=>a.begin(d,null,[{id:0,fraction:1.1}]));
+    assert.throws(()=>a.begin(d,null,[{id:0,fraction},{id:0,fraction}]));
+    assert.throws(()=>a.begin(d,null,[{id:2,fraction}]));
+    a.begin(d,null,[{id:0,fraction},{id:1,fraction:1}]);
+    const delta=a.v.map((v,i)=>M*(v-before[i]));
+    close(delta.reduce((x,y)=>x+y),0);close(delta[1]+delta[3],0);close(delta[2]+delta[3],0);
+    close(.5*delta.reduce((sum,p,i)=>sum+p*(before[i]+a.v[i]),0),strain*fraction);
+    a.finish();
+    close(a.stats.returned_J,strain*fraction);close(a.stats.maxResidual_J,0);
+  }
+});
+test('profile and band solves agree for evolving contact columns, damage, clipping and pressure',()=>{
+  const q=mesh(10),d=q.links.map(()=>0),ligaments=d.map(()=>2e6);
+  q.nodes[3].fixed=true;
+  const a=make({...q,ligaments}),b=make({...q,ligaments,skyline:false,incremental:false});
+  for(let j=0;j<50;j++){
+    d[j]=1;
+    const load=q.nodes.map((_,i)=>Math.sin(i+j));
+    for(const m of [a,b]){
+      m.begin(d,load,[{id:j,fraction:.8}]);
+      m.port(100).apply(-40);m.port(7).apply(100);m.finish();
+    }
+    assert.deepEqual(a.w,b.w);assert.deepEqual(a.v,b.v);
+    assert.equal(a.stats.returned_J,b.stats.returned_J);close(a.stats.maxResidual_J,0,1e-6);
+  }
+});
