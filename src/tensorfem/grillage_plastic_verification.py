@@ -70,14 +70,15 @@ SPAN = 2.1
 YIELD = 3.55e8
 
 
-def _section():
+def _section(web_origin: str = "plate_mid"):
     from .grillage_ice_ultimate import MemberSection
     return MemberSection(0.25, 0.010, 0.080, 0.012,
-                         plate_thickness=0.020, plate_width=0.35)
+                         plate_thickness=0.020, plate_width=0.35,
+                         web_origin=web_origin)
 
 
-def _member(spans, n, **kw):
-    return MemberLine("bench", spans, _section(), YIELD,
+def _member(spans, n, web_origin: str = "plate_mid", **kw):
+    return MemberLine("bench", spans, _section(web_origin), YIELD,
                       young=2.06e11, elements_per_span=n, **kw)
 
 
@@ -90,8 +91,21 @@ def _check(checks: list[dict], name: str, got: float, ref: float, gate: float,
 
 
 def run_grillage_plastic_verification(*, out_dir: str | Path | None = None,
-                                      make_figures: bool = True) -> dict:
-    section = _section()
+                                      make_figures: bool = True,
+                                      web_origin: str = "plate_mid") -> dict:
+    """Reproduce the published round-2 report from the current code.
+
+    ``web_origin`` pins the plate/web junction convention the report was
+    written with: the round-7 junction fix
+    (``docs/CASE-GAP-PP-5-ICE-STRUCT-GRILLAGE-ULTIMATE-round7.md``) moved the
+    ``MemberSection`` default to ``plate_bottom`` and kept ``plate_mid`` only
+    to reproduce numbers published before it -- which is this module's job,
+    so ``plate_mid`` is the default here.  Pass ``web_origin="plate_bottom"``
+    explicitly for current-convention tables.
+    """
+    import dataclasses
+
+    section = _section(web_origin)
     mp = section.plastic_modulus * YIELD
     checks: list[dict] = []
 
@@ -169,7 +183,12 @@ def run_grillage_plastic_verification(*, out_dir: str | Path | None = None,
                    "note": "|V1 relative error| at 32 elements/span vs a 0.2 % budget"})
 
     # -- V9 load shares ------------------------------------------------------
-    geom = case_study_geometry()
+    geom = dataclasses.replace(
+        case_study_geometry(),
+        stiffener=dataclasses.replace(case_study_geometry().stiffener,
+                                      web_origin=web_origin),
+        frame=dataclasses.replace(case_study_geometry().frame,
+                                  web_origin=web_origin))
     case = case_study_load_case()
     span_x = geom.n_spans * geom.frame_spacing
     span_y = geom.frame_span
@@ -391,6 +410,7 @@ def run_grillage_plastic_verification(*, out_dir: str | Path | None = None,
 
     result = {
         "module": "tensorfem.grillage_plastic_collapse",
+        "web_origin": web_origin,
         "eccentric_patch": {
             "frame_line_gates": ecc_rows,
             "worst_position_scan": {

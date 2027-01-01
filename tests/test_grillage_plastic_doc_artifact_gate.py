@@ -193,19 +193,22 @@ def test_round2_report_numbers_reproduce_from_current_code(tmp_path):
     # section 5: case study
     case = fresh["case_study"]["16"]
     panel, grillage, ultimate, governing, margin = _case_study_row(_doc())
-    assert _num(panel) == pytest.approx(case["ice_pressure_panel_limit"], abs=1e-3)
+    # the report prints MPa, the module emits Pa
+    assert _num(panel) == pytest.approx(case["ice_pressure_panel_limit"] / 1e6,
+                                        abs=1e-3)
     assert _num(grillage) == pytest.approx(
-        case["ice_pressure_grillage_plastic"], abs=1e-3)
-    assert _num(ultimate) == pytest.approx(case["ice_pressure_ultimate"], abs=1e-3)
+        case["ice_pressure_grillage_plastic"] / 1e6, abs=1e-3)
+    assert _num(ultimate) == pytest.approx(case["ice_pressure_ultimate"] / 1e6,
+                                           abs=1e-3)
     assert governing == f"{case['governing_mode']} ({case['governing_member_line']})"
     assert _num(margin) == pytest.approx(case["margin_vs_design"], abs=1e-3)
     for row in _table(_doc(), "| member system |"):
         name = row[0]
         record = case["systems"][name]
         assert _num(row[1]) == pytest.approx(
-            record["ice_pressure_ultimate"], abs=1e-3), name
+            record["ice_pressure_ultimate"] / 1e6, abs=1e-3), name
         assert _num(row[2]) == pytest.approx(
-            record["ice_pressure_first_hinge"], abs=1e-3), name
+            record["ice_pressure_first_hinge"] / 1e6, abs=1e-3), name
         assert _num(row[3]) == pytest.approx(
             record["plastic_reserve_ratio"], abs=1e-3), name
         assert int(_num(row[4])) == len(record["hinges"]), name
@@ -224,8 +227,9 @@ def test_round2_report_numbers_reproduce_from_current_code(tmp_path):
         assert _num(row[0]) == pytest.approx(record["patch_length"], abs=1e-3)
         assert _num(row[1]) == pytest.approx(record["axial_ratio"], abs=1e-3)
         assert _num(row[2]) == pytest.approx(
-            record["ice_pressure_grillage_plastic"], abs=5e-4)
+            record["ice_pressure_grillage_plastic"] / 1e6, abs=1.1e-3)
         assert _num(row[3]) == pytest.approx(
-            record["ice_pressure_panel_limit"], abs=5e-4)
-        assert _num(row[4]) == pytest.approx(record["ice_pressure_ultimate"], abs=5e-4)
+            record["ice_pressure_panel_limit"] / 1e6, abs=1.1e-3)
+        assert _num(row[4]) == pytest.approx(
+            record["ice_pressure_ultimate"] / 1e6, abs=1.1e-3)
         assert row[5] == record["governing_mode"]

@@ -6,75 +6,75 @@
       "dimensionless": {
         "axial_reduction_stiffener": 0.91,
         "axial_stress_ratio": 0.3,
-        "frame_column_slenderness": 0.21076302943767156,
-        "frame_plastic_moment": 930296.232589286,
+        "frame_column_slenderness": 0.21525195056422403,
+        "frame_plastic_moment": 904843.3836283187,
         "frame_spacing_over_bay": 6.000000000000001,
-        "hydro_line_load": 203926.15261778474,
-        "hydro_over_collapse_line_load": 0.06488271981960489,
-        "panel_ultimate_stress": 331283476.7823527,
+        "hydro_line_load": 204008.00707771035,
+        "hydro_over_collapse_line_load": 0.06726161014001641,
+        "panel_ultimate_stress": 329888712.89422303,
         "plate_slenderness_beta": 0.7264715564494574,
         "plate_strength_ratio_faulkner": 1.0,
-        "stiffener_column_slenderness": 0.2940500201760933,
-        "stiffener_plastic_moment": 200067.72630000004
+        "stiffener_column_slenderness": 0.3070189384129851,
+        "stiffener_plastic_moment": 188966.93093055557
       },
       "governing_member_line": "transverse_frame",
       "governing_mode": "plate_local_bending",
-      "ice_pressure_grillage_plastic": 7195355.343164301,
+      "ice_pressure_grillage_plastic": 6938251.762642993,
       "ice_pressure_panel_limit": 2164835.3338241577,
       "ice_pressure_ultimate": 2164835.3338241577,
       "load_shares": {
-        "hydro_x": 0.02892308277245386,
-        "hydro_y": 0.9710769172275462,
-        "modal_torsion": 0.10973751704031129,
-        "modal_x": 0.1495487426308199,
-        "modal_y": 0.740713740328869,
-        "x": 0.1679827528322245,
-        "y": 0.8320172471677755
+        "hydro_x": 0.02853329962995077,
+        "hydro_y": 0.9714667003700492,
+        "modal_torsion": 0.10974892886979994,
+        "modal_x": 0.1489696752538765,
+        "modal_y": 0.7412813958763236,
+        "x": 0.16733445213916462,
+        "y": 0.8326655478608354
       },
       "margin_vs_design": 0.5412088334560394,
       "systems": {
         "longitudinal_stiffener": {
           "hinges": [
             {
-              "ice_pressure": 67896211.64300852,
+              "ice_pressure": 64372881.22566062,
               "node": 32,
-              "section_moment": -200067.72630000007,
+              "section_moment": -188966.93093055557,
               "x": 4.200000000000001
             },
             {
-              "ice_pressure": 118973785.11990319,
+              "ice_pressure": 112803693.41817184,
               "node": 36,
-              "section_moment": 200067.72630000004,
+              "section_moment": 188966.93093055557,
               "x": 4.725
             },
             {
-              "ice_pressure": 120771311.61841549,
+              "ice_pressure": 114507998.51231655,
               "node": 28,
-              "section_moment": 200067.72630000004,
+              "section_moment": 188966.93093055557,
               "x": 3.6750000000000016
             },
             {
-              "ice_pressure": 124724976.1940053,
-              "node": 29,
-              "section_moment": 200067.72630000004,
-              "x": 3.8062500000000017
+              "ice_pressure": 118259543.33825299,
+              "node": 35,
+              "section_moment": 188966.93093055557,
+              "x": 4.59375
             }
           ],
-          "ice_pressure_first_hinge": 67896211.64300852,
-          "ice_pressure_ultimate": 124724976.1940053,
-          "plastic_reserve_ratio": 1.8369946301245308
+          "ice_pressure_first_hinge": 64372881.22566062,
+          "ice_pressure_ultimate": 118259543.33825299,
+          "plastic_reserve_ratio": 1.8371019144489034
         },
         "transverse_frame": {
           "hinges": [
             {
-              "ice_pressure": 7195355.343164301,
+              "ice_pressure": 6938251.762642993,
               "node": 8,
-              "section_moment": 930296.232589286,
+              "section_moment": 904843.3836283187,
               "x": 1.4000000000000001
             }
           ],
-          "ice_pressure_first_hinge": 7195355.343164301,
-          "ice_pressure_ultimate": 7195355.343164301,
+          "ice_pressure_first_hinge": 6938251.762642993,
+          "ice_pressure_ultimate": 6938251.762642993,
           "plastic_reserve_ratio": 1.0
         }
       }
@@ -83,75 +83,75 @@
       "dimensionless": {
         "axial_reduction_stiffener": 0.91,
         "axial_stress_ratio": 0.3,
-        "frame_column_slenderness": 0.21076302943767156,
-        "frame_plastic_moment": 930296.232589286,
+        "frame_column_slenderness": 0.21525195056422403,
+        "frame_plastic_moment": 904843.3836283187,
         "frame_spacing_over_bay": 6.000000000000001,
-        "hydro_line_load": 203926.15261778474,
-        "hydro_over_collapse_line_load": 0.06788138579164499,
-        "panel_ultimate_stress": 331283476.7823527,
+        "hydro_line_load": 204008.00707771035,
+        "hydro_over_collapse_line_load": 0.0703981238736639,
+        "panel_ultimate_stress": 329888712.89422303,
         "plate_slenderness_beta": 0.7264715564494574,
         "plate_strength_ratio_faulkner": 1.0,
-        "stiffener_column_slenderness": 0.2940500201760933,
-        "stiffener_plastic_moment": 200067.72630000004
+        "stiffener_column_slenderness": 0.3070189384129851,
+        "stiffener_plastic_moment": 188966.93093055557
       },
       "governing_member_line": "transverse_frame",
       "governing_mode": "plate_local_bending",
-      "ice_pressure_grillage_plastic": 6877499.9108885005,
+      "ice_pressure_grillage_plastic": 6629125.315181305,
       "ice_pressure_panel_limit": 2164835.3338241577,
       "ice_pressure_ultimate": 2164835.3338241577,
       "load_shares": {
-        "hydro_x": 0.02892308277245386,
-        "hydro_y": 0.9710769172275462,
-        "modal_torsion": 0.10973751704031129,
-        "modal_x": 0.1495487426308199,
-        "modal_y": 0.740713740328869,
-        "x": 0.1679827528322245,
-        "y": 0.8320172471677755
+        "hydro_x": 0.02853329962995077,
+        "hydro_y": 0.9714667003700492,
+        "modal_torsion": 0.10974892886979994,
+        "modal_x": 0.1489696752538765,
+        "modal_y": 0.7412813958763236,
+        "x": 0.16733445213916462,
+        "y": 0.8326655478608354
       },
       "margin_vs_design": 0.5412088334560394,
       "systems": {
         "longitudinal_stiffener": {
           "hinges": [
             {
-              "ice_pressure": 86519496.18364042,
+              "ice_pressure": 82030148.52857684,
               "node": 8,
-              "section_moment": -200067.72630000004,
+              "section_moment": -188966.93093055557,
               "x": 4.2
             },
             {
-              "ice_pressure": 97253653.54943469,
+              "ice_pressure": 92209722.91130894,
               "node": 9,
-              "section_moment": 200067.72630000007,
+              "section_moment": 188966.93093055557,
               "x": 4.7250000000000005
             },
             {
-              "ice_pressure": 120763507.47639936,
+              "ice_pressure": 114500269.71517606,
               "node": 7,
-              "section_moment": 200067.72630000007,
+              "section_moment": 188966.93093055557,
               "x": 3.675
             },
             {
-              "ice_pressure": 131554660.40589459,
-              "node": 4,
-              "section_moment": -200067.72629999998,
-              "x": 2.1
+              "ice_pressure": 124730997.273445,
+              "node": 12,
+              "section_moment": -188966.93093055557,
+              "x": 6.300000000000002
             }
           ],
-          "ice_pressure_first_hinge": 86519496.18364042,
-          "ice_pressure_ultimate": 131554660.40589459,
-          "plastic_reserve_ratio": 1.520520416885757
+          "ice_pressure_first_hinge": 82030148.52857684,
+          "ice_pressure_ultimate": 124730997.273445,
+          "plastic_reserve_ratio": 1.5205506696113378
         },
         "transverse_frame": {
           "hinges": [
             {
-              "ice_pressure": 6877499.9108885005,
+              "ice_pressure": 6629125.315181305,
               "node": 2,
-              "section_moment": 930296.232589286,
+              "section_moment": 904843.3836283187,
               "x": 1.4
             }
           ],
-          "ice_pressure_first_hinge": 6877499.9108885005,
-          "ice_pressure_ultimate": 6877499.9108885005,
+          "ice_pressure_first_hinge": 6629125.315181305,
+          "ice_pressure_ultimate": 6629125.315181305,
           "plastic_reserve_ratio": 1.0
         }
       }
@@ -160,75 +160,75 @@
       "dimensionless": {
         "axial_reduction_stiffener": 0.91,
         "axial_stress_ratio": 0.3,
-        "frame_column_slenderness": 0.21076302943767156,
-        "frame_plastic_moment": 930296.232589286,
+        "frame_column_slenderness": 0.21525195056422403,
+        "frame_plastic_moment": 904843.3836283187,
         "frame_spacing_over_bay": 6.000000000000001,
-        "hydro_line_load": 203926.15261778474,
-        "hydro_over_collapse_line_load": 0.06627222009818332,
-        "panel_ultimate_stress": 331283476.7823527,
+        "hydro_line_load": 204008.00707771035,
+        "hydro_over_collapse_line_load": 0.06870745563485928,
+        "panel_ultimate_stress": 329888712.89422303,
         "plate_slenderness_beta": 0.7264715564494574,
         "plate_strength_ratio_faulkner": 1.0,
-        "stiffener_column_slenderness": 0.2940500201760933,
-        "stiffener_plastic_moment": 200067.72630000004
+        "stiffener_column_slenderness": 0.3070189384129851,
+        "stiffener_plastic_moment": 188966.93093055557
       },
       "governing_member_line": "transverse_frame",
       "governing_mode": "plate_local_bending",
-      "ice_pressure_grillage_plastic": 7044493.515403205,
+      "ice_pressure_grillage_plastic": 6792246.646307216,
       "ice_pressure_panel_limit": 2164835.3338241577,
       "ice_pressure_ultimate": 2164835.3338241577,
       "load_shares": {
-        "hydro_x": 0.02892308277245386,
-        "hydro_y": 0.9710769172275462,
-        "modal_torsion": 0.10973751704031129,
-        "modal_x": 0.1495487426308199,
-        "modal_y": 0.740713740328869,
-        "x": 0.1679827528322245,
-        "y": 0.8320172471677755
+        "hydro_x": 0.02853329962995077,
+        "hydro_y": 0.9714667003700492,
+        "modal_torsion": 0.10974892886979994,
+        "modal_x": 0.1489696752538765,
+        "modal_y": 0.7412813958763236,
+        "x": 0.16733445213916462,
+        "y": 0.8326655478608354
       },
       "margin_vs_design": 0.5412088334560394,
       "systems": {
         "longitudinal_stiffener": {
           "hinges": [
             {
-              "ice_pressure": 70950908.8503151,
+              "ice_pressure": 67269126.7832697,
               "node": 16,
-              "section_moment": -200067.72630000004,
+              "section_moment": -188966.93093055554,
               "x": 4.200000000000001
             },
             {
-              "ice_pressure": 113887057.95780969,
+              "ice_pressure": 107980706.55859734,
               "node": 18,
-              "section_moment": 200067.72630000007,
+              "section_moment": 188966.93093055557,
               "x": 4.725000000000001
             },
             {
-              "ice_pressure": 120769750.79000911,
+              "ice_pressure": 114506452.75288256,
               "node": 14,
-              "section_moment": 200067.7263,
+              "section_moment": 188966.93093055557,
               "x": 3.675000000000001
             },
             {
-              "ice_pressure": 131553225.58186676,
+              "ice_pressure": 124729576.30188332,
               "node": 8,
-              "section_moment": -200067.72629999998,
+              "section_moment": -188966.93093055557,
               "x": 2.1
             }
           ],
-          "ice_pressure_first_hinge": 70950908.8503151,
-          "ice_pressure_ultimate": 131553225.58186676,
-          "plastic_reserve_ratio": 1.854144333223471
+          "ice_pressure_first_hinge": 67269126.7832697,
+          "ice_pressure_ultimate": 124729576.30188332,
+          "plastic_reserve_ratio": 1.8541875339595524
         },
         "transverse_frame": {
           "hinges": [
             {
-              "ice_pressure": 7044493.515403205,
+              "ice_pressure": 6792246.646307216,
               "node": 4,
-              "section_moment": 930296.232589286,
+              "section_moment": 904843.3836283187,
               "x": 1.4
             }
           ],
-          "ice_pressure_first_hinge": 7044493.515403205,
-          "ice_pressure_ultimate": 7044493.515403205,
+          "ice_pressure_first_hinge": 6792246.646307216,
+          "ice_pressure_ultimate": 6792246.646307216,
           "plastic_reserve_ratio": 1.0
         }
       }
@@ -238,74 +238,74 @@
     {
       "allowed": 0.01,
       "gate": "V1_ss_uniform",
-      "got": 397793.3664609686,
+      "got": 375721.7268113353,
       "note": "8 Mp/L^2, n=16",
       "passed": true,
-      "reference": 398829.28668610303,
-      "rel_error": -0.002597402597341647
+      "reference": 376700.1688082641,
+      "rel_error": -0.002597402597466769
     },
     {
       "allowed": 0.01,
       "gate": "V2_ss_central_patch",
-      "got": 547671.0919030354,
+      "got": 517283.45850796945,
       "note": "8 Mp/(2Lc-c^2), c=1.0 m",
       "passed": true,
-      "reference": 549636.6107142858,
-      "rel_error": -0.003576033278962276
+      "reference": 519139.9201388889,
+      "rel_error": -0.0035760332790873983
     },
     {
       "allowed": 0.01,
       "gate": "V3_clamped_uniform",
-      "got": 795586.7329218988,
+      "got": 751443.4536227023,
       "note": "16 Mp/L^2, n=16",
       "passed": true,
-      "reference": 797658.5733722061,
-      "rel_error": -0.0025974025973898307
+      "reference": 753400.3376165282,
+      "rel_error": -0.0025974025974248027
     },
     {
       "allowed": 0.02,
       "gate": "V4_two_span_uniform",
-      "got": 580880.6497380855,
+      "got": 548650.3777893074,
       "note": "virtual-work minimum at a/L = sqrt(2)-1",
       "passed": true,
-      "reference": 581136.8581661144,
-      "rel_error": -0.0004408745107606915
+      "reference": 548892.3704446388,
+      "rel_error": -0.0004408745108541723
     },
     {
       "allowed": 0.002,
       "gate": "V5a_elastic_midspan_moment",
-      "got": 0.5516088867163121,
+      "got": 0.5516088867196858,
       "note": "q L^2/8",
       "passed": true,
       "reference": 0.55125,
-      "rel_error": 0.0006510416622442783
+      "rel_error": 0.0006510416683642717
     },
     {
       "allowed": 0.01,
       "gate": "V5b_elastic_midspan_deflection",
-      "got": 1.3196522552972521e-08,
+      "got": 1.4386243558487543e-08,
       "note": "5 q L^4/384EI",
       "passed": true,
-      "reference": 1.3196522553027309e-08,
-      "rel_error": -4.151679000585773e-12
+      "reference": 1.4386243558464855e-08,
+      "rel_error": 1.5769607841775724e-12
     },
     {
       "allowed": 1e-12,
       "gate": "V6_axial_reduction_15",
-      "got": 0.9775,
+      "got": 0.9775000000000001,
       "note": "Mp(1-(P/Py)^2)",
       "passed": true,
       "reference": 0.9775,
-      "rel_error": 0.0
+      "rel_error": 2.220446049250313e-16
     },
     {
       "allowed": 0.02,
       "gate": "V6_collapse_scales_15",
-      "got": 0.9749610389610985,
+      "got": 0.9749610389609763,
       "note": "collapse load carries the same axial reduction",
       "passed": true,
       "reference": 0.9775,
-      "rel_error": -0.002597402597341647
+      "rel_error": -0.002597402597466769
     },
     {
       "allowed": 1e-12,
@@ -319,11 +319,11 @@
     {
       "allowed": 0.02,
       "gate": "V6_collapse_scales_30",
-      "got": 0.9076363636364191,
+      "got": 0.9076363636363053,
       "note": "collapse load carries the same axial reduction",
       "passed": true,
       "reference": 0.91,
-      "rel_error": -0.002597402597341647
+      "rel_error": -0.002597402597466769
     },
     {
       "allowed": 1e-12,
@@ -337,20 +337,20 @@
     {
       "allowed": 0.02,
       "gate": "V6_collapse_scales_45",
-      "got": 0.79542857142862,
+      "got": 0.7954285714285202,
       "note": "collapse load carries the same axial reduction",
       "passed": true,
       "reference": 0.7975,
-      "rel_error": -0.002597402597341647
+      "rel_error": -0.00259740259746688
     },
     {
       "allowed": 1.0,
       "gate": "V7_mesh_convergence",
-      "got": 0.0006506180827634545,
+      "got": 0.0006506180888781188,
       "note": "|V1 relative error| at 32 elements/span vs a 0.2 % budget",
       "passed": true,
       "reference": 0.002,
-      "rel_error": 0.3253090413817272
+      "rel_error": 0.3253090444390594
     },
     {
       "allowed": 0.0,
@@ -373,128 +373,128 @@
     {
       "allowed": 1e-12,
       "gate": "V9d_modal_share_partition",
-      "got": 1.0000000000000002,
+      "got": 1.0,
       "note": "modal x + y + torsion shares sum to one",
       "passed": true,
       "reference": 1.0,
-      "rel_error": 2.220446049250313e-16
+      "rel_error": 0.0
     },
     {
       "allowed": 0.02,
       "gate": "V9c_load_share_terms_convergence",
-      "got": 0.16798276577064125,
+      "got": 0.16733446553734693,
       "note": "x share, terms 121 vs 61",
       "passed": true,
-      "reference": 0.1679827528322245,
-      "rel_error": 7.702229276596029e-08
+      "reference": 0.16733445213916462,
+      "rel_error": 8.006828333684268e-08
     },
     {
       "allowed": 0.02,
       "gate": "V10_frame_vs_closed_form",
-      "got": 1402016.3002917478,
+      "got": 1363657.2186552444,
       "note": "SS central-patch collapse F_u = 8 Mp/(2L-c)",
       "passed": true,
-      "reference": 1417594.259183674,
-      "rel_error": -0.010989010988868397
+      "reference": 1378808.9655288665,
+      "rel_error": -0.010989010988777803
     },
     {
       "allowed": 0.005,
       "gate": "V11a_x30_eccentric_patch",
-      "got": 1853929.4235360497,
+      "got": 1803206.025966995,
       "note": "determinate span, c/L = 0.5, n = 64 (independent closed form)",
       "passed": true,
-      "reference": 1854518.9157295586,
-      "rel_error": -0.00031786798641364467
+      "reference": 1803779.3897551897,
+      "rel_error": -0.0003178680228032027
     },
     {
       "allowed": 0.005,
       "gate": "V11b_x50_eccentric_patch",
-      "got": 1557379.9223678056,
+      "got": 1514770.101306891,
       "note": "determinate span, c/L = 0.5, n = 64 (independent closed form)",
       "passed": true,
-      "reference": 1557795.8892128288,
-      "rel_error": -0.0002670226875700621
+      "reference": 1515174.687394359,
+      "rel_error": -0.00026702273396850273
     },
     {
       "allowed": 0.005,
       "gate": "V11c_x70_eccentric_patch",
-      "got": 1853929.4235360404,
+      "got": 1803206.0259557636,
       "note": "determinate span, c/L = 0.5, n = 64 (independent closed form)",
       "passed": true,
-      "reference": 1854518.9157295588,
-      "rel_error": -0.0003178679864187517
+      "reference": 1803779.3897551901,
+      "rel_error": -0.00031786802902999955
     },
     {
       "allowed": 1e-12,
       "gate": "V12a_closed_form_central_patch",
-      "got": 1635685.6836734703,
+      "got": 1590933.421764077,
       "note": "a = L/2 reproduces F_u = 8 Mp/(2L-c)",
       "passed": true,
-      "reference": 1635685.68367347,
-      "rel_error": 2.220446049250313e-16
+      "reference": 1590933.421764077,
+      "rel_error": 0.0
     },
     {
       "allowed": 1e-05,
       "gate": "V12b_closed_form_point_load",
-      "got": 1582136.7325861664,
+      "got": 1538849.5667572438,
       "note": "c -> 0 reproduces the point-load value Mp L/(a(L-a))",
       "passed": true,
-      "reference": 1582136.449981779,
+      "reference": 1538849.2918848956,
       "rel_error": 1.7862200651919125e-07
     },
     {
       "allowed": 1e-09,
       "gate": "V13a_worst_centre_closed_form",
-      "got": 1635685.6836734703,
+      "got": 1590933.421764077,
       "note": "closed form is minimum at a = L/2",
       "passed": true,
-      "reference": 1635685.6836734703,
+      "reference": 1590933.421764077,
       "rel_error": 0.0
     },
     {
       "allowed": 0.005,
       "gate": "V13b_worst_centre_solver",
-      "got": 1556133.353581503,
+      "got": 1513557.6386370878,
       "note": "hinge solver is minimum at a = L/2",
       "passed": true,
-      "reference": 1556133.353581503,
+      "reference": 1513557.6386370878,
       "rel_error": 0.0
     },
     {
       "allowed": 0.02,
       "gate": "V14a_x25_plate_deflection",
-      "got": 7.111140447644292e-10,
+      "got": 7.489077971324104e-10,
       "note": "Navier series vs 13-point FD, nx = 240",
       "passed": true,
-      "reference": 7.111696870859152e-10,
-      "rel_error": -7.824056972116633e-05
+      "reference": 7.489801905249514e-10,
+      "rel_error": -9.665595092744894e-05
     },
     {
       "allowed": 0.02,
       "gate": "V14a_x25_plate_moment",
-      "got": 0.06607533765550641,
+      "got": 0.06487119589847654,
       "note": "Navier series vs 13-point FD, nx = 240",
       "passed": true,
-      "reference": 0.06617185629092717,
-      "rel_error": -0.001458605528556034
+      "reference": 0.06496349173956639,
+      "rel_error": -0.001420733994100365
     },
     {
       "allowed": 0.02,
       "gate": "V14b_x50_plate_deflection",
-      "got": 7.01700189310716e-10,
+      "got": 7.38952367019364e-10,
       "note": "Navier series vs 13-point FD, nx = 240",
       "passed": true,
-      "reference": 7.017872760530055e-10,
-      "rel_error": -0.00012409279173508647
+      "reference": 7.390438512373775e-10,
+      "rel_error": -0.00012378726629047598
     },
     {
       "allowed": 0.02,
       "gate": "V14b_x50_plate_moment",
-      "got": 0.06483440674743016,
+      "got": 0.06372807180151906,
       "note": "Navier series vs 13-point FD, nx = 240",
       "passed": true,
-      "reference": 0.06483074819486123,
-      "rel_error": 5.643236690611175e-05
+      "reference": 0.06372445505971952,
+      "rel_error": 5.675594708720588e-05
     },
     {
       "allowed": 0.0,
@@ -508,11 +508,11 @@
     {
       "allowed": 0.05,
       "gate": "V7b_case_study_mesh",
-      "got": 7195355.343164301,
+      "got": 6938251.762642993,
       "note": "grillage plastic pressure, n=16 vs n=8",
       "passed": true,
-      "reference": 7044493.515403205,
-      "rel_error": 0.021415567695708404
+      "reference": 6792246.646307216,
+      "rel_error": 0.021495850186058263
     },
     {
       "allowed": 0.0,
@@ -535,84 +535,84 @@
   ],
   "convergence": [
     {
-      "V1_relative_error": -0.04000000000000159,
-      "V4_relative_error": -0.011740238538057612,
+      "V1_relative_error": -0.0400000000000017,
+      "V4_relative_error": -0.011740238538056391,
       "elements_per_span": 4
     },
     {
-      "V1_relative_error": -0.010309278350544182,
-      "V4_relative_error": -0.004500240285604251,
+      "V1_relative_error": -0.01030927835051898,
+      "V4_relative_error": -0.004500240285591817,
       "elements_per_span": 8
     },
     {
-      "V1_relative_error": -0.002597402597341647,
-      "V4_relative_error": -0.0004408745107606915,
+      "V1_relative_error": -0.002597402597466769,
+      "V4_relative_error": -0.0004408745108541723,
       "elements_per_span": 16
     },
     {
-      "V1_relative_error": -0.0006506180827634545,
-      "V4_relative_error": -0.0004115696584093831,
+      "V1_relative_error": -0.0006506180888781188,
+      "V4_relative_error": -0.000411569662087774,
       "elements_per_span": 32
     }
   ],
   "eccentric_patch": {
-    "closed_form_central_force": 1635685.6836734703,
-    "closed_form_point_load_force": 1582136.7325861664,
+    "closed_form_central_force": 1590933.421764077,
+    "closed_form_point_load_force": 1538849.5667572438,
     "frame_line_gates": [
       {
-        "closed_form_line_load": 1854518.9157295586,
+        "closed_form_line_load": 1803779.3897551897,
         "hinges": 1,
         "maximum_at": "inside_patch",
         "patch_centre_fraction": 0.3,
         "patch_centre_x": 0.84,
-        "rel_error": -0.00031786798641364467,
-        "solver_line_load": 1853929.4235360497
+        "rel_error": -0.0003178680228032027,
+        "solver_line_load": 1803206.025966995
       },
       {
-        "closed_form_line_load": 1557795.8892128288,
+        "closed_form_line_load": 1515174.687394359,
         "hinges": 1,
         "maximum_at": "inside_patch",
         "patch_centre_fraction": 0.5,
         "patch_centre_x": 1.4,
-        "rel_error": -0.0002670226875700621,
-        "solver_line_load": 1557379.9223678056
+        "rel_error": -0.00026702273396850273,
+        "solver_line_load": 1514770.101306891
       },
       {
-        "closed_form_line_load": 1854518.9157295588,
+        "closed_form_line_load": 1803779.3897551901,
         "hinges": 1,
         "maximum_at": "inside_patch",
         "patch_centre_fraction": 0.7,
         "patch_centre_x": 1.9599999999999997,
-        "rel_error": -0.0003178679864187517,
-        "solver_line_load": 1853929.4235360404
+        "rel_error": -0.00031786802902999955,
+        "solver_line_load": 1803206.0259557636
       }
     ],
     "worst_position_scan": {
       "closed_form_force": [
-        2180914.239082189,
-        1947244.8585488058,
-        1797456.7938234084,
-        1703839.2532585852,
-        1652207.7611528216,
-        1635685.6836734703,
-        1652207.7611528216,
-        1703839.2532585848,
-        1797456.7938234077,
-        1947244.858548805,
-        2180914.2390821883
+        2121244.55669545,
+        1893968.3563569018,
+        1748278.4840717765,
+        1657222.3137851728,
+        1607003.4561974914,
+        1590933.421764077,
+        1607003.4561974914,
+        1657222.3137851723,
+        1748278.4840717758,
+        1893968.356356901,
+        2121244.5566954496
       ],
       "hinge_solver_line_load": [
-        2074106.6122655333,
-        1852163.1904964547,
-        1709856.1742496174,
-        1620900.164325179,
-        1571834.927545038,
-        1556133.353581503,
-        1571834.9275448653,
-        1620900.1643245362,
-        1709856.1742490875,
-        1852163.190495122,
-        2074106.612263622
+        2017359.1801230384,
+        1801488.1170220166,
+        1663074.612179093,
+        1576552.4333345916,
+        1528829.6184817164,
+        1513557.6386370878,
+        1528829.6184817187,
+        1576552.4333345732,
+        1663074.6121791042,
+        1801488.1170216089,
+        2017359.1801219338
       ],
       "patch_centre_fractions": [
         0.250000001,
@@ -631,240 +631,240 @@
   },
   "load_shares": {
     "121": {
-      "torsion": 0.10973751569866702,
-      "x": 0.16798276577064125,
-      "y": 0.8320172342293587
+      "torsion": 0.10974892748452678,
+      "x": 0.16733446553734693,
+      "y": 0.8326655344626531
     },
     "61": {
-      "torsion": 0.10973751704031129,
-      "x": 0.1679827528322245,
-      "y": 0.8320172471677755
+      "torsion": 0.10974892886979994,
+      "x": 0.16733445213916462,
+      "y": 0.8326655478608354
     }
   },
   "module": "tensorfem.grillage_plastic_collapse",
   "n_failed": 0,
   "odd_only_witness": {
-    "fd_m_x_max": 0.06512153704544484,
-    "fd_w_max": 7.090150644515126e-10,
-    "fixed_m_x_error": -0.0005309613292429072,
-    "fixed_m_x_max": 0.06508696002757285,
-    "fixed_w_error": -0.00048214584587102927,
-    "fixed_w_max": 7.086732157835273e-10,
-    "odd_only_m_x_error": -0.5271108605692545,
-    "odd_only_m_x_max": 0.03079526761182782,
-    "odd_only_w_error": -0.4986612584180027,
-    "odd_only_w_max": 3.5545672017480007e-10,
+    "fd_m_x_max": 0.0639718762063778,
+    "fd_w_max": 7.463814144064781e-10,
+    "fixed_m_x_error": -0.0004975255523195221,
+    "fixed_m_x_max": 0.06394004856333531,
+    "fixed_w_error": -0.0004890844396842065,
+    "fixed_w_max": 7.460163708706224e-10,
+    "odd_only_m_x_error": -0.5263177509922105,
+    "odd_only_m_x_max": 0.030302342194684938,
+    "odd_only_w_error": -0.4994405165892706,
+    "odd_only_w_max": 3.736082952226762e-10,
     "patch_centre_fraction": 0.3
   },
   "patch_position_map": [
     {
       "axial_ratio": 0.0,
-      "frame_limit": 6945118.449036713,
+      "frame_limit": 6687445.870406449,
       "frame_reserve": 1.0,
       "governing_member_line": "transverse_frame",
       "governing_mode": "plate_local_bending",
-      "ice_pressure_grillage_plastic": 6945118.449036713,
+      "ice_pressure_grillage_plastic": 6687445.870406449,
       "ice_pressure_panel_limit": 2274311.1848831177,
       "ice_pressure_ultimate": 2274311.1848831177,
-      "load_share_x": 0.1640096056849775,
-      "load_share_y": 0.8359903943150225,
+      "load_share_x": 0.16230282695998008,
+      "load_share_y": 0.8376971730400199,
       "margin_vs_design": 0.5685777962207794,
       "patch_centre_x": 2.1,
       "patch_centre_x_fraction": 0.25,
       "patch_centre_y_fraction": 0.5,
-      "stiffener_limit": 131696157.82498328,
-      "stiffener_reserve": 1.607586817770331
+      "stiffener_limit": 125692601.03532915,
+      "stiffener_reserve": 1.6076824730225416
     },
     {
       "axial_ratio": 0.3,
-      "frame_limit": 6945118.449036713,
+      "frame_limit": 6687445.870406449,
       "frame_reserve": 1.0,
       "governing_member_line": "transverse_frame",
       "governing_mode": "plate_local_bending",
-      "ice_pressure_grillage_plastic": 6945118.449036713,
+      "ice_pressure_grillage_plastic": 6687445.870406449,
       "ice_pressure_panel_limit": 2164835.3338241577,
       "ice_pressure_ultimate": 2164835.3338241577,
-      "load_share_x": 0.1640096056849775,
-      "load_share_y": 0.8359903943150225,
+      "load_share_x": 0.16230282695998008,
+      "load_share_y": 0.8376971730400199,
       "margin_vs_design": 0.5412088334560394,
       "patch_centre_x": 2.1,
       "patch_centre_x_fraction": 0.25,
       "patch_centre_y_fraction": 0.5,
-      "stiffener_limit": 119834075.76330468,
-      "stiffener_reserve": 1.607799548611609
+      "stiffener_limit": 114370868.33227153,
+      "stiffener_reserve": 1.6079047096289527
     },
     {
       "axial_ratio": 0.0,
-      "frame_limit": 6904448.650350437,
+      "frame_limit": 6658736.860445974,
       "frame_reserve": 1.0,
       "governing_member_line": "transverse_frame",
       "governing_mode": "plate_local_bending",
-      "ice_pressure_grillage_plastic": 6904448.650350437,
+      "ice_pressure_grillage_plastic": 6658736.860445974,
       "ice_pressure_panel_limit": 2274311.1848831177,
       "ice_pressure_ultimate": 2274311.1848831177,
-      "load_share_x": 0.1590853079224433,
-      "load_share_y": 0.8409146920775568,
+      "load_share_x": 0.15869111245786058,
+      "load_share_y": 0.8413088875421394,
       "margin_vs_design": 0.5685777962207794,
       "patch_centre_x": 2.94,
       "patch_centre_x_fraction": 0.35,
       "patch_centre_y_fraction": 0.5,
-      "stiffener_limit": 40303630.081977114,
-      "stiffener_reserve": 1.29263351608451
+      "stiffener_limit": 38159799.78297492,
+      "stiffener_reserve": 1.2926055666015186
     },
     {
       "axial_ratio": 0.3,
-      "frame_limit": 6904448.650350437,
+      "frame_limit": 6658736.860445974,
       "frame_reserve": 1.0,
       "governing_member_line": "transverse_frame",
       "governing_mode": "plate_local_bending",
-      "ice_pressure_grillage_plastic": 6904448.650350437,
+      "ice_pressure_grillage_plastic": 6658736.860445974,
       "ice_pressure_panel_limit": 2164835.3338241577,
       "ice_pressure_ultimate": 2164835.3338241577,
-      "load_share_x": 0.1590853079224433,
-      "load_share_y": 0.8409146920775568,
+      "load_share_x": 0.15869111245786058,
+      "load_share_y": 0.8413088875421394,
       "margin_vs_design": 0.5412088334560394,
       "patch_centre_x": 2.94,
       "patch_centre_x_fraction": 0.35,
       "patch_centre_y_fraction": 0.5,
-      "stiffener_limit": 36671736.8196681,
-      "stiffener_reserve": 1.2925713629186368
+      "stiffener_limit": 34720901.59830099,
+      "stiffener_reserve": 1.2925406444010716
     },
     {
       "axial_ratio": 0.0,
-      "frame_limit": 6978283.59993595,
+      "frame_limit": 6727856.718570441,
       "frame_reserve": 1.0,
       "governing_member_line": "transverse_frame",
       "governing_mode": "plate_local_bending",
-      "ice_pressure_grillage_plastic": 6978283.59993595,
+      "ice_pressure_grillage_plastic": 6727856.718570441,
       "ice_pressure_panel_limit": 2274311.1848831177,
       "ice_pressure_ultimate": 2274311.1848831177,
-      "load_share_x": 0.1679827528322245,
-      "load_share_y": 0.8320172471677755,
+      "load_share_x": 0.16733445213916462,
+      "load_share_y": 0.8326655478608354,
       "margin_vs_design": 0.5685777962207794,
       "patch_centre_x": 4.2,
       "patch_centre_x_fraction": 0.5,
       "patch_centre_y_fraction": 0.5,
-      "stiffener_limit": 150175411.83390844,
-      "stiffener_reserve": 1.8359972067913637
+      "stiffener_limit": 142387996.66420984,
+      "stiffener_reserve": 1.8360546766138783
     },
     {
       "axial_ratio": 0.3,
-      "frame_limit": 6978283.59993595,
+      "frame_limit": 6727856.718570441,
       "frame_reserve": 1.0,
       "governing_member_line": "transverse_frame",
       "governing_mode": "plate_local_bending",
-      "ice_pressure_grillage_plastic": 6978283.59993595,
+      "ice_pressure_grillage_plastic": 6727856.718570441,
       "ice_pressure_panel_limit": 2164835.3338241577,
       "ice_pressure_ultimate": 2164835.3338241577,
-      "load_share_x": 0.1679827528322245,
-      "load_share_y": 0.8320172471677755,
+      "load_share_x": 0.16733445213916462,
+      "load_share_y": 0.8326655478608354,
       "margin_vs_design": 0.5412088334560394,
       "patch_centre_x": 4.2,
       "patch_centre_x_fraction": 0.5,
       "patch_centre_y_fraction": 0.5,
-      "stiffener_limit": 136650141.68575394,
-      "stiffener_reserve": 1.8361250107442078
+      "stiffener_limit": 129563685.43549733,
+      "stiffener_reserve": 1.8361881823458819
     },
     {
       "axial_ratio": 0.0,
-      "frame_limit": 6904448.650350437,
+      "frame_limit": 6658736.860445997,
       "frame_reserve": 1.0,
       "governing_member_line": "transverse_frame",
       "governing_mode": "plate_local_bending",
-      "ice_pressure_grillage_plastic": 6904448.650350437,
+      "ice_pressure_grillage_plastic": 6658736.860445997,
       "ice_pressure_panel_limit": 2274311.1848831177,
       "ice_pressure_ultimate": 2274311.1848831177,
-      "load_share_x": 0.15908530792244321,
-      "load_share_y": 0.8409146920775568,
+      "load_share_x": 0.1586911124578605,
+      "load_share_y": 0.8413088875421395,
       "margin_vs_design": 0.5685777962207794,
       "patch_centre_x": 5.460000000000001,
       "patch_centre_x_fraction": 0.65,
       "patch_centre_y_fraction": 0.5,
-      "stiffener_limit": 40303630.081976876,
-      "stiffener_reserve": 1.292440599883353
+      "stiffener_limit": 38159799.782975025,
+      "stiffener_reserve": 1.2924126545716277
     },
     {
       "axial_ratio": 0.3,
-      "frame_limit": 6904448.650350437,
+      "frame_limit": 6658736.860445997,
       "frame_reserve": 1.0,
       "governing_member_line": "transverse_frame",
       "governing_mode": "plate_local_bending",
-      "ice_pressure_grillage_plastic": 6904448.650350437,
+      "ice_pressure_grillage_plastic": 6658736.860445997,
       "ice_pressure_panel_limit": 2164835.3338241577,
       "ice_pressure_ultimate": 2164835.3338241577,
-      "load_share_x": 0.15908530792244321,
-      "load_share_y": 0.8409146920775568,
+      "load_share_x": 0.1586911124578605,
+      "load_share_y": 0.8413088875421395,
       "margin_vs_design": 0.5412088334560394,
       "patch_centre_x": 5.460000000000001,
       "patch_centre_x_fraction": 0.65,
       "patch_centre_y_fraction": 0.5,
-      "stiffener_limit": 36671736.81966805,
-      "stiffener_reserve": 1.292378455993396
+      "stiffener_limit": 34720901.59830097,
+      "stiffener_reserve": 1.292347742060345
     },
     {
       "axial_ratio": 0.0,
-      "frame_limit": 6945118.449036736,
+      "frame_limit": 6687445.870406451,
       "frame_reserve": 1.0,
       "governing_member_line": "transverse_frame",
       "governing_mode": "plate_local_bending",
-      "ice_pressure_grillage_plastic": 6945118.449036736,
+      "ice_pressure_grillage_plastic": 6687445.870406451,
       "ice_pressure_panel_limit": 2274311.1848831177,
       "ice_pressure_ultimate": 2274311.1848831177,
-      "load_share_x": 0.16400960568497738,
-      "load_share_y": 0.8359903943150226,
+      "load_share_x": 0.16230282695998005,
+      "load_share_y": 0.83769717304002,
       "margin_vs_design": 0.5685777962207794,
       "patch_centre_x": 6.300000000000001,
       "patch_centre_x_fraction": 0.75,
       "patch_centre_y_fraction": 0.5,
-      "stiffener_limit": 127867781.14402425,
-      "stiffener_reserve": 1.5608546428351495
+      "stiffener_limit": 122038746.35406846,
+      "stiffener_reserve": 1.5609475174114116
     },
     {
       "axial_ratio": 0.3,
-      "frame_limit": 6945118.449036736,
+      "frame_limit": 6687445.870406451,
       "frame_reserve": 1.0,
       "governing_member_line": "transverse_frame",
       "governing_mode": "plate_local_bending",
-      "ice_pressure_grillage_plastic": 6945118.449036736,
+      "ice_pressure_grillage_plastic": 6687445.870406451,
       "ice_pressure_panel_limit": 2164835.3338241577,
       "ice_pressure_ultimate": 2164835.3338241577,
-      "load_share_x": 0.16400960568497738,
-      "load_share_y": 0.8359903943150226,
+      "load_share_x": 0.16230282695998005,
+      "load_share_y": 0.83769717304002,
       "margin_vs_design": 0.5412088334560394,
       "patch_centre_x": 6.300000000000001,
       "patch_centre_x_fraction": 0.75,
       "patch_centre_y_fraction": 0.5,
-      "stiffener_limit": 116350527.04925473,
-      "stiffener_reserve": 1.5610611896403408
+      "stiffener_limit": 111046133.78772807,
+      "stiffener_reserve": 1.561163293651362
     }
   ],
   "plate_eccentric": [
     {
-      "fd_m_x_max": 0.06617185629092717,
-      "fd_w_max": 7.111696870859152e-10,
+      "fd_m_x_max": 0.06496349173956639,
+      "fd_w_max": 7.489801905249514e-10,
       "fd_w_peak_x_fraction": 0.25,
-      "navier_m_x_max": 0.06607533765550641,
-      "navier_w_max": 7.111140447644292e-10,
+      "navier_m_x_max": 0.06487119589847654,
+      "navier_w_max": 7.489077971324104e-10,
       "patch_centre_fraction": 0.25,
-      "rel_error_m_x": -0.001458605528556034,
-      "rel_error_w": -7.824056972116633e-05
+      "rel_error_m_x": -0.001420733994100365,
+      "rel_error_w": -9.665595092744894e-05
     },
     {
-      "fd_m_x_max": 0.06483074819486123,
-      "fd_w_max": 7.017872760530055e-10,
+      "fd_m_x_max": 0.06372445505971952,
+      "fd_w_max": 7.390438512373775e-10,
       "fd_w_peak_x_fraction": 0.4958333333333333,
-      "navier_m_x_max": 0.06483440674743016,
-      "navier_w_max": 7.01700189310716e-10,
+      "navier_m_x_max": 0.06372807180151906,
+      "navier_w_max": 7.38952367019364e-10,
       "patch_centre_fraction": 0.5,
-      "rel_error_m_x": 5.643236690611175e-05,
-      "rel_error_w": -0.00012409279173508647
+      "rel_error_m_x": 5.675594708720588e-05,
+      "rel_error_w": -0.00012378726629047598
     }
   ],
   "reference": {
-    "Mp_frame": 930296.232589286,
-    "Mp_stiffener": 219854.6442857143,
-    "plastic_modulus_frame": 0.0026205527678571437,
-    "plastic_modulus_stiffener": 0.0006193088571428572,
+    "Mp_frame": 904843.3836283187,
+    "Mp_stiffener": 207655.96805555557,
+    "plastic_modulus_frame": 0.002548854601769912,
+    "plastic_modulus_stiffener": 0.0005849463888888889,
     "span": 2.1,
     "yield_stress": 355000000.0
   },
@@ -873,91 +873,92 @@
       "axial_ratio": 0.0,
       "frame_reserve": 1.0,
       "governing_mode": "plate_local_bending",
-      "ice_pressure_grillage_plastic": 10846700.827120591,
+      "ice_pressure_grillage_plastic": 10461635.758828312,
       "ice_pressure_panel_limit": 2447272.539138794,
       "ice_pressure_ultimate": 2447272.539138794,
       "patch_length": 0.70035,
-      "stiffener_reserve": 1.7883151860062767
+      "stiffener_reserve": 1.7883845557873026
     },
     {
       "axial_ratio": 0.15,
       "frame_reserve": 1.0,
       "governing_mode": "plate_local_bending",
-      "ice_pressure_grillage_plastic": 10846700.827120591,
+      "ice_pressure_grillage_plastic": 10461635.758828312,
       "ice_pressure_panel_limit": 2418338.0603790283,
       "ice_pressure_ultimate": 2418338.0603790283,
       "patch_length": 0.70035,
-      "stiffener_reserve": 1.7883510858764364
+      "stiffener_reserve": 1.788422057167041
     },
     {
       "axial_ratio": 0.3,
       "frame_reserve": 1.0,
       "governing_mode": "plate_local_bending",
-      "ice_pressure_grillage_plastic": 10846700.827120591,
+      "ice_pressure_grillage_plastic": 10461635.758828312,
       "ice_pressure_panel_limit": 2329472.8994369507,
       "ice_pressure_ultimate": 2329472.8994369507,
       "patch_length": 0.70035,
-      "stiffener_reserve": 1.7884694537904005
+      "stiffener_reserve": 1.7885457063045087
     },
     {
       "axial_ratio": 0.0,
       "frame_reserve": 1.0,
       "governing_mode": "plate_local_bending",
-      "ice_pressure_grillage_plastic": 7044493.515403205,
+      "ice_pressure_grillage_plastic": 6792246.646307216,
       "ice_pressure_panel_limit": 2274311.1848831177,
       "ice_pressure_ultimate": 2274311.1848831177,
       "patch_length": 1.05,
-      "stiffener_reserve": 1.8540569330647827
+      "stiffener_reserve": 1.854096234399772
     },
     {
       "axial_ratio": 0.15,
       "frame_reserve": 1.0,
       "governing_mode": "plate_local_bending",
-      "ice_pressure_grillage_plastic": 7044493.515403205,
+      "ice_pressure_grillage_plastic": 6792246.646307216,
       "ice_pressure_panel_limit": 2247419.9533462524,
       "ice_pressure_ultimate": 2247419.9533462524,
       "patch_length": 1.05,
-      "stiffener_reserve": 1.8540772720770142
+      "stiffener_reserve": 1.8541174807446348
     },
     {
       "axial_ratio": 0.3,
       "frame_reserve": 1.0,
       "governing_mode": "plate_local_bending",
-      "ice_pressure_grillage_plastic": 7044493.515403205,
+      "ice_pressure_grillage_plastic": 6792246.646307216,
       "ice_pressure_panel_limit": 2164835.3338241577,
       "ice_pressure_ultimate": 2164835.3338241577,
       "patch_length": 1.05,
-      "stiffener_reserve": 1.854144333223471
+      "stiffener_reserve": 1.8541875339595524
     },
     {
       "axial_ratio": 0.0,
       "frame_reserve": 1.0,
       "governing_mode": "plate_local_bending",
-      "ice_pressure_grillage_plastic": 5144210.524910776,
+      "ice_pressure_grillage_plastic": 4958823.559305179,
       "ice_pressure_panel_limit": 2232260.1079940796,
       "ice_pressure_ultimate": 2232260.1079940796,
       "patch_length": 1.39965,
-      "stiffener_reserve": 1.8489372550505134
+      "stiffener_reserve": 1.8489764478612343
     },
     {
       "axial_ratio": 0.15,
       "frame_reserve": 1.0,
       "governing_mode": "plate_local_bending",
-      "ice_pressure_grillage_plastic": 5144210.524910776,
+      "ice_pressure_grillage_plastic": 4958823.559305179,
       "ice_pressure_panel_limit": 2205867.1712875366,
       "ice_pressure_ultimate": 2205867.1712875366,
       "patch_length": 1.39965,
-      "stiffener_reserve": 1.848957537899856
+      "stiffener_reserve": 1.8489976355377555
     },
     {
       "axial_ratio": 0.3,
       "frame_reserve": 1.0,
       "governing_mode": "plate_local_bending",
-      "ice_pressure_grillage_plastic": 5144210.524910776,
+      "ice_pressure_grillage_plastic": 4958823.559305179,
       "ice_pressure_panel_limit": 2124809.6227645874,
       "ice_pressure_ultimate": 2124809.6227645874,
       "patch_length": 1.39965,
-      "stiffener_reserve": 1.8490244138678156
+      "stiffener_reserve": 1.8490674953120676
     }
-  ]
+  ],
+  "web_origin": "plate_mid"
 }
