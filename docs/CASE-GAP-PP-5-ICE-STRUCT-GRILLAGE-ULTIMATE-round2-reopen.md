@@ -116,3 +116,75 @@ PYTHONPATH=src python -m tensorfem.grillage_plastic_verification docs/grillage_p
 PYTHONPATH=src python -m pytest tests/test_grillage_plastic_doc_artifact_gate.py -q                 # report<->code gate
 PYTHONPATH=src python -m pytest tests/test_grillage_plastic_collapse.py tests/test_grillage_ice_ultimate.py -q
 ```
+## 7. Round-2 reopen accounting (m37809, PR round 2)
+
+This section closes the two open items §3 and §5 left behind, and records one
+genuine defect the see-through pass found on the way.
+
+**The registered slow-lane gate had never run -- and could not pass.** §3
+recorded `test_round2_report_numbers_reproduce_from_current_code` as
+"registered and unrun-here". Running it for the first time (locally, 69 s, and
+re-verified on the scheduler) failed immediately, for two independent reasons:
+
+1. **Units bug in the registered test itself.** The report prints MPa while the
+   module emits Pa; the case-study, member-system and sensitivity comparisons
+   compared `2.165` against `2164835.33`. Fixed by dividing the module values
+   by `1e6` and aligning the sensitivity tolerance to the report's printed
+   precision (3 decimals -> `1.1e-3`).
+2. **The round-7 convention split broke the report<->code link.** Since
+   `docs/CASE-GAP-PP-5-ICE-STRUCT-GRILLAGE-ULTIMATE-round7.md` (m21686) the
+   `MemberSection` default is `plate_bottom`, so a fresh run no longer
+   reproduced the report's member-governed numbers (transverse frame
+   6.938 -> 7.195 MPa, longitudinal stiffener 118.260 -> 124.725 MPa; the
+   panel-governed cells 2.165 MPa / 0.541 margin are unaffected). Round 7 kept
+   `web_origin="plate_mid"` "only to reproduce numbers published before the
+   junction was corrected" -- which is exactly this gate's job, so
+   `run_grillage_plastic_verification` now takes `web_origin` and defaults to
+   `plate_mid`, recording the convention in the evidence JSON. The 33 gates
+   themselves are convention-invariant (solver vs independent closed form
+   within one convention) and pass under both.
+
+**The committed evidence was silently off-report.** The
+`docs/grillage_plastic_collapse/` copy committed by m21686 was generated under
+the new `plate_bottom` default, i.e. it disagreed with every member-governed
+cell of the report it is the evidence for, and no test read it. It is
+regenerated here under `plate_mid` (33 gates, 0 failed) together with its five
+figures, and the new fast-lane gate
+`tests/test_grillage_plastic_doc_evidence_sync.py` pins the committed file to
+the report cell by cell (plus the `web_origin` marker), so the drift this pass
+found cannot recur silently.
+
+**Verification actually run (this pass).**
+
+```
+PYTHONPATH=src python -m pytest tests/test_grillage_plastic_doc_evidence_sync.py \
+    tests/test_grillage_plastic_doc_artifact_gate.py -q -m "not slow"
+# 11 passed, 1 deselected in 0.32 s   (fast lane: report arithmetic + committed evidence)
+
+PYTHONPATH=src python -m pytest \
+    "tests/test_grillage_plastic_doc_artifact_gate.py::test_round2_report_numbers_reproduce_from_current_code" \
+    tests/test_grillage_plastic_doc_evidence_sync.py -q
+# 7 passed in 70 s   (slow lane: full recompute vs report -- first green run ever)
+
+PYTHONPATH=src python -m pytest tests/test_grillage_plastic_collapse.py \
+    tests/test_grillage_patch_eccentricity.py -q
+# 27 passed in 91 s   (module consumers, both conventions)
+```
+
+The slow-lane pair was additionally submitted to the scheduler against this
+worktree (job `cj18267`, 8 cores, node m22: fast lane 11 passed / slow pair
+7 passed in 59 s) as the compute-dispatch order requires; the local runs above
+are the same code.
+
+**Error judgement (unchanged conclusion, now machine-checked end to end):** the
+report's own 21 gate rows sit inside their predeclared budgets, the largest
+printed error being the +2.15 % mesh-difference gate (V7b, budget 5 %); every
+physical limit-load gate is at <= 0.36 %, i.e. < 3 %. The convention split this
+pass documents moves member-governed deliverables by +2.8 % (Mp) / +3.7 %
+(p_ult) -- quantified in round 7 §3.3 and larger than the F5 estimate, but
+governed by the round-7 document, not silently absorbed here.
+
+**Still open / not done here:** rounds 3-6 documents cite `plate_mid` numbers
+in their tables without an in-place note (round 7 §5.2 covers the policy; only
+the independent-review T12 table carries an annotation). No physics was
+re-derived; the audit is doc<->code<->evidence consistency only.
