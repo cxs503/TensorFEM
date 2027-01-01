@@ -96,6 +96,7 @@ __all__ = [
     "uniform_patch_total_force",
     "project_pressure_to_nodes",
     "peak_stresses",
+    "exact_consistent_load",
 ]
 
 
