@@ -453,3 +453,73 @@ def test_exact_consistent_load_step_patch_force_conserving():
     assert applied == pytest.approx(force, rel=1e-10)
     assert info["force_error_rel"] < 1e-10
     assert info["projected_force"] == pytest.approx(force, rel=1e-10)
+
+
+# ---------------------------------------------------------------------------
+# m37791 see-through round 3 (reopen of PR#1263 / m21619): end-to-end force
+# conservation for a discontinuous (step) patch through the public chain
+# ---------------------------------------------------------------------------
+def test_end_to_end_step_patch_conserves_force():
+    """The full public chain must conserve force for a step patch.
+
+    End-to-end counterpart of ``test_exact_consistent_load_step_patch_force_
+    conserving``: it runs ``contact_pressure_to_plate_load`` (contact -> exact
+    sub-cell projection -> Mindlin Q4 solve) for a discontinuous step patch and
+    asserts the applied force equals the contact force to machine precision.
+    The legacy bilinear nodal reconstruction inflated the applied force by
+    ~20 % at nx=16; the m21619 exact sub-cell splitting removed that, and this
+    test guards the property through the *whole* chain (not just the raw
+    projector), so a regression that re-routes the step patch through the
+    bilinear path is caught here.
+    """
+    import numpy as np
+    import tensorfem.patch_from_contact as P
+
+    half, force, nx = 0.2, 4.0e4, 16
+    p0 = force / (4.0 * half * half)
+    xs = np.linspace(0.5 - half, 0.5 + half, 9)
+    ys = np.linspace(0.5 - half, 0.5 + half, 9)
+    XX, YY = np.meshgrid(xs, ys)
+    data = P.ContactPressureData(
+        node_positions=np.column_stack([XX.ravel(), YY.ravel()]),
+        normal_pressures=np.full(XX.size, p0),
+        contact_area=4.0 * half * half,
+    )
+    sol, patch = P.contact_pressure_to_plate_load(data, nx, SIDE, E, NU, T, 0.0)
+    # the chain must report the exact projection method for a tensor-product grid
+    assert patch.metadata["projection_method"] == "exact_subcell_splitting"
+    # applied force == contact force to machine precision (the m21619 property)
+    assert patch.metadata["applied_force"] == pytest.approx(force, rel=1e-10)
+    assert patch.metadata["load_balance_rel"] == pytest.approx(0.0, abs=1e-10)
+    # and the solve produced a finite, non-trivial deflection
+    w = float(np.max(np.abs(sol.displacement[0::3].numpy())))
+    assert np.isfinite(w) and w > 0.0
+
+
+def test_end_to_end_step_patch_matches_raw_projector():
+    """Chain applied force must equal the raw projector's force-conserving load.
+
+    Independent cross-check: the force the end-to-end chain actually applies
+    (``applied_force``) must equal the sum of the raw ``exact_consistent_load``
+    vector for the same step patch.  This ties the public chain to the
+    force-conserving projector so the two cannot drift apart.
+    """
+    import numpy as np
+    import tensorfem.patch_from_contact as P
+
+    half, force, nx = 0.2, 4.0e4, 16
+    p0 = force / (4.0 * half * half)
+    xs = np.linspace(0.5 - half, 0.5 + half, 9)
+    ys = np.linspace(0.5 - half, 0.5 + half, 9)
+    XX, YY = np.meshgrid(xs, ys)
+    data = P.ContactPressureData(
+        node_positions=np.column_stack([XX.ravel(), YY.ravel()]),
+        normal_pressures=np.full(XX.size, p0),
+        contact_area=4.0 * half * half,
+    )
+    nodes, elements = P.structured_square_mesh(nx, SIDE, dtype=torch.float64)
+    load, _ = P.exact_consistent_load(data, nodes.numpy(), elements.numpy())
+    raw_force = float(load[0::3].sum())
+
+    sol, patch = P.contact_pressure_to_plate_load(data, nx, SIDE, E, NU, T, 0.0)
+    assert patch.metadata["applied_force"] == pytest.approx(raw_force, rel=1e-12)
