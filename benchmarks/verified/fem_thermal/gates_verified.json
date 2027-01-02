@@ -3,7 +3,7 @@
   "anchor": "fem_thermal",
   "title": "Thermal conduction anchor: 1D LINE2 steady ladders + 2D Q4 transient cooling",
   "mission": "GAP-FEM-THERMAL-CERTIFICATE",
-  "generated_at": "2026-11-15T23:38:47+00:00",
+  "generated_at": "2027-01-02T07:02:59+00:00",
   "criteria": {
     "case_a_max_abs_error": 1e-10,
     "case_b_max_abs_error": 1e-10,
@@ -33,7 +33,7 @@
       "id": "case_c_coarse_below_3pct",
       "quantity": "relative L2 error of the interior field at the coarsest Q4 mesh (4x3)",
       "reference": "T(x,y,t) = T0 S(x,t;a) S(y,t;b), Carslaw & Jaeger Sec. 3.4",
-      "value": 0.005902778240871523,
+      "value": 0.0059027782408715805,
       "threshold": 0.03,
       "operator": "<=",
       "passed": true
@@ -56,10 +56,10 @@
   "artifacts": {
     "result": "result.json",
     "gates": "gates_verified.json",
-    "fig_case_a_convergence": "fig_case_a_convergence.png",
-    "fig_case_b_convergence": "fig_case_b_convergence.png",
-    "fig_case_c_convergence": "fig_case_c_convergence.png",
-    "fig_case_c_field": "fig_case_c_field.png"
+    "fig_case_a_convergence": "docs/assets/fem_thermal/fig_case_a_convergence.png",
+    "fig_case_b_convergence": "docs/assets/fem_thermal/fig_case_b_convergence.png",
+    "fig_case_c_convergence": "docs/assets/fem_thermal/fig_case_c_convergence.png",
+    "fig_case_c_field": "docs/assets/fem_thermal/fig_case_c_field.png"
   },
   "limitations": [
     "case C reference is a double Fourier series truncated at 80 odd modes; truncation error is below the reported L2 by construction but not itself gated",
