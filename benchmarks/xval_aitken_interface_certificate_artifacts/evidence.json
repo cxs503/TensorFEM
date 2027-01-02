@@ -3,7 +3,7 @@
  "reference": "joconnor22/LIFE implicit IBM + epsilon conservation + block Gauss-Seidel with Aitken Delta^2 relaxation (GPLv3)",
  "repo": "TensorFEM",
  "tolerance": 0.15,
- "generated_at_utc": "2026-11-15T12:34:16Z",
+ "generated_at_utc": "2027-01-02T02:25:44Z",
  "case": {
   "lattice": [
    160,
@@ -3339,7 +3339,7 @@
   "residual_rotation_share": 0.8699487034878158,
   "note": "|G| ~ 0 means the trial-state perturbation does not feed back into the interface load at this time level (the marker velocities come from the committed state), so the sub-iteration is a re-solve, not a strong-coupling iteration."
  },
- "wall_seconds": 94.33672881126404,
+ "wall_seconds": 94.30898904800415,
  "checks": [
   {
    "name": "legacy measure reproduces the pre-fix residual",
