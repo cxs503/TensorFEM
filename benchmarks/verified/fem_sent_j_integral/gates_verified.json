@@ -3,7 +3,7 @@
   "anchor": "fem_sent_j_integral",
   "title": "Single-edge-notched tension plate: J-integral K_I against Tada's handbook factor",
   "mission": "CASE-FEM-JINTEGRAL-EDGE-CRACK",
-  "generated_at": "2026-11-15T23:37:56+00:00",
+  "generated_at": "2027-01-02T06:59:47+00:00",
   "criteria": {
     "k_rel_error_max": 0.03,
     "path_spread_max": 0.01,
@@ -182,12 +182,12 @@
   "failed_gates": [],
   "undefined_terms": [],
   "artifacts": {
-    "sent_convergence.png": "sent_convergence.png",
-    "sent_shape_factor.png": "sent_shape_factor.png",
-    "sent_path_independence.png": "sent_path_independence.png",
-    "sent_plane_strain_convergence.png": "sent_plane_strain_convergence.png",
-    "sent_plane_strain_shape_factor.png": "sent_plane_strain_shape_factor.png",
-    "sent_plane_strain_path_independence.png": "sent_plane_strain_path_independence.png",
+    "sent_convergence.png": "docs/assets/fem_sent_j_integral/sent_convergence.png",
+    "sent_shape_factor.png": "docs/assets/fem_sent_j_integral/sent_shape_factor.png",
+    "sent_path_independence.png": "docs/assets/fem_sent_j_integral/sent_path_independence.png",
+    "sent_plane_strain_convergence.png": "docs/assets/fem_sent_j_integral/sent_plane_strain_convergence.png",
+    "sent_plane_strain_shape_factor.png": "docs/assets/fem_sent_j_integral/sent_plane_strain_shape_factor.png",
+    "sent_plane_strain_path_independence.png": "docs/assets/fem_sent_j_integral/sent_plane_strain_path_independence.png",
     "result": "result.json",
     "gates": "gates_verified.json"
   },
