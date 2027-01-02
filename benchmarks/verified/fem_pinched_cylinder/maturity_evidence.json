@@ -2,7 +2,7 @@
   "schema": "tensorfem.maturity-evidence.v1",
   "case": "CASE-FEM-PINCHED-CYLINDER",
   "mission": "m16190 (repair of m16076)",
-  "generated_at": "2026-11-15T10:11:48+00:00",
+  "generated_at": "2027-01-02T01:34:43+00:00",
   "L2": {
     "impl_files": [
       {
@@ -37,21 +37,18 @@
       },
       {
         "path": "benchmarks/verified/fem_pinched_cylinder/case_convergence.png",
-        "bytes": 0,
-        "sha256": null,
-        "missing": true
+        "bytes": 79635,
+        "sha256": "6662623aaf6db898ced6c7e1bf8293431a5687f4c08a03c746f952a34cd35d8d"
       },
       {
         "path": "benchmarks/verified/fem_pinched_cylinder/case_field.png",
-        "bytes": 0,
-        "sha256": null,
-        "missing": true
+        "bytes": 59796,
+        "sha256": "35e81c719cc8eefb2540627860ddef18b675d7bc8a4408d9a2cadca8349bd515"
       },
       {
         "path": "benchmarks/verified/fem_pinched_cylinder/case_sensitivity.png",
-        "bytes": 0,
-        "sha256": null,
-        "missing": true
+        "bytes": 109523,
+        "sha256": "dff08daacf2a2fa59cb7be3e63ab5d14766fe110ef7a0a9a5e9a4a60d01d061c"
       }
     ]
   },
@@ -111,7 +108,7 @@
     "repro_cmd": "PYTHONPATH=src python benchmarks/verified/fem_pinched_cylinder/run.py"
   },
   "verdicts": {
-    "L2": false,
+    "L2": true,
     "L3": true,
     "L4": true
   }
