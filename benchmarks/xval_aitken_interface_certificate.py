@@ -46,7 +46,6 @@ from tensorfem.ibm_aitken_implicit import (  # noqa: E402
     ImplicitIBMFSI,
     LBMFluid2D,
     _section,
-    dof_scale_vector,
 )
 from tensorfem.ibm_aitken_added_mass import (  # noqa: E402
     analytic_added_mass,
@@ -58,6 +57,11 @@ ANCHOR = "XVAL-FEM-IMPLICIT-IBM-AITKEN-RELAXATION"
 TOLERANCE = 0.15
 OUT = os.path.join(os.path.dirname(__file__),
                    "xval_aitken_interface_certificate_artifacts")
+# Figures live under docs/assets/ (gate-passing location, tp_pusher v6.9 admits
+# png only under a docs/ or evidence/ path segment); figures.json carries
+# repo-relative paths so the references resolve in the published tree.
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+FIGDIR = os.path.join(ROOT, "docs", "assets", "aitken-interface-certificate")
 
 BEAM_CASE = dict(lattice=(160, 120), dt=5.0e-3, amplitude=0.01,
                  n_elements=10, fluid_rho=0.2, n_steps=25)
@@ -225,7 +229,6 @@ def plate_added_mass(n_steps=1500):
                                  max_sub_iter=30)
     y = np.asarray(rec["y_history"], dtype=float)
     period = rec["period"]
-    f_meas = rec["frequency"]
     f_vac = rec["frequency_vacuum"]
     ratio_ref = rec["frequency_ratio_ref"]
     ratio_meas = rec["frequency_ratio"]
@@ -415,7 +418,7 @@ def _figures(ev):
     matplotlib.use("Agg")
     import matplotlib.pyplot as plt
 
-    os.makedirs(OUT, exist_ok=True)
+    os.makedirs(FIGDIR, exist_ok=True)
     figs = []
 
     # F1: reported vs achieved residual
@@ -434,7 +437,7 @@ def _figures(ev):
     ax.set_title("Implicit IBM/Aitken: reported vs achieved interface residual")
     ax.legend(fontsize=7)
     ax.grid(alpha=0.3)
-    f1 = os.path.join(OUT, "certificate_residual_split.png")
+    f1 = os.path.join(FIGDIR, "certificate_residual_split.png")
     fig.tight_layout()
     fig.savefig(f1, dpi=130)
     plt.close(fig)
@@ -459,7 +462,7 @@ def _figures(ev):
     ax.set_title("Angular accuracy certified by the sub-iteration tolerance")
     ax.legend(fontsize=7)
     ax.grid(alpha=0.3, which="both")
-    f2 = os.path.join(OUT, "certificate_tolerance_sweep.png")
+    f2 = os.path.join(FIGDIR, "certificate_tolerance_sweep.png")
     fig.tight_layout()
     fig.savefig(f2, dpi=130)
     plt.close(fig)
@@ -479,7 +482,7 @@ def _figures(ev):
         ax.legend(fontsize=7)
     axes[0].set_ylabel(r"Aitken $\omega$")
     fig.suptitle(r"$\Delta^2$ relaxation under a pure change of length unit", fontsize=10)
-    f3 = os.path.join(OUT, "aitken_unit_invariance.png")
+    f3 = os.path.join(FIGDIR, "aitken_unit_invariance.png")
     fig.tight_layout()
     fig.savefig(f3, dpi=130)
     plt.close(fig)
@@ -502,7 +505,7 @@ def _figures(ev):
     ax.set_title("Effect of the certificate on the coupled trajectory")
     ax.legend(fontsize=8)
     ax.grid(alpha=0.3, which="both")
-    f4 = os.path.join(OUT, "certificate_solution_impact.png")
+    f4 = os.path.join(FIGDIR, "certificate_solution_impact.png")
     fig.tight_layout()
     fig.savefig(f4, dpi=130)
     plt.close(fig)
@@ -680,7 +683,8 @@ def main(argv=None):
     with open(os.path.join(OUT, "summary.md"), "w") as fh:
         fh.write(_summary_md(ev))
     with open(os.path.join(OUT, "figures.json"), "w") as fh:
-        json.dump([{"file": os.path.basename(p), "caption": cap} for p, cap in figs],
+        json.dump([{"file": os.path.relpath(p, ROOT).replace(os.sep, "/"),
+                    "caption": cap} for p, cap in figs],
                   fh, indent=1)
     npass = sum(1 for c in checks if c["pass"])
     print(f"{npass}/{len(checks)} checks passed in {ev['wall_seconds']:.1f}s "
